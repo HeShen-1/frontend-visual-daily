@@ -1,5 +1,17 @@
 {
   "title": "Frontend Visual Daily",
-  "description": "工作日每日一个前端视觉与交互知识点 + 可交互实时 Demo（UI / UX / DX / AX）",
-  "items": []
+  "description": "每天一个前端视觉与交互知识点 + 可交互实时 Demo（UI / UX / DX / AX）",
+  "items": [
+    {
+      "id": "001",
+      "date": "2026-12-11",
+      "title": "玻璃拟态",
+      "term": "Glassmorphism · backdrop-filter · Specular Rim",
+      "category": "视觉质感",
+      "summary": "用景深模糊、饱和度提亮与 1px 顶部内高光描边，做出通透且不发灰的磨砂玻璃层次感。",
+      "tags": ["Glassmorphism", "backdrop-filter", "视觉质感", "浮层"],
+      "demoPath": "issues/001-glassmorphism/demo.html",
+      "docPath": "issues/001-glassmorphism/README.md"
+    }
+  ]
 }

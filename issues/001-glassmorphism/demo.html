@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>001 · 玻璃拟态 Glassmorphism · Frontend Visual Daily</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b0d12;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .back {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .back:hover { text-decoration: underline; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: #9ca3af; font-size: 14px; }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 32px;
+      min-height: 320px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      align-items: stretch;
+      transition: background 260ms ease;
+    }
+    .stage[data-scene="aurora"] {
+      background:
+        radial-gradient(circle at 15% 20%, #3b82f6 0%, transparent 46%),
+        radial-gradient(circle at 82% 22%, #a855f7 0%, transparent 44%),
+        radial-gradient(circle at 52% 88%, #06b6d4 0%, transparent 48%),
+        linear-gradient(135deg, #0b1020 0%, #151b30 100%);
+      color: #f8fafc;
+    }
+    .stage[data-scene="pastel"] {
+      background:
+        radial-gradient(circle at 18% 24%, #93c5fd 0%, transparent 48%),
+        radial-gradient(circle at 80% 18%, #f9a8d4 0%, transparent 45%),
+        radial-gradient(circle at 55% 85%, #a7f3d0 0%, transparent 48%),
+        linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      color: #0f172a;
+    }
+    .stage[data-scene="vivid"] {
+      background:
+        radial-gradient(circle at 22% 30%, #f97316 0%, transparent 42%),
+        radial-gradient(circle at 75% 25%, #ec4899 0%, transparent 44%),
+        radial-gradient(circle at 50% 80%, #eab308 0%, transparent 46%),
+        linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(2px);
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .orb-1 { width: 150px; height: 150px; top: -24px; left: 32%; background: linear-gradient(135deg, #60a5fa, #c084fc); }
+    .orb-2 { width: 120px; height: 120px; bottom: -26px; right: 24%; background: linear-gradient(135deg, #34d399, #38bdf8); }
+    .stage[data-scene="vivid"] .orb-1 { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+    .stage[data-scene="vivid"] .orb-2 { background: linear-gradient(135deg, #facc15, #ec4899); }
+
+    .demo-card {
+      position: relative;
+      z-index: 1;
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .card-tag {
+      display: inline-flex;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .card-naive {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .stage[data-scene="pastel"] .card-naive {
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .card-naive .card-tag { background: rgba(239, 68, 68, 0.22); }
+
+    .card-glass {
+      --g-blur: 18px;
+      --g-sat: 165%;
+      --g-alpha: 0.14;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, calc(var(--g-alpha) + 0.08)) 0%,
+        rgba(255, 255, 255, var(--g-alpha)) 100%
+      );
+      backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+      -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 18px 40px -16px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .stage[data-scene="pastel"] .card-glass {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, calc(var(--g-alpha) + 0.42)) 0%,
+        rgba(255, 255, 255, calc(var(--g-alpha) + 0.24)) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 18px 36px -18px rgba(15, 23, 42, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .card-glass.no-rim {
+      border-color: transparent !important;
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.32) !important;
+    }
+    .card-glass .card-tag { background: rgba(56, 189, 248, 0.22); }
+
+    .metric-label { font-size: 12px; opacity: 0.78; margin: 0; }
+    .metric-value { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 0; }
+    .card-desc { font-size: 13px; opacity: 0.88; margin: 0; }
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.85;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .stage[data-scene="pastel"] .mini-row { border-top-color: rgba(15, 23, 42, 0.1); }
+
+    .controls {
+      background: #121620;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .scene-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1b2130;
+      color: #e5e7eb;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pill.active { background: #3b82f6; border-color: transparent; color: #fff; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #d1d5db; cursor: pointer; }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .slider-item { display: flex; flex-direction: column; gap: 6px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 13px; color: #9ca3af; }
+    .slider-head strong { color: #f3f4f6; font-family: ui-monospace, monospace; }
+    input[type="range"] { width: 100%; accent-color: #60a5fa; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1>#001 玻璃拟态（Glassmorphism）</h1>
+        <p class="sub">对比「普通半透明」与「磨砂模糊 + 饱和度提亮 + 1px 内高光描边」的质感差异</p>
+      </div>
+      <a class="back" href="../../index.html">← 返回在线画廊</a>
+    </div>
+
+    <section class="stage" id="stage" data-scene="aurora">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+
+      <article class="demo-card card-naive">
+        <span class="card-tag">普通做法 · 仅半透明</span>
+        <div>
+          <p class="metric-label">本周活跃转化率</p>
+          <p class="metric-value">68.4%</p>
+        </div>
+        <p class="card-desc">只调低背景透明度，没有景深模糊和边缘高光，背景光斑直接干扰文字阅读。</p>
+        <div class="mini-row">
+          <span>backdrop-filter: none</span>
+          <span>层次偏平</span>
+        </div>
+      </article>
+
+      <article class="demo-card card-glass" id="glassCard">
+        <span class="card-tag">推荐做法 · Glassmorphism</span>
+        <div>
+          <p class="metric-label">本周活跃转化率</p>
+          <p class="metric-value">68.4%</p>
+        </div>
+        <p class="card-desc">磨砂模糊 + 饱和度提亮 + 1px 顶部内高光描边，既有通透景深，又稳住文字清晰度。</p>
+        <div class="mini-row">
+          <span id="cssReadout">blur(18px) saturate(165%)</span>
+          <span>通透有立体感</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="controls">
+      <div class="controls-top">
+        <div class="scene-group" id="sceneGroup">
+          <button class="pill active" type="button" data-scene="aurora">极光暗色背景</button>
+          <button class="pill" type="button" data-scene="pastel">柔和浅色背景</button>
+          <button class="pill" type="button" data-scene="vivid">高饱和彩斑背景</button>
+        </div>
+        <label class="toggle-label">
+          <input type="checkbox" id="rimToggle" checked />
+          <span>开启 1px 内高光边框（Specular Rim）</span>
+        </label>
+      </div>
+      <div class="sliders">
+        <label class="slider-item">
+          <span class="slider-head"><span>模糊半径 blur</span><strong id="blurVal">18px</strong></span>
+          <input type="range" id="blurRange" min="0" max="32" value="18" />
+        </label>
+        <label class="slider-item">
+          <span class="slider-head"><span>饱和度 saturate</span><strong id="satVal">165%</strong></span>
+          <input type="range" id="satRange" min="100" max="220" value="165" />
+        </label>
+        <label class="slider-item">
+          <span class="slider-head"><span>玻璃不透明度</span><strong id="alphaVal">14%</strong></span>
+          <input type="range" id="alphaRange" min="4" max="35" value="14" />
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const glassCard = document.getElementById('glassCard');
+    const blurRange = document.getElementById('blurRange');
+    const satRange = document.getElementById('satRange');
+    const alphaRange = document.getElementById('alphaRange');
+    const blurVal = document.getElementById('blurVal');
+    const satVal = document.getElementById('satVal');
+    const alphaVal = document.getElementById('alphaVal');
+    const cssReadout = document.getElementById('cssReadout');
+    const rimToggle = document.getElementById('rimToggle');
+    const sceneGroup = document.getElementById('sceneGroup');
+
+    function syncGlass() {
+      const b = blurRange.value;
+      const s = satRange.value;
+      const a = alphaRange.value;
+      glassCard.style.setProperty('--g-blur', b + 'px');
+      glassCard.style.setProperty('--g-sat', s + '%');
+      glassCard.style.setProperty('--g-alpha', (a / 100).toFixed(2));
+      blurVal.textContent = b + 'px';
+      satVal.textContent = s + '%';
+      alphaVal.textContent = a + '%';
+      cssReadout.textContent = `blur(${b}px) saturate(${s}%)`;
+    }
+
+    [blurRange, satRange, alphaRange].forEach(el => el.addEventListener('input', syncGlass));
+    rimToggle.addEventListener('change', () => glassCard.classList.toggle('no-rim', !rimToggle.checked));
+    sceneGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      sceneGroup.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      stage.dataset.scene = btn.dataset.scene;
+    });
+    syncGlass();
+  </script>
+</body>
+</html>
