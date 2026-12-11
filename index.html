@@ -2,13 +2,22 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Frontend Visual Daily · 前端每日视觉画廊</title>
+  <script>
+    /* Prevent flash of wrong theme before first paint */
+    (function () {
+      try {
+        var saved = localStorage.getItem('fvd-theme');
+        if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    /* Sketch DESIGN.md Token System */
+    /* Sketch DESIGN.md Semantic Token System (Light Default) */
     :root {
       --primary: #151515;
       --on-primary: #ffffff;
@@ -20,8 +29,11 @@
       --glow-sun: #ffd98c;
 
       --label-peach: #f7e5c6;
+      --label-peach-ink: #5a3a08;
       --label-mint: #b9e8de;
+      --label-mint-ink: #0f5132;
       --label-sky: #dceefe;
+      --label-sky-ink: #0f3f6c;
       --flag-amber: #d5910c;
 
       --canvas: #f5f5f5;
@@ -30,15 +42,24 @@
       --surface-muted: #f2f2f2;
       --surface-black: #000000;
       --surface-midnight: #141d33;
+      --topbar-bg: rgba(245, 245, 245, 0.86);
+      --backdrop-scrim: rgba(21, 21, 21, 0.36);
       --field: #f9f9f9;
       --chip-fill: #f0f0f0;
       --mist: #ebebeb;
       --hairline: #e6e6e6;
       --keycap-line: #cccccc;
+      --skel-base: #ebebee;
+      --skel-shine: #f7f7f9;
 
       --ink: #212123;
       --ink-soft: #4a4a4a;
       --ink-muted: #5c5c5c;
+
+      --btn-halo-bg: linear-gradient(180deg, #2b2b2e 0%, #151515 100%);
+      --btn-halo-ink: #ffffff;
+      --toast-bg: #151515;
+      --toast-ink: #ffffff;
 
       --rounded-sm: 8px;
       --rounded-md: 12px;
@@ -53,10 +74,58 @@
       --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.12);
       --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 36px -18px rgba(0, 0, 0, 0.16);
       --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.06);
+      --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Semantic Dark Mode Tokens (WCAG AA Contrast Verified) */
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+
+      --label-peach: rgba(247, 189, 47, 0.18);
+      --label-peach-ink: #ffd782;
+      --label-mint: rgba(52, 211, 153, 0.18);
+      --label-mint-ink: #86efcd;
+      --label-sky: rgba(96, 165, 250, 0.18);
+      --label-sky-ink: #a8d2ff;
+
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --surface: #1a1e27;
+      --surface-muted: #212632;
+      --surface-midnight: #0c1220;
+      --topbar-bg: rgba(14, 16, 20, 0.84);
+      --backdrop-scrim: rgba(4, 6, 10, 0.64);
+      --field: #1e222d;
+      --chip-fill: #252a36;
+      --mist: #2c3240;
+      --hairline: #2c313f;
+      --keycap-line: #454c5e;
+      --skel-base: #222633;
+      --skel-shine: #2c3242;
+
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a1b2;
+
+      --btn-halo-bg: linear-gradient(180deg, #ffffff 0%, #e7e9ee 100%);
+      --btn-halo-ink: #141518;
+      --toast-bg: #f4f4f6;
+      --toast-ink: #141518;
+
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+      --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 36px -14px rgba(0, 0, 0, 0.72);
+      --shadow-modal: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 28px 68px -12px rgba(0, 0, 0, 0.75);
+      --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     * { box-sizing: border-box; }
-    html { background: var(--canvas); color-scheme: light; }
+    html {
+      background: var(--canvas);
+      color-scheme: light;
+      scrollbar-gutter: stable;
+    }
     body {
       margin: 0;
       background: var(--canvas);
@@ -65,7 +134,9 @@
       font-size: 15px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
     }
+    body.scroll-locked { overflow: hidden; }
 
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; }
@@ -80,10 +151,11 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(245, 245, 245, 0.86);
+      background: var(--topbar-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--hairline);
+      transition: background-color 180ms ease, border-color 180ms ease;
     }
 
     .topbar-inner {
@@ -137,6 +209,7 @@
       font-size: 12px;
       font-weight: 500;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .amber-dot {
@@ -146,7 +219,7 @@
       background: var(--flag-amber);
     }
 
-    /* Sketch Glossy Black Pill CTA with Pastel Halo */
+    /* Sketch Glossy Pill CTA with Pastel Halo */
     .btn {
       position: relative;
       display: inline-flex;
@@ -160,15 +233,20 @@
       line-height: 1.2;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, border-color 160ms ease, box-shadow 200ms ease, color 160ms ease;
       white-space: nowrap;
+      user-select: none;
     }
 
-    .btn:active { transform: translateY(0); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-icon {
+      padding: 7px 10px;
+    }
 
     .btn-halo {
-      background: linear-gradient(180deg, #2b2b2e 0%, #151515 100%);
-      color: var(--on-primary);
+      background: var(--btn-halo-bg);
+      color: var(--btn-halo-ink);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.22),
         0 4px 14px -4px rgba(21, 21, 21, 0.35),
@@ -214,7 +292,7 @@
 
     .btn-copied {
       background: var(--label-mint) !important;
-      color: #0f5132 !important;
+      color: var(--label-mint-ink) !important;
       border-color: transparent !important;
       box-shadow: none !important;
     }
@@ -248,10 +326,10 @@
       color: var(--ink);
       line-height: 1.2;
     }
-    .cat-visual { background: var(--label-peach); }
-    .cat-motion { background: var(--label-mint); }
-    .cat-layout { background: var(--label-sky); }
-    .cat-b2b { background: var(--chip-fill); border: 1px solid var(--hairline); }
+    .cat-visual { background: var(--label-peach); color: var(--label-peach-ink); }
+    .cat-motion { background: var(--label-mint); color: var(--label-mint-ink); }
+    .cat-layout { background: var(--label-sky); color: var(--label-sky-ink); }
+    .cat-b2b { background: var(--chip-fill); border: 1px solid var(--hairline); color: var(--ink); }
 
     /* Main Container */
     .container {
@@ -283,7 +361,7 @@
 
     .new-flag {
       background: var(--flag-amber);
-      color: var(--on-primary);
+      color: #ffffff;
       font-size: 11px;
       font-weight: 600;
       padding: 2px 8px;
@@ -306,6 +384,7 @@
       letter-spacing: -1.4px;
       color: var(--ink);
       max-width: 780px;
+      text-wrap: balance;
     }
 
     .hero-sub {
@@ -323,7 +402,7 @@
       flex-wrap: wrap;
     }
 
-    /* Featured Bento Stage (Sketch 20px white card) */
+    /* Featured Bento Stage (Sketch 20px card) */
     .featured-bento {
       background: var(--surface);
       border: 1px solid var(--hairline);
@@ -354,6 +433,7 @@
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .featured-title {
@@ -372,12 +452,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .featured-frame-wrap {
+      position: relative;
       width: 100%;
       height: 500px;
-      background: var(--surface);
+      background: var(--surface-muted);
     }
 
     .featured-frame {
@@ -385,9 +467,40 @@
       height: 100%;
       border: 0;
       display: block;
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+    .featured-frame.loaded { opacity: 1; }
+
+    /* Skeleton Shimmer */
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+      border-radius: var(--rounded-sm);
+    }
+    .stage-skeleton {
+      position: absolute;
+      inset: 0;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      background: var(--surface);
+      transition: opacity 240ms ease;
+      z-index: 2;
+    }
+    .stage-skeleton.hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
-    /* Section Header & Filter Bar (No inline search input!) */
+    /* Section Header & Filter Bar */
     .archive-head {
       display: flex;
       justify-content: space-between;
@@ -405,6 +518,7 @@
       line-height: 1.2;
       letter-spacing: -0.6px;
       color: var(--ink);
+      text-wrap: balance;
     }
 
     .section-count {
@@ -413,6 +527,7 @@
       color: var(--ink-muted);
       margin-left: 8px;
       font-weight: 400;
+      font-variant-numeric: tabular-nums;
     }
 
     .filters {
@@ -433,13 +548,14 @@
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 150ms ease;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
     }
 
     .filter-pill:hover {
       border-color: var(--keycap-line);
       color: var(--ink);
     }
+    .filter-pill:active { transform: scale(0.97); }
 
     .filter-pill.active {
       background: var(--primary);
@@ -447,12 +563,13 @@
       color: var(--on-primary);
     }
 
-    .filter-pill.active .filter-count { color: rgba(255, 255, 255, 0.72); }
+    .filter-pill.active .filter-count { color: inherit; opacity: 0.72; }
 
     .filter-count {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     /* Bento Card Grid */
@@ -470,6 +587,12 @@
       .featured-frame-wrap { height: 560px; }
       .topbar-inner { padding: 0 16px; }
       .container { padding: 36px 16px 72px; }
+      .schedule-pill { display: none; }
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
@@ -480,6 +603,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      animation: cardIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
     }
 
@@ -489,14 +613,71 @@
       border-color: var(--keycap-line);
     }
 
+    .card.is-featured {
+      border-color: var(--keycap-line);
+    }
+
+    /* Upcoming Teaser Card (balances sparse grids) */
+    .upcoming-card {
+      background: var(--canvas-soft);
+      border: 1px dashed var(--keycap-line);
+      border-radius: var(--rounded-lg);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 360px;
+      color: var(--ink-muted);
+    }
+    .upcoming-title {
+      margin: 10px 0 8px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .upcoming-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+    .upcoming-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .upcoming-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: var(--rounded-full);
+      background: var(--chip-fill);
+      color: var(--ink-muted);
+    }
+
     /* Live Scaled Thumbnail */
     .thumb-box {
       position: relative;
       height: 196px;
-      background: #0b0d12;
+      background: var(--surface-muted);
       border-bottom: 1px solid var(--hairline);
       overflow: hidden;
       cursor: pointer;
+    }
+
+    .thumb-skeleton {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transition: opacity 240ms ease;
+    }
+    .thumb-skeleton.hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .thumb-frame {
@@ -509,12 +690,16 @@
       transform: scale(0.5);
       transform-origin: top left;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 260ms ease;
     }
+    .thumb-frame.loaded { opacity: 1; }
 
     .thumb-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 55%, rgba(21, 21, 21, 0.56) 100%);
+      z-index: 2;
+      background: linear-gradient(180deg, transparent 52%, rgba(21, 21, 21, 0.58) 100%);
       display: flex;
       align-items: flex-end;
       justify-content: flex-end;
@@ -523,11 +708,12 @@
       transition: opacity 160ms ease;
     }
 
-    .card:hover .thumb-overlay { opacity: 1; }
+    .card:hover .thumb-overlay,
+    .thumb-box:focus-visible .thumb-overlay { opacity: 1; }
 
     .thumb-badge {
       background: rgba(255, 255, 255, 0.94);
-      color: var(--ink);
+      color: #151515;
       font-size: 12px;
       font-weight: 600;
       padding: 5px 12px;
@@ -558,10 +744,25 @@
       line-height: 1.25;
       letter-spacing: -0.4px;
       color: var(--ink);
-      cursor: pointer;
+      text-wrap: balance;
     }
 
-    .card-title:hover { color: #000000; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--keycap-line); }
+    .card-title-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .card-title-btn:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--keycap-line);
+    }
 
     .card-term {
       font-family: var(--font-mono);
@@ -579,6 +780,10 @@
       line-height: 1.55;
       color: var(--ink-soft);
       flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .card-actions {
@@ -589,9 +794,10 @@
       padding-top: 14px;
       margin-top: 4px;
       border-top: 1px solid var(--mist);
+      flex-wrap: wrap;
     }
 
-    .card-actions-left { display: flex; gap: 6px; align-items: center; }
+    .card-actions-left { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .empty {
       grid-column: 1 / -1;
@@ -602,15 +808,15 @@
       border-radius: var(--rounded-lg);
       color: var(--ink-muted);
     }
-    .empty h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 22px; color: var(--ink); }
-    .empty p { margin: 0; font-size: 14px; }
+    .empty h3 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 22px; color: var(--ink); }
+    .empty p { margin: 0 0 18px; font-size: 14px; }
 
-    /* Command Palette Search Modal (Popup!) */
+    /* Command Palette Search Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(21, 21, 21, 0.38);
+      background: var(--backdrop-scrim);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
@@ -737,6 +943,7 @@
       align-items: center;
       font-size: 12px;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .search-hints { display: flex; gap: 12px; align-items: center; }
@@ -746,7 +953,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(21, 21, 21, 0.34);
+      background: var(--backdrop-scrim);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       opacity: 0;
@@ -791,6 +998,7 @@
       font-weight: 500;
       letter-spacing: -0.5px;
       color: var(--ink);
+      text-wrap: balance;
     }
 
     .drawer-content {
@@ -859,6 +1067,7 @@
       background: var(--surface-midnight);
       color: #f3f4f6;
       overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .prompt-head {
@@ -889,7 +1098,7 @@
     }
 
     .drawer-footer {
-      padding: 16px 24px;
+      padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
       background: var(--canvas-soft);
       border-top: 1px solid var(--hairline);
       display: flex;
@@ -899,11 +1108,34 @@
       flex-wrap: wrap;
     }
 
+    /* Global Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      z-index: 80;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      padding: 10px 18px;
+      border-radius: var(--rounded-full);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--hairline);
       background: var(--canvas-soft);
-      padding: 32px 28px;
+      padding: 32px 28px calc(32px + env(safe-area-inset-bottom));
       color: var(--ink-muted);
       font-size: 12px;
     }
@@ -919,7 +1151,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -944,6 +1179,15 @@
           <span>搜索</span>
           <span class="keycap">⌘K</span>
         </button>
+        <button class="btn btn-surface btn-sm btn-icon" id="themeToggleBtn" type="button" aria-label="切换深浅色主题" aria-pressed="false" title="切换浅色 / 深色模式">
+          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="display:none">
+            <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <a class="btn btn-surface btn-sm" href="https://github.com/HeShen-1/frontend-visual-daily" target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
     </div>
@@ -951,7 +1195,7 @@
 
   <main class="container">
     <!-- Hero + Featured Live Bento Stage -->
-    <section class="hero" aria-label="最新一期精选展台">
+    <section class="hero" id="heroStage" aria-label="精选实时交互展台">
       <div class="hero-head">
         <div>
           <div class="hero-eyebrow">
@@ -967,12 +1211,17 @@
       <div class="featured-bento">
         <div class="featured-bar">
           <div class="featured-meta" id="featuredMeta">
-            <span class="mono-id">LOADING</span>
+            <span class="skel" style="width:180px;height:18px;display:inline-block;"></span>
           </div>
           <div class="featured-controls" id="featuredControls"></div>
         </div>
         <div class="featured-frame-wrap">
-          <iframe class="featured-frame" id="featuredFrame" title="最新一期实时交互预览" loading="eager"></iframe>
+          <div class="stage-skeleton" id="stageSkeleton" aria-hidden="true">
+            <div class="skel" style="width:36%;height:20px;margin:0 auto;"></div>
+            <div class="skel" style="width:68%;height:14px;margin:0 auto;"></div>
+            <div class="skel" style="width:76%;height:220px;margin:8px auto 0;border-radius:16px;"></div>
+          </div>
+          <iframe class="featured-frame" id="featuredFrame" title="精选视觉小样实时交互预览" loading="eager"></iframe>
         </div>
       </div>
     </section>
@@ -997,7 +1246,7 @@
 
   <!-- Command Palette Search Modal -->
   <div class="modal-backdrop" id="searchBackdrop" aria-hidden="true">
-    <div class="search-modal" role="dialog" aria-modal="true" aria-label="搜索视觉画廊">
+    <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="搜索视觉画廊">
       <div class="search-modal-head">
         <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
@@ -1036,14 +1285,20 @@
     <div class="drawer-footer" id="drawerFooter"></div>
   </aside>
 
+  <!-- Global Live Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     const CATEGORIES = ['all', '视觉质感', '微交互与动效', '布局与结构', 'B端实战'];
     const REPO_BLOB_BASE = 'https://github.com/HeShen-1/frontend-visual-daily/blob/main/';
 
     let allItems = [];
     let currentCat = 'all';
+    let featuredId = null;
     let searchMatches = [];
     let activeSearchIdx = 0;
+    let lastFocusedEl = null;
+    let toastTimer = null;
 
     const filtersEl = document.getElementById('filters');
     const gridEl = document.getElementById('grid');
@@ -1052,10 +1307,18 @@
     const featuredMetaEl = document.getElementById('featuredMeta');
     const featuredControlsEl = document.getElementById('featuredControls');
     const featuredFrameEl = document.getElementById('featuredFrame');
+    const stageSkeletonEl = document.getElementById('stageSkeleton');
+    const heroStageEl = document.getElementById('heroStage');
+
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+    const toastEl = document.getElementById('toast');
 
     const openSearchBtn = document.getElementById('openSearchBtn');
     const closeSearchBtn = document.getElementById('closeSearchBtn');
     const searchBackdrop = document.getElementById('searchBackdrop');
+    const searchModal = document.getElementById('searchModal');
     const modalInput = document.getElementById('modalInput');
     const searchResults = document.getElementById('searchResults');
     const searchCount = document.getElementById('searchCount');
@@ -1083,6 +1346,63 @@
       return 'cat-pill cat-b2b';
     }
 
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    /* Theme Toggle (Design Tokens Demo) */
+    function syncThemeUI() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+      themeIconSun.style.display = isDark ? 'block' : 'none';
+      themeIconMoon.style.display = isDark ? 'none' : 'block';
+    }
+    syncThemeUI();
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('fvd-theme', next); } catch (e) {}
+      syncThemeUI();
+      showToast(next === 'dark' ? '已切换为深色模式' : '已切换为 Sketch 浅色模式');
+    });
+
+    /* URL Deep Linking */
+    function updateQuery(patch) {
+      const url = new URL(window.location.href);
+      Object.entries(patch).forEach(([k, v]) => {
+        if (!v || (k === 'cat' && v === 'all')) url.searchParams.delete(k);
+        else url.searchParams.set(k, v);
+      });
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+
+    /* Focus Trap & Scroll Lock */
+    function updateScrollLock() {
+      const locked = searchBackdrop.classList.contains('open') || drawer.classList.contains('open');
+      document.body.classList.toggle('scroll-locked', locked);
+    }
+
+    function trapFocus(container, e) {
+      if (e.key !== 'Tab') return;
+      const focusables = container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
     async function copyText(text, btn, defaultLabel) {
       if (!text) return;
       try {
@@ -1090,6 +1410,7 @@
         const orig = defaultLabel || btn.textContent;
         btn.textContent = '✓ 已复制 Prompt';
         btn.classList.add('btn-copied');
+        showToast('✓ 已复制 AI Prompt Recipe 到剪贴板');
         setTimeout(() => {
           btn.textContent = orig;
           btn.classList.remove('btn-copied');
@@ -1098,6 +1419,11 @@
         window.prompt('请手动复制 Prompt：', text);
       }
     }
+
+    featuredFrameEl.addEventListener('load', () => {
+      featuredFrameEl.classList.add('loaded');
+      stageSkeletonEl.classList.add('hidden');
+    });
 
     function renderFilters() {
       const counts = { all: allItems.length };
@@ -1115,14 +1441,19 @@
       }).join('');
     }
 
-    function renderFeatured(item) {
+    function renderFeatured(item, announce) {
       if (!item) {
         featuredMetaEl.innerHTML = `<span class="mono-id">WAITING FOR #001</span>`;
+        stageSkeletonEl.classList.add('hidden');
         return;
       }
 
+      featuredId = item.id;
+      const idx = allItems.findIndex(i => i.id === item.id);
+      const hasNav = allItems.length > 1;
+
       heroActionsEl.innerHTML = `
-        <a class="btn btn-halo" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">打开最新 Demo ↗</a>
+        <a class="btn btn-halo" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">打开当前 Demo ↗</a>
         ${item.promptRecipe ? `<button class="btn btn-surface" id="heroCopyBtn" type="button">复制本期 AI Prompt</button>` : ''}
       `;
 
@@ -1139,12 +1470,48 @@
       `;
 
       featuredControlsEl.innerHTML = `
+        ${hasNav ? `
+          <button class="btn btn-chip btn-sm" id="prevStageBtn" type="button" aria-label="切换上一期">←</button>
+          <button class="btn btn-chip btn-sm" id="nextStageBtn" type="button" aria-label="切换下一期">→</button>
+        ` : ''}
         <button class="btn btn-surface btn-sm" id="featuredDetailBtn" type="button">四维拆解与 Prompt</button>
         <a class="btn btn-chip btn-sm" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">全屏 ↗</a>
       `;
 
       document.getElementById('featuredDetailBtn').addEventListener('click', () => openDrawer(item));
+
+      if (hasNav) {
+        document.getElementById('prevStageBtn').addEventListener('click', () => {
+          const nextIdx = (idx + 1) % allItems.length;
+          renderFeatured(allItems[nextIdx], true);
+          renderGrid();
+        });
+        document.getElementById('nextStageBtn').addEventListener('click', () => {
+          const prevIdx = (idx - 1 + allItems.length) % allItems.length;
+          renderFeatured(allItems[prevIdx], true);
+          renderGrid();
+        });
+      }
+
+      featuredFrameEl.classList.remove('loaded');
+      stageSkeletonEl.classList.remove('hidden');
       featuredFrameEl.src = `${item.demoPath}?embed=1`;
+
+      if (announce) showToast(`已载入 #${item.id} ${item.title} 至顶部展台`);
+    }
+
+    function renderSkeletonGrid() {
+      gridEl.innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="card" aria-hidden="true">
+          <div class="skel" style="height:196px;border-radius:0;"></div>
+          <div class="card-body">
+            <div class="skel" style="height:14px;width:42%;"></div>
+            <div class="skel" style="height:24px;width:68%;"></div>
+            <div class="skel" style="height:14px;width:90%;"></div>
+            <div class="skel" style="height:14px;width:78%;"></div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderGrid() {
@@ -1152,13 +1519,29 @@
       totalCountEl.textContent = `(${filtered.length}/${allItems.length})`;
 
       if (!filtered.length) {
-        gridEl.innerHTML = `<div class="empty"><h3>该分类暂无收录</h3><p>每天早上 09:00 自动更新，也可以随时点菜想看的主题。</p></div>`;
+        gridEl.innerHTML = `
+          <div class="empty">
+            <h3>该分类暂无收录</h3>
+            <p>每天早上 09:00 自动更新（周二四 B 端实战，其余日期视觉/动效/布局轮换）。</p>
+            <button class="btn btn-surface btn-sm" type="button" id="resetFilterBtn">查看全部期数</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById('resetFilterBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            currentCat = 'all';
+            updateQuery({ cat: 'all' });
+            renderFilters();
+            renderGrid();
+          });
+        }
         return;
       }
 
-      gridEl.innerHTML = filtered.map(item => `
-        <article class="card" data-id="${esc(item.id)}">
-          <div class="thumb-box" data-open="${esc(item.id)}" title="点击查看四维拆解与 AI Prompt">
+      const cardsHtml = filtered.map((item, i) => `
+        <article class="card ${item.id === featuredId ? 'is-featured' : ''}" data-id="${esc(item.id)}" style="animation-delay:${Math.min(i * 40, 200)}ms">
+          <div class="thumb-box" data-open="${esc(item.id)}" role="button" tabindex="0" aria-label="查看 #${esc(item.id)} ${esc(item.title)} 四维拆解与 Prompt">
+            <div class="thumb-skeleton skel" aria-hidden="true"></div>
             <iframe class="thumb-frame" src="${esc(item.demoPath)}?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
             <div class="thumb-overlay">
               <span class="thumb-badge">查看拆解与 Prompt →</span>
@@ -1169,19 +1552,49 @@
               <span class="mono-id">#${esc(item.id)} · ${esc(item.date)}</span>
               <span class="${catClass(item.category)}">${esc(item.category)}</span>
             </div>
-            <h3 class="card-title" data-open="${esc(item.id)}">${esc(item.title)}</h3>
+            <h3 class="card-title">
+              <button class="card-title-btn" type="button" data-open="${esc(item.id)}">${esc(item.title)}</button>
+            </h3>
             <div class="card-term">${esc(item.term)}</div>
             <p class="card-summary">${esc(item.summary)}</p>
             <div class="card-actions">
               <div class="card-actions-left">
                 <button class="btn btn-chip btn-sm" type="button" data-open="${esc(item.id)}">四维拆解</button>
                 ${item.promptRecipe ? `<button class="btn btn-surface btn-sm" type="button" data-copy="${esc(item.id)}">复制 Prompt</button>` : ''}
+                ${allItems.length > 1 ? `<button class="btn btn-surface btn-sm" type="button" data-stage="${esc(item.id)}" title="载入到顶部大展台">展台</button>` : ''}
               </div>
               <a class="btn btn-surface btn-sm" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">Demo ↗</a>
             </div>
           </div>
         </article>
       `).join('');
+
+      const teaserHtml = (currentCat === 'all' && filtered.length < 3) ? `
+        <aside class="upcoming-card" aria-label="下一期预告">
+          <div>
+            <span class="schedule-pill" style="display:inline-flex;"><span class="amber-dot"></span>下一期 · 明日 09:00</span>
+            <h3 class="upcoming-title">每日视觉持续更新中</h3>
+            <p class="upcoming-desc">周二 / 周四聚焦 B 端后台实战细节，其余日期轮换视觉质感、微交互动效与现代布局系统。每期均附可交互 Demo 与 AI Prompt Recipe。</p>
+            <div class="upcoming-tags">
+              <span class="upcoming-tag">Bento Grid</span>
+              <span class="upcoming-tag">Spring Motion</span>
+              <span class="upcoming-tag">Skeleton UI</span>
+              <span class="upcoming-tag">Tabular Nums</span>
+            </div>
+          </div>
+          <div class="mono-id">NEXT ISSUE · #${String(allItems.length + 1).padStart(3, '0')}</div>
+        </aside>
+      ` : '';
+
+      gridEl.innerHTML = cardsHtml + teaserHtml;
+
+      gridEl.querySelectorAll('.thumb-frame').forEach(frame => {
+        frame.addEventListener('load', () => {
+          frame.classList.add('loaded');
+          const skel = frame.previousElementSibling;
+          if (skel && skel.classList.contains('thumb-skeleton')) skel.classList.add('hidden');
+        });
+      });
     }
 
     /* Search Modal Logic */
@@ -1215,23 +1628,31 @@
     }
 
     function openSearch() {
-      closeDrawer();
+      lastFocusedEl = document.activeElement;
+      closeDrawer(true);
       searchBackdrop.classList.add('open');
       searchBackdrop.setAttribute('aria-hidden', 'false');
+      updateScrollLock();
       modalInput.value = '';
       activeSearchIdx = 0;
       renderSearchResults();
       setTimeout(() => modalInput.focus(), 40);
     }
 
-    function closeSearch() {
+    function closeSearch(skipRestore) {
+      if (!searchBackdrop.classList.contains('open')) return;
       searchBackdrop.classList.remove('open');
       searchBackdrop.setAttribute('aria-hidden', 'true');
+      updateScrollLock();
+      if (!skipRestore && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+      }
     }
 
     /* Drawer Logic */
-    function openDrawer(item) {
-      closeSearch();
+    function openDrawer(item, skipUrl) {
+      if (!drawer.classList.contains('open')) lastFocusedEl = document.activeElement;
+      closeSearch(true);
       drawerId.textContent = `#${item.id} · ${item.date}`;
       drawerCat.className = catClass(item.category);
       drawerCat.textContent = item.category;
@@ -1265,8 +1686,8 @@
           <div>
             <div class="drawer-label">使用边界</div>
             <div class="dim-grid">
-              <div class="dim-card"><span class="dim-badge" style="color:#0f5132;">✓ 适合使用</span><p class="dim-text">${esc(usage.good || '-')}</p></div>
-              <div class="dim-card"><span class="dim-badge" style="color:#b42318;">✕ 避免滥用</span><p class="dim-text">${esc(usage.avoid || '-')}</p></div>
+              <div class="dim-card"><span class="dim-badge" style="color:var(--label-mint-ink);">✓ 适合使用</span><p class="dim-text">${esc(usage.good || '-')}</p></div>
+              <div class="dim-card"><span class="dim-badge" style="color:#e11d48;">✕ 避免滥用</span><p class="dim-text">${esc(usage.avoid || '-')}</p></div>
             </div>
           </div>
         ` : ''}
@@ -1299,14 +1720,22 @@
       drawer.classList.add('open');
       drawerBackdrop.setAttribute('aria-hidden', 'false');
       drawer.setAttribute('aria-hidden', 'false');
+      updateScrollLock();
+      if (!skipUrl) updateQuery({ issue: item.id });
       drawerClose.focus();
     }
 
-    function closeDrawer() {
+    function closeDrawer(skipRestore) {
+      if (!drawer.classList.contains('open')) return;
       drawerBackdrop.classList.remove('open');
       drawer.classList.remove('open');
       drawerBackdrop.setAttribute('aria-hidden', 'true');
       drawer.setAttribute('aria-hidden', 'true');
+      updateScrollLock();
+      updateQuery({ issue: '' });
+      if (!skipRestore && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+      }
     }
 
     /* Events */
@@ -1314,6 +1743,7 @@
       const btn = e.target.closest('.filter-pill');
       if (!btn) return;
       currentCat = btn.dataset.cat;
+      updateQuery({ cat: currentCat });
       renderFilters();
       renderGrid();
     });
@@ -1325,6 +1755,16 @@
         if (item) copyText(item.promptRecipe, copyBtn, '复制 Prompt');
         return;
       }
+      const stageBtn = e.target.closest('[data-stage]');
+      if (stageBtn) {
+        const item = allItems.find(i => i.id === stageBtn.dataset.stage);
+        if (item) {
+          renderFeatured(item, true);
+          renderGrid();
+          heroStageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       const openTarget = e.target.closest('[data-open]');
       if (openTarget) {
         const item = allItems.find(i => i.id === openTarget.dataset.open);
@@ -1332,10 +1772,19 @@
       }
     });
 
+    gridEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const thumb = e.target.closest('.thumb-box[data-open]');
+      if (!thumb) return;
+      e.preventDefault();
+      const item = allItems.find(i => i.id === thumb.dataset.open);
+      if (item) openDrawer(item);
+    });
+
     openSearchBtn.addEventListener('click', openSearch);
-    closeSearchBtn.addEventListener('click', closeSearch);
+    closeSearchBtn.addEventListener('click', () => closeSearch(false));
     searchBackdrop.addEventListener('click', (e) => {
-      if (e.target === searchBackdrop) closeSearch();
+      if (e.target === searchBackdrop) closeSearch(false);
     });
 
     modalInput.addEventListener('input', () => {
@@ -1350,49 +1799,83 @@
       if (item) openDrawer(item);
     });
 
-    drawerBackdrop.addEventListener('click', closeDrawer);
-    drawerClose.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', () => closeDrawer(false));
+    drawerClose.addEventListener('click', () => closeDrawer(false));
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (searchBackdrop.classList.contains('open')) closeSearch();
+        if (searchBackdrop.classList.contains('open')) closeSearch(false);
         else openSearch();
         return;
       }
       if (e.key === 'Escape') {
-        if (searchBackdrop.classList.contains('open')) closeSearch();
-        else if (drawer.classList.contains('open')) closeDrawer();
+        if (searchBackdrop.classList.contains('open')) closeSearch(false);
+        else if (drawer.classList.contains('open')) closeDrawer(false);
         return;
       }
-      if (searchBackdrop.classList.contains('open') && searchMatches.length) {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          activeSearchIdx = (activeSearchIdx + 1) % searchMatches.length;
-          renderSearchResults();
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          activeSearchIdx = (activeSearchIdx - 1 + searchMatches.length) % searchMatches.length;
-          renderSearchResults();
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          const item = searchMatches[activeSearchIdx];
-          if (item) openDrawer(item);
+      if (searchBackdrop.classList.contains('open')) {
+        trapFocus(searchModal, e);
+        if (searchMatches.length) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeSearchIdx = (activeSearchIdx + 1) % searchMatches.length;
+            renderSearchResults();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeSearchIdx = (activeSearchIdx - 1 + searchMatches.length) % searchMatches.length;
+            renderSearchResults();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const item = searchMatches[activeSearchIdx];
+            if (item) openDrawer(item);
+          }
         }
+        return;
+      }
+      if (drawer.classList.contains('open')) {
+        trapFocus(drawer, e);
       }
     });
 
-    fetch('./topics.json', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(data => {
-        allItems = (data.items || []).slice().reverse();
-        renderFeatured(allItems[0]);
-        renderFilters();
-        renderGrid();
-      })
-      .catch(() => {
-        gridEl.innerHTML = `<div class="empty"><h3>索引加载失败</h3><p>请刷新页面重试。</p></div>`;
-      });
+    function loadTopics() {
+      renderSkeletonGrid();
+      fetch('./topics.json', { cache: 'no-store' })
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(data => {
+          allItems = (data.items || []).slice().reverse();
+          const params = new URLSearchParams(window.location.search);
+          const initCat = params.get('cat');
+          if (initCat && CATEGORIES.includes(initCat)) currentCat = initCat;
+
+          renderFeatured(allItems[0], false);
+          renderFilters();
+          renderGrid();
+
+          const initIssue = params.get('issue');
+          if (initIssue) {
+            const target = allItems.find(i => i.id === initIssue);
+            if (target) openDrawer(target, true);
+          }
+        })
+        .catch(() => {
+          stageSkeletonEl.classList.add('hidden');
+          gridEl.innerHTML = `
+            <div class="empty">
+              <h3>索引加载失败</h3>
+              <p>网络异常或仓库同步中，请点击下方按钮重试。</p>
+              <button class="btn btn-surface btn-sm" type="button" id="retryLoadBtn">重新加载</button>
+            </div>
+          `;
+          const retryBtn = document.getElementById('retryLoadBtn');
+          if (retryBtn) retryBtn.addEventListener('click', loadTopics);
+        });
+    }
+
+    loadTopics();
   </script>
 </body>
 </html>
