@@ -123,6 +123,7 @@ export const App: React.FC = () => {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('bento');
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
+  const [stageMinHeight, setStageMinHeight] = useState<number>(496);
 
   const [featuredId, setFeaturedId] = useState<string | null>(null);
   const [stageLoaded, setStageLoaded] = useState(false);
@@ -152,7 +153,24 @@ export const App: React.FC = () => {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const archiveStageRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  /**
+   * Prevents browser Scroll Clamping (viewport jump) when switching from a
+   * taller archive tab/view to a shorter or empty tab while scrolled near the bottom.
+   */
+  const preserveScrollAnchor = useCallback(() => {
+    const el = archiveStageRef.current;
+    if (!el) return;
+    const prevHeight = el.offsetHeight;
+    const rect = el.getBoundingClientRect();
+    const docHeight = document.documentElement.scrollHeight;
+    const belowHeight = Math.max(0, docHeight - (window.scrollY + rect.bottom));
+    const neededToFillViewport = Math.ceil(window.innerHeight - rect.top - belowHeight);
+    const nextFloor = Math.max(496, Math.min(prevHeight, neededToFillViewport));
+    setStageMinHeight(nextFloor);
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -668,6 +686,7 @@ export const App: React.FC = () => {
                       aria-selected={active}
                       className={`filter-tab ${active ? 'active' : ''}`}
                       onClick={() => {
+                        preserveScrollAnchor();
                         setCategory(key);
                         updateUrlQuery({ cat: key });
                       }}
@@ -693,7 +712,10 @@ export const App: React.FC = () => {
                   className={`vp-btn ${viewMode === 'bento' ? 'active' : ''}`}
                   title="Bento 卡片视图"
                   aria-label="Bento 卡片视图"
-                  onClick={() => setViewMode('bento')}
+                  onClick={() => {
+                    preserveScrollAnchor();
+                    setViewMode('bento');
+                  }}
                 >
                   {viewMode === 'bento' && (
                     <motion.span
@@ -709,7 +731,10 @@ export const App: React.FC = () => {
                   className={`vp-btn ${viewMode === 'list' ? 'active' : ''}`}
                   title="紧凑名录视图"
                   aria-label="紧凑名录视图"
-                  onClick={() => setViewMode('list')}
+                  onClick={() => {
+                    preserveScrollAnchor();
+                    setViewMode('list');
+                  }}
                 >
                   {viewMode === 'list' && (
                     <motion.span
@@ -724,6 +749,7 @@ export const App: React.FC = () => {
             </div>
           </div>
 
+          <div className="archive-stage" ref={archiveStageRef} style={{ minHeight: stageMinHeight }}>
           {loading ? (
             <div className="grid">
               {[0, 1, 2].map((n) => (
@@ -758,6 +784,7 @@ export const App: React.FC = () => {
                 className="btn btn-surface btn-sm"
                 type="button"
                 onClick={() => {
+                  preserveScrollAnchor();
                   setCategory('all');
                   updateUrlQuery({ cat: 'all' });
                 }}
@@ -932,6 +959,7 @@ export const App: React.FC = () => {
               })}
             </div>
           )}
+          </div>
         </section>
       </main>
 
