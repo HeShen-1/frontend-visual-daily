@@ -77,7 +77,7 @@ const CardThumbnail: React.FC<{
       className="thumb-box"
       role="button"
       tabIndex={0}
-      aria-label={`查看 #${item.id} ${item.title} 四维拆解与 Prompt`}
+      aria-label={`进入 #${item.id} ${item.title} Demo 详情页`}
       onClick={onOpen}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -106,7 +106,7 @@ const CardThumbnail: React.FC<{
         <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} />
       </button>
       <div className="thumb-overlay">
-        <span className="thumb-badge">查看拆解与 Prompt →</span>
+        <span className="thumb-badge">进入 Demo 详情 →</span>
       </div>
     </div>
   );
@@ -129,6 +129,12 @@ export const App: React.FC = () => {
   const [stageLoaded, setStageLoaded] = useState(false);
   const [stageReloadKey, setStageReloadKey] = useState(0);
 
+  /* In-page Demo Sub-Page state (?demo=NNN) */
+  const [activeDemoId, setActiveDemoId] = useState<string | null>(null);
+  const [subStageLoaded, setSubStageLoaded] = useState(false);
+  const [subStageReloadKey, setSubStageReloadKey] = useState(0);
+  const [subFrameHeight, setSubFrameHeight] = useState<number>(510);
+
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem('fvd-saved');
@@ -150,11 +156,36 @@ export const App: React.FC = () => {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const stageFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const subFrameRef = useRef<HTMLIFrameElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
   const archiveStageRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const savedScrollYRef = useRef<number>(0);
+  const pushedDemoHistoryRef = useRef<boolean>(false);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2200);
+  }, []);
+
+  const buildUrlWithPatch = useCallback((patch: Record<string, string | null>) => {
+    const url = new URL(window.location.href);
+    Object.entries(patch).forEach(([k, v]) => {
+      if (!v || (k === 'cat' && v === 'all')) url.searchParams.delete(k);
+      else url.searchParams.set(k, v);
+    });
+    return url.pathname + url.search + url.hash;
+  }, []);
+
+  const updateUrlQuery = useCallback(
+    (patch: Record<string, string | null>) => {
+      window.history.replaceState(window.history.state, '', buildUrlWithPatch(patch));
+    },
+    [buildUrlWithPatch]
+  );
 
   /**
    * Prevents browser Scroll Clamping (viewport jump) when switching from a
@@ -172,20 +203,76 @@ export const App: React.FC = () => {
     setStageMinHeight(nextFloor);
   }, []);
 
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2200);
-  }, []);
+  /* Drill down into In-App Demo Sub-Page (same tab, pushes browser history) */
+  const openDemoPage = useCallback(
+    (item: TopicItem) => {
+      if (!activeDemoId) {
+        savedScrollYRef.current = window.scrollY;
+      }
+      setDrawerItem(null);
+      setSearchOpen(false);
+      setScheduleOpen(false);
+      setSubStageLoaded(false);
+      setActiveDemoId(item.id);
 
-  const updateUrlQuery = useCallback((patch: Record<string, string | null>) => {
-    const url = new URL(window.location.href);
-    Object.entries(patch).forEach(([k, v]) => {
-      if (!v || (k === 'cat' && v === 'all')) url.searchParams.delete(k);
-      else url.searchParams.set(k, v);
+      const nextHref = buildUrlWithPatch({ demo: item.id, issue: null });
+      if (activeDemoId) {
+        window.history.replaceState({ demo: item.id }, '', nextHref);
+      } else {
+        pushedDemoHistoryRef.current = true;
+        window.history.pushState({ demo: item.id }, '', nextHref);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [activeDemoId, buildUrlWithPatch]
+  );
+
+  /* Return from Demo Sub-Page back to main Gallery */
+  const closeDemoPage = useCallback(() => {
+    if (pushedDemoHistoryRef.current) {
+      pushedDemoHistoryRef.current = false;
+      window.history.back();
+      return;
+    }
+    setActiveDemoId(null);
+    updateUrlQuery({ demo: null });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: savedScrollYRef.current, behavior: 'auto' });
     });
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-  }, []);
+  }, [updateUrlQuery]);
+
+  /* Sync browser Back / Forward buttons */
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const nextDemo = params.get('demo');
+      const nextCat = params.get('cat') as CategoryFilter | null;
+      const nextIssue = params.get('issue');
+
+      if (nextCat && CATEGORIES.some((c) => c.key === nextCat)) setCategory(nextCat);
+      else setCategory('all');
+
+      if (nextDemo && items.some((i) => i.id === nextDemo)) {
+        setSubStageLoaded(false);
+        setActiveDemoId(nextDemo);
+        setDrawerItem(null);
+      } else {
+        pushedDemoHistoryRef.current = false;
+        setActiveDemoId(null);
+        if (nextIssue) {
+          const found = items.find((i) => i.id === nextIssue);
+          setDrawerItem(found || null);
+        } else {
+          setDrawerItem(null);
+        }
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedScrollYRef.current, behavior: 'auto' });
+        });
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [items]);
 
   const loadTopics = useCallback(() => {
     setLoading(true);
@@ -205,10 +292,15 @@ export const App: React.FC = () => {
         if (initCat && CATEGORIES.some((c) => c.key === initCat)) {
           setCategory(initCat);
         }
-        const initIssue = params.get('issue');
-        if (initIssue) {
-          const found = list.find((i) => i.id === initIssue);
-          if (found) setDrawerItem(found);
+        const initDemo = params.get('demo');
+        if (initDemo && list.some((i) => i.id === initDemo)) {
+          setActiveDemoId(initDemo);
+        } else {
+          const initIssue = params.get('issue');
+          if (initIssue) {
+            const found = list.find((i) => i.id === initIssue);
+            if (found) setDrawerItem(found);
+          }
         }
         setLoading(false);
       })
@@ -228,7 +320,7 @@ export const App: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
-  /* Sync theme to DOM + embedded Hero iframe */
+  /* Sync theme to DOM + both Hero and Sub-Page embedded iframes */
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
@@ -238,6 +330,7 @@ export const App: React.FC = () => {
         localStorage.setItem('fvd-theme', next);
       } catch {}
       stageFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme: next }, '*');
+      subFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme: next }, '*');
       showToast(next === 'dark' ? '已切换为深色模式' : '已切换为 Sketch 浅色模式');
       return next;
     });
@@ -311,6 +404,20 @@ export const App: React.FC = () => {
     [items, featuredId]
   );
 
+  const activeDemoItem = useMemo(
+    () => (activeDemoId ? items.find((i) => i.id === activeDemoId) || null : null),
+    [items, activeDemoId]
+  );
+
+  /* Update document title dynamically when drilling into a Demo sub-page */
+  useEffect(() => {
+    if (activeDemoItem) {
+      document.title = `#${activeDemoItem.id} ${activeDemoItem.title} · Frontend Visual Daily`;
+    } else {
+      document.title = 'Frontend Visual Daily · 前端每日视觉画廊';
+    }
+  }, [activeDemoItem]);
+
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: items.length, saved: savedIds.length };
     items.forEach((i) => {
@@ -360,6 +467,7 @@ export const App: React.FC = () => {
         if (searchOpen) setSearchOpen(false);
         else if (drawerItem) closeDrawer();
         else if (scheduleOpen) setScheduleOpen(false);
+        else if (activeDemoId) closeDemoPage();
         return;
       }
       if (searchOpen && searchMatches.length) {
@@ -372,13 +480,16 @@ export const App: React.FC = () => {
         } else if (e.key === 'Enter') {
           e.preventDefault();
           const target = searchMatches[activeSearchIdx] || searchMatches[0];
-          if (target) openDrawer(target);
+          if (target) {
+            setSearchOpen(false);
+            openDemoPage(target);
+          }
         }
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [searchOpen, drawerItem, scheduleOpen, searchMatches, activeSearchIdx, openDrawer, closeDrawer, toggleTheme]);
+  }, [searchOpen, drawerItem, scheduleOpen, activeDemoId, searchMatches, activeSearchIdx, openDemoPage, closeDrawer, closeDemoPage, toggleTheme]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -389,6 +500,18 @@ export const App: React.FC = () => {
     }
   }, [searchOpen]);
 
+  /* Auto-fit Sub-Page iframe height to avoid inner scrollbars */
+  const syncSubFrameHeight = useCallback(() => {
+    try {
+      const doc = subFrameRef.current?.contentDocument;
+      if (!doc || !doc.body) return;
+      const h = Math.max(480, doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      setSubFrameHeight(h);
+    } catch {
+      setSubFrameHeight(520);
+    }
+  }, []);
+
   const viewportWidth = viewport === 'desktop' ? '100%' : viewport === 'tablet' ? '768px' : '390px';
 
   return (
@@ -396,7 +519,16 @@ export const App: React.FC = () => {
       {/* Topbar: Bespoke AI-crafted Brand Icon + Pure Icon-only Action Dock */}
       <header className="topbar">
         <div className="topbar-inner">
-          <a className="brand" href="./">
+          <a
+            className="brand"
+            href="./"
+            onClick={(e) => {
+              if (activeDemoId) {
+                e.preventDefault();
+                closeDemoPage();
+              }
+            }}
+          >
             <img className="brand-icon-img" src="./brand-icon.png" alt="Frontend Visual Daily" width={30} height={30} />
             <span>Frontend Visual Daily</span>
             {items.length > 0 && <span className="brand-badge">#{String(items.length).padStart(3, '0')}</span>}
@@ -484,60 +616,110 @@ export const App: React.FC = () => {
       </header>
 
       <main className="container">
-        {/* Hero + Live Interactive Workbench Stage */}
-        <section className="hero" ref={heroRef} aria-label="精选实时交互展台">
-          <div className="hero-head">
-            <div>
-              <div className="hero-eyebrow">
-                <span className="new-flag">DAILY</span>
-                <span className="eyebrow-text">UI · UX · DX · AX · Visual Craft Gallery</span>
+        {activeDemoItem ? (
+          /* ================= IN-PAGE DEMO SUB-VIEW (?demo=NNN) ================= */
+          <motion.section
+            key={`subpage-${activeDemoItem.id}`}
+            className="subpage"
+            aria-label={`#${activeDemoItem.id} ${activeDemoItem.title} 详情页`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {/* Breadcrumb & Sub-page Navigation Bar */}
+            <div className="subpage-nav">
+              <div className="subpage-crumb">
+                <button className="btn btn-surface btn-sm" type="button" onClick={closeDemoPage}>
+                  <ArrowLeft size={14} />
+                  <span>返回画廊</span>
+                </button>
+                <span className="crumb-trail">
+                  <span>视觉画廊</span>
+                  <span>/</span>
+                  <span>{activeDemoItem.category}</span>
+                  <span>/</span>
+                  <span className="mono-id">#{activeDemoItem.id}</span>
+                </span>
               </div>
-              <h1>
-                每天一个前端视觉细节，
-                <br />
-                看懂质感，直接复用。
-              </h1>
-              <p className="hero-sub">收录可交互视觉小样、四维体验拆解与 AI Prompt Recipe。点开即玩，复制即用。</p>
+
+              <div className="featured-controls">
+                {items.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-chip btn-sm"
+                      onClick={() => {
+                        const idx = items.findIndex((i) => i.id === activeDemoItem.id);
+                        const next = items[(idx + 1) % items.length];
+                        openDemoPage(next);
+                      }}
+                    >
+                      <ArrowLeft size={13} />
+                      <span>上一期</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-chip btn-sm"
+                      onClick={() => {
+                        const idx = items.findIndex((i) => i.id === activeDemoItem.id);
+                        const prev = items[(idx - 1 + items.length) % items.length];
+                        openDemoPage(prev);
+                      }}
+                    >
+                      <span>下一期</span>
+                      <ArrowRight size={13} />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  className={`stage-mini-icon-btn ${savedIds.includes(activeDemoItem.id) ? 'bookmarked' : ''}`}
+                  title={savedIds.includes(activeDemoItem.id) ? '取消收藏' : '收藏本期'}
+                  aria-label={savedIds.includes(activeDemoItem.id) ? '取消收藏' : '收藏本期'}
+                  onClick={() => toggleSave(activeDemoItem.id)}
+                >
+                  <Bookmark size={14} fill={savedIds.includes(activeDemoItem.id) ? 'currentColor' : 'none'} />
+                </button>
+              </div>
             </div>
 
-            {featuredItem && (
-              <div className="hero-actions">
-                <a className="btn btn-halo" href={featuredItem.demoPath} target="_blank" rel="noreferrer">
-                  <span>打开当前 Demo</span>
-                  <ExternalLink size={15} />
-                </a>
-                {featuredItem.promptRecipe && (
+            {/* Sub-page Title & Primary Prompt CTA */}
+            <div className="subpage-head">
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span className="mono-id">
+                    #{activeDemoItem.id} · {activeDemoItem.date}
+                  </span>
+                  <span className={catClass(activeDemoItem.category)}>{activeDemoItem.category}</span>
+                </div>
+                <h1 className="subpage-title">{activeDemoItem.title}</h1>
+                <div className="featured-term">{activeDemoItem.term}</div>
+                <p className="subpage-summary">{activeDemoItem.summary}</p>
+              </div>
+
+              {activeDemoItem.promptRecipe && (
+                <div className="hero-actions">
                   <button
-                    className={`btn btn-surface ${copiedId === `hero-${featuredItem.id}` ? 'btn-copied' : ''}`}
+                    className={`btn btn-halo ${copiedId === `sub-${activeDemoItem.id}` ? 'btn-copied' : ''}`}
                     type="button"
-                    onClick={() => copyPrompt(featuredItem.promptRecipe, `hero-${featuredItem.id}`)}
+                    onClick={() => copyPrompt(activeDemoItem.promptRecipe, `sub-${activeDemoItem.id}`)}
                   >
-                    {copiedId === `hero-${featuredItem.id}` ? <Check size={15} /> : <Copy size={15} />}
-                    <span>{copiedId === `hero-${featuredItem.id}` ? '已复制 Prompt' : '复制本期 AI Prompt'}</span>
+                    {copiedId === `sub-${activeDemoItem.id}` ? <Check size={15} /> : <Copy size={15} />}
+                    <span>{copiedId === `sub-${activeDemoItem.id}` ? '已复制 AI Prompt' : '一键复制 AI Prompt'}</span>
                   </button>
-                )}
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
 
-          <div className="featured-bento">
-            <div className="featured-bar">
-              <div className="featured-meta">
-                {featuredItem ? (
-                  <>
-                    <span className="mono-id">#{featuredItem.id}</span>
-                    <span className="featured-title">{featuredItem.title}</span>
-                    <span className={catClass(featuredItem.category)}>{featuredItem.category}</span>
-                    <span className="featured-term">{featuredItem.term}</span>
-                  </>
-                ) : (
-                  <span className="skel" style={{ width: 200, height: 18, display: 'inline-block' }} />
-                )}
-              </div>
+            {/* Interactive Live Demo Stage */}
+            <div className="featured-bento">
+              <div className="featured-bar">
+                <div className="featured-meta">
+                  <span className="mono-id">INTERACTIVE STAGE</span>
+                  <span className="featured-term">可直接拖动下方参数或切换视口宽度体验</span>
+                </div>
 
-              {featuredItem && (
                 <div className="featured-controls">
-                  {/* Responsive Viewport Preview Switcher */}
                   <div className="vp-tray" role="group" aria-label="切换预览视口宽度">
                     {(
                       [
@@ -552,11 +734,14 @@ export const App: React.FC = () => {
                         className={`vp-btn ${viewport === key ? 'active' : ''}`}
                         title={title}
                         aria-label={title}
-                        onClick={() => setViewport(key)}
+                        onClick={() => {
+                          setViewport(key);
+                          window.setTimeout(syncSubFrameHeight, 260);
+                        }}
                       >
                         {viewport === key && (
                           <motion.span
-                            layoutId="vp-pill"
+                            layoutId="sub-vp-pill"
                             className="vp-pill-bg"
                             transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                           />
@@ -566,401 +751,643 @@ export const App: React.FC = () => {
                     ))}
                   </div>
 
-                  {items.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        className="stage-mini-icon-btn"
-                        title="上一期"
-                        aria-label="上一期"
-                        onClick={() => {
-                          const idx = items.findIndex((i) => i.id === featuredItem.id);
-                          const next = items[(idx + 1) % items.length];
-                          setStageLoaded(false);
-                          setFeaturedId(next.id);
-                        }}
-                      >
-                        <ArrowLeft size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="stage-mini-icon-btn"
-                        title="下一期"
-                        aria-label="下一期"
-                        onClick={() => {
-                          const idx = items.findIndex((i) => i.id === featuredItem.id);
-                          const prev = items[(idx - 1 + items.length) % items.length];
-                          setStageLoaded(false);
-                          setFeaturedId(prev.id);
-                        }}
-                      >
-                        <ArrowRight size={14} />
-                      </button>
-                    </>
-                  )}
-
                   <button
                     type="button"
                     className="stage-mini-icon-btn"
-                    title="重载当前 Demo"
-                    aria-label="重载当前 Demo"
+                    title="重置并重载小样"
+                    aria-label="重置并重载小样"
                     onClick={() => {
-                      setStageLoaded(false);
-                      setStageReloadKey((k) => k + 1);
+                      setSubStageLoaded(false);
+                      setSubStageReloadKey((k) => k + 1);
                     }}
                   >
                     <RotateCw size={14} />
                   </button>
-
-                  <button
-                    type="button"
-                    className={`stage-mini-icon-btn ${savedIds.includes(featuredItem.id) ? 'bookmarked' : ''}`}
-                    title={savedIds.includes(featuredItem.id) ? '取消收藏' : '收藏本期'}
-                    aria-label={savedIds.includes(featuredItem.id) ? '取消收藏' : '收藏本期'}
-                    onClick={() => toggleSave(featuredItem.id)}
-                  >
-                    <Bookmark size={14} fill={savedIds.includes(featuredItem.id) ? 'currentColor' : 'none'} />
-                  </button>
-
-                  <button className="btn btn-surface btn-sm" type="button" onClick={() => openDrawer(featuredItem)}>
-                    <Sparkles size={14} />
-                    <span>四维拆解与 Prompt</span>
-                  </button>
                 </div>
-              )}
+              </div>
+
+              <div className="featured-viewport-canvas" style={{ height: subFrameHeight }}>
+                <motion.div
+                  className="featured-frame-shell"
+                  animate={{ width: viewportWidth }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                >
+                  <div className={`stage-skeleton ${subStageLoaded ? 'hidden' : ''}`} aria-hidden="true">
+                    <div className="skel" style={{ width: '36%', height: 20, margin: '0 auto' }} />
+                    <div className="skel" style={{ width: '66%', height: 14, margin: '0 auto' }} />
+                    <div className="skel" style={{ width: '78%', height: 230, margin: '8px auto 0', borderRadius: 16 }} />
+                  </div>
+
+                  <iframe
+                    key={`sub-${activeDemoItem.id}-${subStageReloadKey}`}
+                    ref={subFrameRef}
+                    className={`featured-frame ${subStageLoaded ? 'loaded' : ''}`}
+                    src={`${activeDemoItem.demoPath}?embed=1&theme=${theme}`}
+                    title={`${activeDemoItem.title} 实时交互小样`}
+                    loading="eager"
+                    onLoad={() => {
+                      setSubStageLoaded(true);
+                      subFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
+                      syncSubFrameHeight();
+                      try {
+                        const body = subFrameRef.current?.contentDocument?.body;
+                        if (body && 'ResizeObserver' in window) {
+                          const ro = new ResizeObserver(() => syncSubFrameHeight());
+                          ro.observe(body);
+                        }
+                      } catch {}
+                    }}
+                  />
+                </motion.div>
+              </div>
             </div>
 
-            <div className="featured-viewport-canvas">
-              <motion.div
-                className="featured-frame-shell"
-                animate={{ width: viewportWidth }}
-                transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              >
-                <div className={`stage-skeleton ${stageLoaded && !loading ? 'hidden' : ''}`} aria-hidden="true">
-                  <div className="skel" style={{ width: '36%', height: 20, margin: '0 auto' }} />
-                  <div className="skel" style={{ width: '66%', height: 14, margin: '0 auto' }} />
-                  <div className="skel" style={{ width: '78%', height: 230, margin: '8px auto 0', borderRadius: 16 }} />
+            {/* Full 4D Breakdown + Usage Boundaries + AI Prompt Recipe inline on Sub-Page */}
+            <div className="subpage-docs">
+              <div className="subpage-panel">
+                {activeDemoItem.principle && (
+                  <div>
+                    <div className="drawer-label">核心原理一句话</div>
+                    <div className="principle-box">{activeDemoItem.principle}</div>
+                  </div>
+                )}
+
+                {activeDemoItem.notes && (
+                  <div>
+                    <div className="drawer-label">四维体验拆解 · UI / UX / DX / AX</div>
+                    <div className="dim-grid">
+                      <div className="dim-card">
+                        <span className="dim-badge">
+                          <Palette size={13} /> UI · 视觉层次
+                        </span>
+                        <p className="dim-text">{activeDemoItem.notes.ui || '-'}</p>
+                      </div>
+                      <div className="dim-card">
+                        <span className="dim-badge">
+                          <MousePointerClick size={13} /> UX · 交互体验
+                        </span>
+                        <p className="dim-text">{activeDemoItem.notes.ux || '-'}</p>
+                      </div>
+                      <div className="dim-card">
+                        <span className="dim-badge">
+                          <Code2 size={13} /> DX · 实现与令牌
+                        </span>
+                        <p className="dim-text">{activeDemoItem.notes.dx || '-'}</p>
+                      </div>
+                      <div className="dim-card">
+                        <span className="dim-badge">
+                          <Accessibility size={13} /> AX · 无障碍与性能
+                        </span>
+                        <p className="dim-text">{activeDemoItem.notes.ax || '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="subpage-panel">
+                {activeDemoItem.usage && (activeDemoItem.usage.good || activeDemoItem.usage.avoid) && (
+                  <div>
+                    <div className="drawer-label">适用场景与避坑边界</div>
+                    <div className="dim-grid">
+                      <div className="dim-card">
+                        <span className="dim-badge" style={{ color: 'var(--label-mint-ink)' }}>
+                          ✓ 适合场景
+                        </span>
+                        <p className="dim-text">{activeDemoItem.usage.good || '-'}</p>
+                      </div>
+                      <div className="dim-card">
+                        <span className="dim-badge" style={{ color: '#e11d48' }}>
+                          ✕ 避免滥用
+                        </span>
+                        <p className="dim-text">{activeDemoItem.usage.avoid || '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeDemoItem.promptRecipe && (
+                  <div>
+                    <div className="drawer-label">AI Prompt Recipe · 直接复制给开发 AI</div>
+                    <div className="prompt-box">
+                      <div className="prompt-head">
+                        <span className="prompt-head-meta">
+                          <span>prompt-recipe.txt</span>
+                          <span style={{ opacity: 0.55 }}>· {activeDemoItem.promptRecipe.length} chars</span>
+                        </span>
+                        <button
+                          className={`btn btn-surface btn-sm ${copiedId === `subbox-${activeDemoItem.id}` ? 'btn-copied' : ''}`}
+                          type="button"
+                          onClick={() => copyPrompt(activeDemoItem.promptRecipe, `subbox-${activeDemoItem.id}`)}
+                        >
+                          {copiedId === `subbox-${activeDemoItem.id}` ? <Check size={13} /> : <Copy size={13} />}
+                          <span>{copiedId === `subbox-${activeDemoItem.id}` ? '已复制' : '复制 Prompt'}</span>
+                        </button>
+                      </div>
+                      <p className="prompt-text">{activeDemoItem.promptRecipe}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <button className="btn btn-chip btn-sm" type="button" onClick={closeDemoPage}>
+                    <ArrowLeft size={13} />
+                    <span>返回画廊列表</span>
+                  </button>
+                  <a
+                    className="btn btn-surface btn-sm"
+                    href={`${REPO_BLOB_BASE}${activeDemoItem.docPath}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>查看 GitHub Markdown 原文</span>
+                    <ExternalLink size={13} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        ) : (
+          /* ================= MAIN GALLERY VIEW ================= */
+          <>
+            {/* Hero + Live Interactive Workbench Stage */}
+            <section className="hero" ref={heroRef} aria-label="精选实时交互展台">
+              <div className="hero-head">
+                <div>
+                  <div className="hero-eyebrow">
+                    <span className="new-flag">DAILY</span>
+                    <span className="eyebrow-text">UI · UX · DX · AX · Visual Craft Gallery</span>
+                  </div>
+                  <h1>
+                    每天一个前端视觉细节，
+                    <br />
+                    看懂质感，直接复用。
+                  </h1>
+                  <p className="hero-sub">收录可交互视觉小样、四维体验拆解与 AI Prompt Recipe。点开即玩，复制即用。</p>
                 </div>
 
                 {featuredItem && (
-                  <iframe
-                    key={`${featuredItem.id}-${stageReloadKey}`}
-                    ref={stageFrameRef}
-                    className={`featured-frame ${stageLoaded ? 'loaded' : ''}`}
-                    src={`${featuredItem.demoPath}?embed=1&theme=${theme}`}
-                    title="精选视觉小样实时交互预览"
-                    loading="eager"
-                    onLoad={() => {
-                      setStageLoaded(true);
-                      stageFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
-                    }}
-                  />
+                  <div className="hero-actions">
+                    <button className="btn btn-halo" type="button" onClick={() => openDemoPage(featuredItem)}>
+                      <span>进入本期 Demo</span>
+                      <ArrowRight size={15} />
+                    </button>
+                    {featuredItem.promptRecipe && (
+                      <button
+                        className={`btn btn-surface ${copiedId === `hero-${featuredItem.id}` ? 'btn-copied' : ''}`}
+                        type="button"
+                        onClick={() => copyPrompt(featuredItem.promptRecipe, `hero-${featuredItem.id}`)}
+                      >
+                        {copiedId === `hero-${featuredItem.id}` ? <Check size={15} /> : <Copy size={15} />}
+                        <span>{copiedId === `hero-${featuredItem.id}` ? '已复制 Prompt' : '复制本期 AI Prompt'}</span>
+                      </button>
+                    )}
+                  </div>
                 )}
-              </motion.div>
-            </div>
-          </div>
-        </section>
+              </div>
 
-        {/* Archive Section with Framer Motion Shared Layout Filter Bar */}
-        <section aria-label="往期画廊归档">
-          <div className="archive-head">
-            <div className="archive-title-group">
-              <h2 className="section-title">视觉画廊归档</h2>
-              {!loading && (
-                <span className="section-count">
-                  ({filteredItems.length}/{items.length})
-                </span>
-              )}
-            </div>
+              <div className="featured-bento">
+                <div className="featured-bar">
+                  <div className="featured-meta">
+                    {featuredItem ? (
+                      <>
+                        <span className="mono-id">#{featuredItem.id}</span>
+                        <span className="featured-title">{featuredItem.title}</span>
+                        <span className={catClass(featuredItem.category)}>{featuredItem.category}</span>
+                        <span className="featured-term">{featuredItem.term}</span>
+                      </>
+                    ) : (
+                      <span className="skel" style={{ width: 200, height: 18, display: 'inline-block' }} />
+                    )}
+                  </div>
 
-            <div className="archive-controls">
-              <div className="filters-bar" role="tablist" aria-label="按分类筛选">
-                {CATEGORIES.map(({ key, label }) => {
-                  const active = category === key;
-                  const count = categoryCounts[key] || 0;
-                  return (
+                  {featuredItem && (
+                    <div className="featured-controls">
+                      <div className="vp-tray" role="group" aria-label="切换预览视口宽度">
+                        {(
+                          [
+                            { key: 'desktop', icon: Monitor, title: '桌面全宽 (100%)' },
+                            { key: 'tablet', icon: Tablet, title: '平板视口 (768px)' },
+                            { key: 'mobile', icon: Smartphone, title: '手机视口 (390px)' },
+                          ] as const
+                        ).map(({ key, icon: Icon, title }) => (
+                          <button
+                            key={key}
+                            type="button"
+                            className={`vp-btn ${viewport === key ? 'active' : ''}`}
+                            title={title}
+                            aria-label={title}
+                            onClick={() => setViewport(key)}
+                          >
+                            {viewport === key && (
+                              <motion.span
+                                layoutId="vp-pill"
+                                className="vp-pill-bg"
+                                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                              />
+                            )}
+                            <Icon size={14} />
+                          </button>
+                        ))}
+                      </div>
+
+                      {items.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            className="stage-mini-icon-btn"
+                            title="上一期"
+                            aria-label="上一期"
+                            onClick={() => {
+                              const idx = items.findIndex((i) => i.id === featuredItem.id);
+                              const next = items[(idx + 1) % items.length];
+                              setStageLoaded(false);
+                              setFeaturedId(next.id);
+                            }}
+                          >
+                            <ArrowLeft size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            className="stage-mini-icon-btn"
+                            title="下一期"
+                            aria-label="下一期"
+                            onClick={() => {
+                              const idx = items.findIndex((i) => i.id === featuredItem.id);
+                              const prev = items[(idx - 1 + items.length) % items.length];
+                              setStageLoaded(false);
+                              setFeaturedId(prev.id);
+                            }}
+                          >
+                            <ArrowRight size={14} />
+                          </button>
+                        </>
+                      )}
+
+                      <button
+                        type="button"
+                        className="stage-mini-icon-btn"
+                        title="重载当前 Demo"
+                        aria-label="重载当前 Demo"
+                        onClick={() => {
+                          setStageLoaded(false);
+                          setStageReloadKey((k) => k + 1);
+                        }}
+                      >
+                        <RotateCw size={14} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`stage-mini-icon-btn ${savedIds.includes(featuredItem.id) ? 'bookmarked' : ''}`}
+                        title={savedIds.includes(featuredItem.id) ? '取消收藏' : '收藏本期'}
+                        aria-label={savedIds.includes(featuredItem.id) ? '取消收藏' : '收藏本期'}
+                        onClick={() => toggleSave(featuredItem.id)}
+                      >
+                        <Bookmark size={14} fill={savedIds.includes(featuredItem.id) ? 'currentColor' : 'none'} />
+                      </button>
+
+                      <button className="btn btn-surface btn-sm" type="button" onClick={() => openDrawer(featuredItem)}>
+                        <Sparkles size={14} />
+                        <span>四维速览</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="featured-viewport-canvas">
+                  <motion.div
+                    className="featured-frame-shell"
+                    animate={{ width: viewportWidth }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  >
+                    <div className={`stage-skeleton ${stageLoaded && !loading ? 'hidden' : ''}`} aria-hidden="true">
+                      <div className="skel" style={{ width: '36%', height: 20, margin: '0 auto' }} />
+                      <div className="skel" style={{ width: '66%', height: 14, margin: '0 auto' }} />
+                      <div className="skel" style={{ width: '78%', height: 230, margin: '8px auto 0', borderRadius: 16 }} />
+                    </div>
+
+                    {featuredItem && (
+                      <iframe
+                        key={`${featuredItem.id}-${stageReloadKey}`}
+                        ref={stageFrameRef}
+                        className={`featured-frame ${stageLoaded ? 'loaded' : ''}`}
+                        src={`${featuredItem.demoPath}?embed=1&theme=${theme}`}
+                        title="精选视觉小样实时交互预览"
+                        loading="eager"
+                        onLoad={() => {
+                          setStageLoaded(true);
+                          stageFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
+                        }}
+                      />
+                    )}
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+
+            {/* Archive Section with Framer Motion Shared Layout Filter Bar */}
+            <section aria-label="往期画廊归档">
+              <div className="archive-head">
+                <div className="archive-title-group">
+                  <h2 className="section-title">视觉画廊归档</h2>
+                  {!loading && (
+                    <span className="section-count">
+                      ({filteredItems.length}/{items.length})
+                    </span>
+                  )}
+                </div>
+
+                <div className="archive-controls">
+                  <div className="filters-bar" role="tablist" aria-label="按分类筛选">
+                    {CATEGORIES.map(({ key, label }) => {
+                      const active = category === key;
+                      const count = categoryCounts[key] || 0;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`filter-tab ${active ? 'active' : ''}`}
+                          onClick={() => {
+                            preserveScrollAnchor();
+                            setCategory(key);
+                            updateUrlQuery({ cat: key });
+                          }}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="cat-active-pill"
+                              className="filter-active-pill"
+                              transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                            />
+                          )}
+                          {key === 'saved' && <Bookmark size={12} fill={active ? 'currentColor' : 'none'} />}
+                          <span>{label}</span>
+                          <span className="filter-count">{count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="vp-tray" role="group" aria-label="切换画廊视图">
                     <button
-                      key={key}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
-                      className={`filter-tab ${active ? 'active' : ''}`}
+                      className={`vp-btn ${viewMode === 'bento' ? 'active' : ''}`}
+                      title="Bento 卡片视图"
+                      aria-label="Bento 卡片视图"
                       onClick={() => {
                         preserveScrollAnchor();
-                        setCategory(key);
-                        updateUrlQuery({ cat: key });
+                        setViewMode('bento');
                       }}
                     >
-                      {active && (
+                      {viewMode === 'bento' && (
                         <motion.span
-                          layoutId="cat-active-pill"
-                          className="filter-active-pill"
-                          transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                          layoutId="view-mode-pill"
+                          className="vp-pill-bg"
+                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                         />
                       )}
-                      {key === 'saved' && <Bookmark size={12} fill={active ? 'currentColor' : 'none'} />}
-                      <span>{label}</span>
-                      <span className="filter-count">{count}</span>
+                      <LayoutGrid size={14} />
                     </button>
-                  );
-                })}
-              </div>
-
-              <div className="vp-tray" role="group" aria-label="切换画廊视图">
-                <button
-                  type="button"
-                  className={`vp-btn ${viewMode === 'bento' ? 'active' : ''}`}
-                  title="Bento 卡片视图"
-                  aria-label="Bento 卡片视图"
-                  onClick={() => {
-                    preserveScrollAnchor();
-                    setViewMode('bento');
-                  }}
-                >
-                  {viewMode === 'bento' && (
-                    <motion.span
-                      layoutId="view-mode-pill"
-                      className="vp-pill-bg"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                  <LayoutGrid size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={`vp-btn ${viewMode === 'list' ? 'active' : ''}`}
-                  title="紧凑名录视图"
-                  aria-label="紧凑名录视图"
-                  onClick={() => {
-                    preserveScrollAnchor();
-                    setViewMode('list');
-                  }}
-                >
-                  {viewMode === 'list' && (
-                    <motion.span
-                      layoutId="view-mode-pill"
-                      className="vp-pill-bg"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                  <List size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="archive-stage" ref={archiveStageRef} style={{ minHeight: stageMinHeight }}>
-          {loading ? (
-            <div className="grid">
-              {[0, 1, 2].map((n) => (
-                <div key={n} className="card" aria-hidden="true">
-                  <div className="skel" style={{ height: 196, borderRadius: 0 }} />
-                  <div className="card-body">
-                    <div className="skel" style={{ height: 14, width: '42%' }} />
-                    <div className="skel" style={{ height: 24, width: '68%' }} />
-                    <div className="skel" style={{ height: 14, width: '90%' }} />
-                    <div className="skel" style={{ height: 14, width: '78%' }} />
+                    <button
+                      type="button"
+                      className={`vp-btn ${viewMode === 'list' ? 'active' : ''}`}
+                      title="紧凑名录视图"
+                      aria-label="紧凑名录视图"
+                      onClick={() => {
+                        preserveScrollAnchor();
+                        setViewMode('list');
+                      }}
+                    >
+                      {viewMode === 'list' && (
+                        <motion.span
+                          layoutId="view-mode-pill"
+                          className="vp-pill-bg"
+                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        />
+                      )}
+                      <List size={14} />
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : error ? (
-            <div className="empty">
-              <h3>索引加载失败</h3>
-              <p>网络异常或仓库同步中，请点击下方按钮重试。</p>
-              <button className="btn btn-surface btn-sm" type="button" onClick={loadTopics}>
-                重新加载
-              </button>
-            </div>
-          ) : filteredItems.length === 0 ? (
-            <div className="empty">
-              <h3>{category === 'saved' ? '还没有收藏任何期数' : '该分类暂无收录'}</h3>
-              <p>
-                {category === 'saved'
-                  ? '点击任意卡片右上角或展台工具栏的书签图标，即可把常翻阅的视觉方案收入收藏夹。'
-                  : '每天早上 09:00 自动更新（周二四 B 端实战，其余日期视觉 / 动效 / 布局轮换）。'}
-              </p>
-              <button
-                className="btn btn-surface btn-sm"
-                type="button"
-                onClick={() => {
-                  preserveScrollAnchor();
-                  setCategory('all');
-                  updateUrlQuery({ cat: 'all' });
-                }}
-              >
-                查看全部期数
-              </button>
-            </div>
-          ) : viewMode === 'bento' ? (
-            <LayoutGroup>
-              <div className="grid">
-                <AnimatePresence mode="popLayout">
-                  {filteredItems.map((item) => {
-                    const saved = savedIds.includes(item.id);
-                    const isCopied = copiedId === `card-${item.id}`;
-                    return (
-                      <motion.article
-                        layout
-                        key={item.id}
-                        className="card"
-                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <CardThumbnail
-                          item={item}
-                          saved={saved}
-                          onOpen={() => openDrawer(item)}
-                          onToggleSave={(e) => {
-                            e.stopPropagation();
-                            toggleSave(item.id);
-                          }}
-                        />
+              </div>
 
+              <div className="archive-stage" ref={archiveStageRef} style={{ minHeight: stageMinHeight }}>
+                {loading ? (
+                  <div className="grid">
+                    {[0, 1, 2].map((n) => (
+                      <div key={n} className="card" aria-hidden="true">
+                        <div className="skel" style={{ height: 196, borderRadius: 0 }} />
                         <div className="card-body">
-                          <div className="card-meta">
+                          <div className="skel" style={{ height: 14, width: '42%' }} />
+                          <div className="skel" style={{ height: 24, width: '68%' }} />
+                          <div className="skel" style={{ height: 14, width: '90%' }} />
+                          <div className="skel" style={{ height: 14, width: '78%' }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : error ? (
+                  <div className="empty">
+                    <h3>索引加载失败</h3>
+                    <p>网络异常或仓库同步中，请点击下方按钮重试。</p>
+                    <button className="btn btn-surface btn-sm" type="button" onClick={loadTopics}>
+                      重新加载
+                    </button>
+                  </div>
+                ) : filteredItems.length === 0 ? (
+                  <div className="empty">
+                    <h3>{category === 'saved' ? '还没有收藏任何期数' : '该分类暂无收录'}</h3>
+                    <p>
+                      {category === 'saved'
+                        ? '点击任意卡片右上角或展台工具栏的书签图标，即可把常翻阅的视觉方案收入收藏夹。'
+                        : '每天早上 09:00 自动更新（周二四 B 端实战，其余日期视觉 / 动效 / 布局轮换）。'}
+                    </p>
+                    <button
+                      className="btn btn-surface btn-sm"
+                      type="button"
+                      onClick={() => {
+                        preserveScrollAnchor();
+                        setCategory('all');
+                        updateUrlQuery({ cat: 'all' });
+                      }}
+                    >
+                      查看全部期数
+                    </button>
+                  </div>
+                ) : viewMode === 'bento' ? (
+                  <LayoutGroup>
+                    <div className="grid">
+                      <AnimatePresence mode="popLayout">
+                        {filteredItems.map((item) => {
+                          const saved = savedIds.includes(item.id);
+                          const isCopied = copiedId === `card-${item.id}`;
+                          return (
+                            <motion.article
+                              layout
+                              key={item.id}
+                              className="card"
+                              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.96 }}
+                              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                              <CardThumbnail
+                                item={item}
+                                saved={saved}
+                                onOpen={() => openDemoPage(item)}
+                                onToggleSave={(e) => {
+                                  e.stopPropagation();
+                                  toggleSave(item.id);
+                                }}
+                              />
+
+                              <div className="card-body">
+                                <div className="card-meta">
+                                  <span className="mono-id">
+                                    #{item.id} · {item.date}
+                                  </span>
+                                  <span className={catClass(item.category)}>{item.category}</span>
+                                </div>
+
+                                <h3 className="card-title">
+                                  <button className="card-title-btn" type="button" onClick={() => openDemoPage(item)}>
+                                    {item.title}
+                                  </button>
+                                </h3>
+
+                                <div className="card-term">{item.term}</div>
+                                <p className="card-summary">{item.summary}</p>
+
+                                {item.tags && item.tags.length > 0 && (
+                                  <div className="tag-row">
+                                    {item.tags.slice(0, 4).map((tag) => (
+                                      <button
+                                        key={tag}
+                                        type="button"
+                                        className="tag-chip"
+                                        onClick={() => {
+                                          setSearchOpen(true);
+                                          window.setTimeout(() => setSearchQuery(tag), 10);
+                                        }}
+                                      >
+                                        #{tag}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+
+                                <div className="card-actions">
+                                  <div className="card-actions-left">
+                                    <button className="btn btn-chip btn-sm" type="button" onClick={() => openDrawer(item)}>
+                                      四维速览
+                                    </button>
+                                    {item.promptRecipe && (
+                                      <button
+                                        className={`btn btn-surface btn-sm ${isCopied ? 'btn-copied' : ''}`}
+                                        type="button"
+                                        onClick={() => copyPrompt(item.promptRecipe, `card-${item.id}`)}
+                                      >
+                                        {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                                        <span>{isCopied ? '已复制' : 'Prompt'}</span>
+                                      </button>
+                                    )}
+                                    {items.length > 1 && featuredItem?.id !== item.id && (
+                                      <button
+                                        className="btn btn-surface btn-sm"
+                                        type="button"
+                                        onClick={() => {
+                                          setStageLoaded(false);
+                                          setFeaturedId(item.id);
+                                          heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                          showToast(`已将 #${item.id} 载入顶部展台`);
+                                        }}
+                                      >
+                                        展台
+                                      </button>
+                                    )}
+                                  </div>
+                                  <button className="btn btn-surface btn-sm" type="button" onClick={() => openDemoPage(item)}>
+                                    <span>Demo</span>
+                                    <ArrowRight size={13} />
+                                  </button>
+                                </div>
+                              </div>
+                            </motion.article>
+                          );
+                        })}
+                      </AnimatePresence>
+
+                      {category === 'all' && filteredItems.length < 3 && (
+                        <aside className="upcoming-card" aria-label="下一期预告">
+                          <div>
+                            <span className="upcoming-pill">
+                              <span className="amber-dot" />
+                              下一期倒计时 · {countdown}
+                            </span>
+                            <h3 className="upcoming-title">每日视觉持续更新中</h3>
+                            <p className="upcoming-desc">
+                              周二 / 周四聚焦 B 端后台实战细节，其余日期轮换视觉质感、微交互动效与现代布局系统。每期均附可交互小样与 AI Prompt Recipe。
+                            </p>
+                            <div className="tag-row" style={{ marginTop: 14 }}>
+                              {['Bento Grid', 'Spring Motion', 'Skeleton UI', 'Tabular Nums'].map((t) => (
+                                <span key={t} className="tag-chip" style={{ cursor: 'default' }}>
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="mono-id">NEXT ISSUE · #{String(items.length + 1).padStart(3, '0')}</div>
+                        </aside>
+                      )}
+                    </div>
+                  </LayoutGroup>
+                ) : (
+                  <div className="list-view">
+                    {filteredItems.map((item) => {
+                      const isCopied = copiedId === `list-${item.id}`;
+                      return (
+                        <div key={item.id} className="list-row">
+                          <div className="list-row-main">
                             <span className="mono-id">
                               #{item.id} · {item.date}
                             </span>
                             <span className={catClass(item.category)}>{item.category}</span>
-                          </div>
-
-                          <h3 className="card-title">
-                            <button className="card-title-btn" type="button" onClick={() => openDrawer(item)}>
+                            <button type="button" className="list-row-title" onClick={() => openDemoPage(item)}>
                               {item.title}
                             </button>
-                          </h3>
-
-                          <div className="card-term">{item.term}</div>
-                          <p className="card-summary">{item.summary}</p>
-
-                          {item.tags && item.tags.length > 0 && (
-                            <div className="tag-row">
-                              {item.tags.slice(0, 4).map((tag) => (
-                                <button
-                                  key={tag}
-                                  type="button"
-                                  className="tag-chip"
-                                  onClick={() => {
-                                    setSearchOpen(true);
-                                    window.setTimeout(() => setSearchQuery(tag), 10);
-                                  }}
-                                >
-                                  #{tag}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="card-actions">
-                            <div className="card-actions-left">
-                              <button className="btn btn-chip btn-sm" type="button" onClick={() => openDrawer(item)}>
-                                四维拆解
+                            <span className="featured-term">{item.term}</span>
+                          </div>
+                          <div className="card-actions-left">
+                            <button className="btn btn-chip btn-sm" type="button" onClick={() => openDrawer(item)}>
+                              四维速览
+                            </button>
+                            {item.promptRecipe && (
+                              <button
+                                className={`btn btn-surface btn-sm ${isCopied ? 'btn-copied' : ''}`}
+                                type="button"
+                                onClick={() => copyPrompt(item.promptRecipe, `list-${item.id}`)}
+                              >
+                                {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                                <span>{isCopied ? '已复制' : 'Prompt'}</span>
                               </button>
-                              {item.promptRecipe && (
-                                <button
-                                  className={`btn btn-surface btn-sm ${isCopied ? 'btn-copied' : ''}`}
-                                  type="button"
-                                  onClick={() => copyPrompt(item.promptRecipe, `card-${item.id}`)}
-                                >
-                                  {isCopied ? <Check size={13} /> : <Copy size={13} />}
-                                  <span>{isCopied ? '已复制' : 'Prompt'}</span>
-                                </button>
-                              )}
-                              {items.length > 1 && featuredItem?.id !== item.id && (
-                                <button
-                                  className="btn btn-surface btn-sm"
-                                  type="button"
-                                  onClick={() => {
-                                    setStageLoaded(false);
-                                    setFeaturedId(item.id);
-                                    heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                    showToast(`已将 #${item.id} 载入顶部展台`);
-                                  }}
-                                >
-                                  展台
-                                </button>
-                              )}
-                            </div>
-                            <a className="btn btn-surface btn-sm" href={item.demoPath} target="_blank" rel="noreferrer">
+                            )}
+                            <button className="btn btn-surface btn-sm" type="button" onClick={() => openDemoPage(item)}>
                               <span>Demo</span>
-                              <ExternalLink size={13} />
-                            </a>
+                              <ArrowRight size={13} />
+                            </button>
                           </div>
                         </div>
-                      </motion.article>
-                    );
-                  })}
-                </AnimatePresence>
-
-                {category === 'all' && filteredItems.length < 3 && (
-                  <aside className="upcoming-card" aria-label="下一期预告">
-                    <div>
-                      <span className="upcoming-pill">
-                        <span className="amber-dot" />
-                        下一期倒计时 · {countdown}
-                      </span>
-                      <h3 className="upcoming-title">每日视觉持续更新中</h3>
-                      <p className="upcoming-desc">
-                        周二 / 周四聚焦 B 端后台实战细节，其余日期轮换视觉质感、微交互动效与现代布局系统。每期均附可交互小样与 AI Prompt Recipe。
-                      </p>
-                      <div className="tag-row" style={{ marginTop: 14 }}>
-                        {['Bento Grid', 'Spring Motion', 'Skeleton UI', 'Tabular Nums'].map((t) => (
-                          <span key={t} className="tag-chip" style={{ cursor: 'default' }}>
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="mono-id">NEXT ISSUE · #{String(items.length + 1).padStart(3, '0')}</div>
-                  </aside>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
-            </LayoutGroup>
-          ) : (
-            <div className="list-view">
-              {filteredItems.map((item) => {
-                const isCopied = copiedId === `list-${item.id}`;
-                return (
-                  <div key={item.id} className="list-row">
-                    <div className="list-row-main">
-                      <span className="mono-id">
-                        #{item.id} · {item.date}
-                      </span>
-                      <span className={catClass(item.category)}>{item.category}</span>
-                      <button type="button" className="list-row-title" onClick={() => openDrawer(item)}>
-                        {item.title}
-                      </button>
-                      <span className="featured-term">{item.term}</span>
-                    </div>
-                    <div className="card-actions-left">
-                      <button className="btn btn-chip btn-sm" type="button" onClick={() => openDrawer(item)}>
-                        四维拆解
-                      </button>
-                      {item.promptRecipe && (
-                        <button
-                          className={`btn btn-surface btn-sm ${isCopied ? 'btn-copied' : ''}`}
-                          type="button"
-                          onClick={() => copyPrompt(item.promptRecipe, `list-${item.id}`)}
-                        >
-                          {isCopied ? <Check size={13} /> : <Copy size={13} />}
-                          <span>{isCopied ? '已复制' : 'Prompt'}</span>
-                        </button>
-                      )}
-                      <a className="btn btn-surface btn-sm" href={item.demoPath} target="_blank" rel="noreferrer">
-                        <span>Demo</span>
-                        <ExternalLink size={13} />
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          </div>
-        </section>
+            </section>
+          </>
+        )}
       </main>
 
       <footer>
@@ -1024,7 +1451,7 @@ export const App: React.FC = () => {
                       aria-selected={idx === activeSearchIdx}
                       className={`search-item ${idx === activeSearchIdx ? 'active' : ''}`}
                       onMouseEnter={() => setActiveSearchIdx(idx)}
-                      onClick={() => openDrawer(item)}
+                      onClick={() => openDemoPage(item)}
                     >
                       <div className="search-item-main">
                         <div className="search-item-title">
@@ -1045,7 +1472,7 @@ export const App: React.FC = () => {
                     <span className="keycap">↑</span> <span className="keycap">↓</span> 选择
                   </span>
                   <span>
-                    <span className="keycap">↵</span> 打开详情
+                    <span className="keycap">↵</span> 进入 Demo 详情
                   </span>
                 </div>
                 <span>{searchMatches.length} 条结果</span>
@@ -1055,7 +1482,7 @@ export const App: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Spring Slide-over 4D Detail Drawer */}
+      {/* Spring Slide-over 4D Quick Drawer */}
       <AnimatePresence>
         {drawerItem && (
           <>
@@ -1192,10 +1619,10 @@ export const App: React.FC = () => {
               </div>
 
               <div className="drawer-footer">
-                <a className="btn btn-halo" href={drawerItem.demoPath} target="_blank" rel="noreferrer">
-                  <span>独立窗口打开 Demo</span>
-                  <ExternalLink size={14} />
-                </a>
+                <button className="btn btn-halo" type="button" onClick={() => openDemoPage(drawerItem)}>
+                  <span>进入 Demo 详情页</span>
+                  <ArrowRight size={14} />
+                </button>
                 <a className="btn btn-surface" href={`${REPO_BLOB_BASE}${drawerItem.docPath}`} target="_blank" rel="noreferrer">
                   <span>查看 GitHub Markdown 原文</span>
                   <ExternalLink size={14} />

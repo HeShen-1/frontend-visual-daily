@@ -583,7 +583,11 @@
       const p = new URLSearchParams(location.search);
       if (p.get('embed') === '1') document.body.classList.add('embed');
       if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
-      if (p.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try { initDark = localStorage.getItem('fvd-theme') === 'dark'; } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
       window.addEventListener('message', function (e) {
         if (e.data && e.data.type === 'fvd-theme') {
           if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
