@@ -10,19 +10,57 @@
   <style>
     :root {
       --canvas: #f5f5f5;
-      --canvas-soft: #fafafa;
+      --canvas-soft: #f7f7f8;
       --surface: #ffffff;
-      --hairline: #e6e6e6;
-      --keycap-line: #cccccc;
+      --tray-bg: #ededf0;
+      --tray-thumb: #ffffff;
+      --hairline: #e6e6e8;
+      --keycap-line: #cfd0d6;
       --primary: #151515;
       --on-primary: #ffffff;
       --ink: #212123;
-      --ink-soft: #4a4a4a;
-      --ink-muted: #5c5c5c;
+      --ink-soft: #4a4a4f;
+      --ink-muted: #686870;
       --label-peach: #f7e5c6;
+      --value-pill: #eeeeF1;
+
+      --slider-track: #e1e2e7;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
       --font-serif: "Fraunces", Georgia, "Songti SC", serif;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --surface: #1a1e27;
+      --tray-bg: #101319;
+      --tray-thumb: #262b38;
+      --hairline: #2c313f;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a1b2;
+      --label-peach: rgba(247, 189, 47, 0.18);
+      --value-pill: #232834;
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #f8a57e 0%, #fc7a9b 55%, #b47eee 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(252, 122, 155, 0.24);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
     }
 
     * { box-sizing: border-box; }
@@ -36,6 +74,7 @@
       line-height: 1.6;
       padding: 36px 24px 72px;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
     .page {
@@ -65,6 +104,7 @@
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .cat-pill {
@@ -131,9 +171,9 @@
       overflow: hidden;
       border-radius: 14px;
       padding: 32px;
-      min-height: 320px;
+      min-height: 300px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 24px;
       align-items: stretch;
       transition: background 260ms ease;
@@ -242,7 +282,7 @@
     .card-glass .card-tag { background: rgba(56, 189, 248, 0.22); }
 
     .metric-label { font-size: 12px; opacity: 0.78; margin: 0; }
-    .metric-value { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 0; }
+    .metric-value { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
     .card-desc { font-size: 13px; opacity: 0.88; margin: 0; }
     .mini-row {
       display: flex;
@@ -251,14 +291,16 @@
       opacity: 0.85;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-variant-numeric: tabular-nums;
     }
     .stage[data-scene="pastel"] .mini-row { border-top-color: rgba(15, 23, 42, 0.1); }
 
+    /* Studio Control Console */
     .controls {
       background: var(--canvas-soft);
       border: 1px solid var(--hairline);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -272,46 +314,236 @@
       flex-wrap: wrap;
     }
 
-    .scene-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* Sliding Segmented Control */
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--tray-bg);
+      padding: 3px;
+      border-radius: 11px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
 
-    .pill {
-      padding: 7px 14px;
-      border-radius: 9999px;
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      color: var(--ink-soft);
-      font-size: 13px;
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 500;
+      color: var(--ink-muted);
       cursor: pointer;
-      transition: all 140ms ease;
+      white-space: nowrap;
+      transition: color 150ms ease;
     }
-    .pill:hover { border-color: var(--keycap-line); color: var(--ink); }
-    .pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--on-primary);
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .toggle-label {
+    /* Tactile Pill Switch (Replaces raw orange checkbox) */
+    .switch-label {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 13px;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--ink-soft);
       cursor: pointer;
       user-select: none;
     }
 
-    .sliders {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
     }
 
-    .slider-item { display: flex; flex-direction: column; gap: 6px; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-muted); }
-    .slider-head strong { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
-    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--switch-on);
+    }
+
+    .switch-input:checked + .switch-track .switch-knob {
+      transform: translateX(16px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease, opacity 150ms ease;
+    }
+    .reset-btn:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+    }
+    .reset-btn:active { transform: scale(0.96); }
+    .reset-btn[hidden] { display: none; }
+
+    /* Custom Precision Range Sliders */
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+      transition: box-shadow 150ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    .studio-range::-moz-range-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
 
     /* Embed & Thumbnail modes */
     body.embed {
@@ -328,12 +560,21 @@
       padding: 0;
       gap: 14px;
     }
-    body.embed .stage { padding: 24px; min-height: 270px; }
-    body.embed .controls { padding: 14px 16px; }
+    body.embed .stage { padding: 24px; min-height: 268px; }
+    body.embed .controls { padding: 14px 18px; }
 
     body.thumb { padding: 0; overflow: hidden; background: #0b0d12; }
     body.thumb .controls { display: none; }
     body.thumb .stage { border-radius: 0; min-height: 360px; padding: 24px; }
+
+    @media (max-width: 640px) {
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -342,6 +583,13 @@
       const p = new URLSearchParams(location.search);
       if (p.get('embed') === '1') document.body.classList.add('embed');
       if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      if (p.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
     })();
   </script>
 
@@ -390,30 +638,37 @@
         </article>
       </section>
 
-      <section class="controls">
+      <section class="controls" aria-label="交互参数调节台">
         <div class="controls-top">
-          <div class="scene-group" id="sceneGroup">
-            <button class="pill active" type="button" data-scene="aurora">极光暗色背景</button>
-            <button class="pill" type="button" data-scene="pastel">柔和浅色背景</button>
-            <button class="pill" type="button" data-scene="vivid">高饱和彩斑背景</button>
+          <div class="segmented" id="sceneGroup" role="tablist" aria-label="背景场景切换">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="0" data-scene="aurora">极光暗色背景</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="1" data-scene="pastel">柔和浅色背景</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-scene="vivid">高饱和彩斑背景</button>
           </div>
-          <label class="toggle-label">
-            <input type="checkbox" id="rimToggle" checked />
-            <span>开启 1px 内高光边框（Specular Rim）</span>
-          </label>
+
+          <div class="controls-right">
+            <button class="reset-btn" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="rimToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>开启 1px 内高光边框（Specular Rim）</span>
+            </label>
+          </div>
         </div>
+
         <div class="sliders">
           <label class="slider-item">
-            <span class="slider-head"><span>模糊半径 blur</span><strong id="blurVal">18px</strong></span>
-            <input type="range" id="blurRange" min="0" max="32" value="18" />
+            <span class="slider-head"><span>模糊半径 blur</span><strong class="slider-val" id="blurVal">18px</strong></span>
+            <input class="studio-range" type="range" id="blurRange" min="0" max="32" value="18" />
           </label>
           <label class="slider-item">
-            <span class="slider-head"><span>饱和度 saturate</span><strong id="satVal">165%</strong></span>
-            <input type="range" id="satRange" min="100" max="220" value="165" />
+            <span class="slider-head"><span>饱和度 saturate</span><strong class="slider-val" id="satVal">165%</strong></span>
+            <input class="studio-range" type="range" id="satRange" min="100" max="220" value="165" />
           </label>
           <label class="slider-item">
-            <span class="slider-head"><span>玻璃不透明度</span><strong id="alphaVal">14%</strong></span>
-            <input type="range" id="alphaRange" min="4" max="35" value="14" />
+            <span class="slider-head"><span>玻璃不透明度</span><strong class="slider-val" id="alphaVal">14%</strong></span>
+            <input class="studio-range" type="range" id="alphaRange" min="4" max="35" value="14" />
           </label>
         </div>
       </section>
@@ -432,11 +687,27 @@
     const cssReadout = document.getElementById('cssReadout');
     const rimToggle = document.getElementById('rimToggle');
     const sceneGroup = document.getElementById('sceneGroup');
+    const segThumb = document.getElementById('segThumb');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const DEFAULTS = { blur: '18', sat: '165', alpha: '14', rim: true };
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', pct.toFixed(2) + '%');
+    }
 
     function syncGlass() {
       const b = blurRange.value;
       const s = satRange.value;
       const a = alphaRange.value;
+      updateRangeFill(blurRange);
+      updateRangeFill(satRange);
+      updateRangeFill(alphaRange);
+
       glassCard.style.setProperty('--g-blur', b + 'px');
       glassCard.style.setProperty('--g-sat', s + '%');
       glassCard.style.setProperty('--g-alpha', (a / 100).toFixed(2));
@@ -444,17 +715,41 @@
       satVal.textContent = s + '%';
       alphaVal.textContent = a + '%';
       cssReadout.textContent = `blur(${b}px) saturate(${s}%)`;
+
+      const isChanged = b !== DEFAULTS.blur || s !== DEFAULTS.sat || a !== DEFAULTS.alpha || rimToggle.checked !== DEFAULTS.rim;
+      resetBtn.hidden = !isChanged;
     }
 
     [blurRange, satRange, alphaRange].forEach(el => el.addEventListener('input', syncGlass));
-    rimToggle.addEventListener('change', () => glassCard.classList.toggle('no-rim', !rimToggle.checked));
+
+    rimToggle.addEventListener('change', () => {
+      glassCard.classList.toggle('no-rim', !rimToggle.checked);
+      syncGlass();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      blurRange.value = DEFAULTS.blur;
+      satRange.value = DEFAULTS.sat;
+      alphaRange.value = DEFAULTS.alpha;
+      rimToggle.checked = DEFAULTS.rim;
+      glassCard.classList.remove('no-rim');
+      syncGlass();
+    });
+
     sceneGroup.addEventListener('click', (e) => {
-      const btn = e.target.closest('.pill');
+      const btn = e.target.closest('.seg-btn');
       if (!btn) return;
-      sceneGroup.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      const idx = Number(btn.dataset.idx) || 0;
+      sceneGroup.querySelectorAll('.seg-btn').forEach(p => {
+        p.classList.remove('active');
+        p.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      segThumb.style.transform = `translateX(${idx * 100}%)`;
       stage.dataset.scene = btn.dataset.scene;
     });
+
     syncGlass();
   </script>
 </body>
