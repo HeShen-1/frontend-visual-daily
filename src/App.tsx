@@ -25,6 +25,7 @@ import { Alarm } from '@phosphor-icons/react';
 import { TopbarDock } from './components/TopbarDock';
 import { CraftMarquee } from './components/CraftMarquee';
 import { SiteFooter } from './components/SiteFooter';
+import { QuickDrawerBody } from './components/QuickDrawerBody';
 import type { CategoryFilter, TopicItem, TopicsPayload, ViewMode, ViewportMode } from './types';
 
 const CATEGORIES: { key: CategoryFilter; label: string }[] = [
@@ -1549,89 +1550,12 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="drawer-content">
-                {drawerItem.principle && (
-                  <div>
-                    <div className="drawer-label">核心原理一句话</div>
-                    <div className="principle-box">{drawerItem.principle}</div>
-                  </div>
-                )}
-
-                {drawerItem.notes && (
-                  <div>
-                    <div className="drawer-label">四维短评 · UI / UX / DX / AX</div>
-                    <div className="dim-grid">
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <Palette size={13} /> UI · 视觉层次
-                        </span>
-                        <p className="dim-text">{drawerItem.notes.ui || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <MousePointerClick size={13} /> UX · 交互体验
-                        </span>
-                        <p className="dim-text">{drawerItem.notes.ux || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <Code2 size={13} /> DX · 实现与令牌
-                        </span>
-                        <p className="dim-text">{drawerItem.notes.dx || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <Accessibility size={13} /> AX · 无障碍与性能
-                        </span>
-                        <p className="dim-text">{drawerItem.notes.ax || '-'}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {drawerItem.usage && (drawerItem.usage.good || drawerItem.usage.avoid) && (
-                  <div>
-                    <div className="drawer-label">使用边界</div>
-                    <div className="dim-grid">
-                      <div className="dim-card">
-                        <span className="dim-badge" style={{ color: 'var(--label-mint-ink)' }}>
-                          ✓ 适合场景
-                        </span>
-                        <p className="dim-text">{drawerItem.usage.good || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge" style={{ color: '#e11d48' }}>
-                          ✕ 避免滥用
-                        </span>
-                        <p className="dim-text">{drawerItem.usage.avoid || '-'}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {drawerItem.promptRecipe && (
-                  <div>
-                    <div className="drawer-label">AI Prompt Recipe · 直接复制给开发 AI</div>
-                    <div className="prompt-box">
-                      <div className="prompt-head">
-                        <span className="prompt-head-meta">
-                          <span>prompt-recipe.txt</span>
-                          <span style={{ opacity: 0.55 }}>· {drawerItem.promptRecipe.length} chars</span>
-                        </span>
-                        <button
-                          className={`btn btn-surface btn-sm ${copiedId === `drawer-${drawerItem.id}` ? 'btn-copied' : ''}`}
-                          type="button"
-                          onClick={() => copyPrompt(drawerItem.promptRecipe, `drawer-${drawerItem.id}`)}
-                        >
-                          {copiedId === `drawer-${drawerItem.id}` ? <Check size={13} /> : <Copy size={13} />}
-                          <span>{copiedId === `drawer-${drawerItem.id}` ? '已复制 Prompt' : '一键复制 Prompt'}</span>
-                        </button>
-                      </div>
-                      <p className="prompt-text">{drawerItem.promptRecipe}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <QuickDrawerBody
+                key={drawerItem.id}
+                item={drawerItem}
+                copied={copiedId === `drawer-${drawerItem.id}`}
+                onCopyPrompt={() => copyPrompt(drawerItem.promptRecipe, `drawer-${drawerItem.id}`)}
+              />
 
               <div className="drawer-footer">
                 <button className="btn btn-halo" type="button" onClick={() => openDemoPage(drawerItem)}>
