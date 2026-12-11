@@ -1,6 +1,6 @@
 {
   "title": "Frontend Visual Daily",
-  "description": "每天一个前端视觉与交互知识点 + 可交互实时 Demo（UI / UX / DX / AX）",
+  "description": "每天 09:00 更新一期前端视觉质感、微交互与 B 端实战细节（UI / UX / DX / AX）",
   "items": [
     {
       "id": "001",
@@ -9,6 +9,18 @@
       "term": "Glassmorphism · backdrop-filter · Specular Rim",
       "category": "视觉质感",
       "summary": "用景深模糊、饱和度提亮与 1px 顶部内高光描边，做出通透且不发灰的磨砂玻璃层次感。",
+      "principle": "高质量毛玻璃 = 半透明渐变底色 + 背后景深模糊与饱和度提亮（blur + saturate）+ 1px 顶部高光描边（Specular Rim）+ 柔和环境投影；缺了 saturate() 会发灰，缺了 1px 高光边会糊成一团。",
+      "notes": {
+        "ui": "底层背景必须有明暗或色彩变化（光斑、渐变、图片），毛玻璃才显出景深；纯白或纯黑死板底色上几乎看不出质感。",
+        "ux": "适合吸顶导航、弹窗、悬浮工具条等浮层组件，让用户聚焦浮层的同时仍能感知下方页面的空间上下文。",
+        "dx": "核心靠 backdrop-filter: blur(16~20px) saturate(150~180%)、斜向微透明渐变与 inset 0 1px 0 顶部内高光，零第三方依赖。",
+        "ax": "文字对比度需满足 WCAG AA（≥4.5:1）；避免在大面积滚动列表中批量使用以防 GPU 掉帧；为不支持的环境准备降级底色。"
+      },
+      "usage": {
+        "good": "吸顶导航栏、快捷命令面板（Command Palette）、营销页关键数据卡、浮层气泡",
+        "avoid": "大段正文阅读区、高密度 B 端数据表格主体、纯白无纹理背景"
+      },
+      "promptRecipe": "请给这个浮层卡片实现高级的玻璃拟态（Glassmorphism）视觉风格：使用 backdrop-filter: blur(18px) saturate(165%) 搭配斜向微透明渐变底色，加上 1px 半透明边框与 inset 0 1px 0 的顶部内高光描边（Specular Rim）以及柔和的环境投影；同时保证文字对比度满足 WCAG AA 可读性，并为不支持 backdrop-filter 的环境提供更高不透明度的降级背景。",
       "tags": ["Glassmorphism", "backdrop-filter", "视觉质感", "浮层"],
       "demoPath": "issues/001-glassmorphism/demo.html",
       "docPath": "issues/001-glassmorphism/README.md"

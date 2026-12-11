@@ -4,397 +4,1164 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Frontend Visual Daily · 前端每日视觉画廊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
+    /* Linear DESIGN.md Token System */
     :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-muted: #f3f4f6;
-      --text: #111827;
-      --text-secondary: #4b5563;
-      --text-muted: #9ca3af;
-      --border: rgba(17, 24, 39, 0.08);
-      --border-hover: rgba(17, 24, 39, 0.18);
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 10px 30px -12px rgba(17, 24, 39, 0.12);
-      --radius: 16px;
-    }
+      --primary: #5e6ad2;
+      --on-primary: #ffffff;
+      --primary-hover: #828fff;
+      --primary-focus: #5e69d1;
 
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0b0d12;
-        --surface: #121620;
-        --surface-muted: #1b2130;
-        --text: #f3f4f6;
-        --text-secondary: #9ca3af;
-        --text-muted: #6b7280;
-        --border: rgba(255, 255, 255, 0.08);
-        --border-hover: rgba(255, 255, 255, 0.2);
-        --accent: #60a5fa;
-        --accent-soft: rgba(96, 165, 250, 0.14);
-        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-        --shadow-md: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
-      }
-    }
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --ink-tertiary: #62666d;
 
-    :root[data-theme="dark"] {
-      --bg: #0b0d12;
-      --surface: #121620;
-      --surface-muted: #1b2130;
-      --text: #f3f4f6;
-      --text-secondary: #9ca3af;
-      --text-muted: #6b7280;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.2);
-      --accent: #60a5fa;
-      --accent-soft: rgba(96, 165, 250, 0.14);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+      --canvas: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --surface-4: #191a1b;
+
+      --hairline: #23252a;
+      --hairline-strong: #34343a;
+      --hairline-tertiary: #3e3e44;
+
+      --semantic-success: #27a644;
+      --semantic-overlay: rgba(0, 0, 0, 0.72);
+
+      --rounded-xs: 4px;
+      --rounded-sm: 6px;
+      --rounded-md: 8px;
+      --rounded-lg: 12px;
+      --rounded-xl: 16px;
+      --rounded-pill: 9999px;
+
+      --font-sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
     }
 
     * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: dark; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: -0.05px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 40px 24px 80px;
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    /* Focus ring: Linear Level 4 */
+    :focus-visible {
+      outline: 2px solid rgba(94, 105, 209, 0.7);
+      outline-offset: 2px;
     }
 
-    header {
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(1, 1, 2, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg { width: 12px; height: 12px; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-pill);
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--semantic-success);
+    }
+
+    /* Buttons (Linear spec: 8px radius, 8px 14px padding) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--rounded-md);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { background: var(--primary-focus); }
+
+    .btn-secondary {
+      background: var(--surface-1);
+      color: var(--ink);
+      border-color: var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: var(--hairline-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-subtle);
+      padding: 6px 10px;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-success {
+      background: rgba(39, 166, 68, 0.14);
+      border-color: rgba(39, 166, 68, 0.4);
+      color: #4ade80;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: var(--rounded-xs);
+      background: var(--surface-3);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-subtle);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 56px 24px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      margin-bottom: 72px;
+    }
+
+    .hero-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 20px;
+      align-items: flex-end;
+      gap: 24px;
       margin-bottom: 32px;
       flex-wrap: wrap;
     }
 
     .eyebrow {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: var(--ink-subtle);
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
+
+    .eyebrow-sep { color: var(--hairline-tertiary); }
 
     h1 {
-      margin: 0 0 8px;
-      font-size: clamp(26px, 4vw, 36px);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      margin: 0 0 12px;
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -1.8px;
+      color: var(--ink);
+      max-width: 780px;
     }
 
-    .subtitle {
+    .hero-sub {
       margin: 0;
-      color: var(--text-secondary);
-      font-size: 15px;
-      max-width: 600px;
+      font-size: 17px;
+      line-height: 1.5;
+      letter-spacing: -0.1px;
+      color: var(--ink-subtle);
+      max-width: 620px;
     }
 
-    .header-actions {
+    .hero-actions {
       display: flex;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
-    .btn {
+    /* Featured Stage Panel (Linear rounded-xl 16px, surface-1, 1px hairline + top edge highlight) */
+    .featured-panel {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--rounded-xl);
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .featured-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .featured-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .featured-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .featured-term {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+
+    .pill-tag {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: var(--rounded-pill);
+      background: var(--surface-3);
+      border: 1px solid var(--hairline);
+      font-size: 11px;
       font-weight: 500;
-      text-decoration: none;
-      cursor: pointer;
-      transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+      color: var(--ink-muted);
     }
 
-    .btn:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-1px);
+    .featured-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+    .featured-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: var(--surface-1);
     }
 
+    .featured-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--surface-1);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.6px;
+    }
+
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-left: 8px;
+      font-weight: 400;
+    }
+
+    /* Toolbar */
     .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
       flex-wrap: wrap;
     }
 
     .filters {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .chip {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--rounded-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-subtle);
       font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 160ms ease;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
     }
 
-    .chip:hover { border-color: var(--border-hover); color: var(--text); }
-    .chip.active {
-      background: var(--accent-soft);
-      border-color: transparent;
-      color: var(--accent);
-      font-weight: 600;
+    .filter-tab:hover {
+      color: var(--ink);
+      background: var(--surface-1);
     }
 
-    .search {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+    .filter-tab.active {
+      background: var(--surface-2);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .filter-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 260px;
+      max-width: 100%;
+      padding: 8px 46px 8px 12px;
+      border-radius: var(--rounded-md);
+      border: 1px solid var(--hairline);
+      background: var(--surface-1);
+      color: var(--ink);
       font-size: 13px;
-      min-width: 220px;
+      font-family: inherit;
+      transition: border-color 140ms ease, background 140ms ease;
     }
 
-    .search:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-      border-color: transparent;
+    .search-input::placeholder { color: var(--ink-tertiary); }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-focus);
+      background: var(--surface-2);
     }
 
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      pointer-events: none;
+    }
+
+    /* Archive Grid: 3-up desktop, 2-up tablet, 1-up mobile */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
 
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+      .featured-frame-wrap { height: 560px; }
+    }
+
+    /* Card: Linear surface-1, rounded-lg 12px, 1px hairline */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: background 160ms ease, border-color 160ms ease;
     }
 
     .card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-hover);
+      background: var(--surface-2);
+      border-color: var(--hairline-strong);
     }
 
-    .card-top {
+    /* Scaled Live Thumbnail */
+    .thumb-box {
+      position: relative;
+      height: 196px;
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .thumb-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      border: 0;
+      transform: scale(0.5);
+      transform-origin: top left;
+      pointer-events: none;
+      background: #0b0d12;
+    }
+
+    .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 58%, rgba(1, 1, 2, 0.65) 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 14px;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .card:hover .thumb-overlay { opacity: 1; }
+
+    .thumb-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      background: rgba(15, 16, 17, 0.88);
+      border: 1px solid var(--hairline-strong);
+      padding: 4px 10px;
+      border-radius: var(--rounded-md);
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
     }
 
-    .badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      font-weight: 500;
-      font-size: 12px;
-    }
-
-    .card h2 {
+    .card-title {
       margin: 0;
-      font-size: 18px;
-      line-height: 1.35;
-      letter-spacing: -0.01em;
-    }
-
-    .term {
-      font-size: 13px;
-      color: var(--accent);
+      font-size: 20px;
       font-weight: 500;
-      margin-top: -6px;
+      line-height: 1.25;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+      cursor: pointer;
     }
 
-    .summary {
+    .card-title:hover { color: var(--primary-hover); }
+
+    .card-term {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-top: -4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-summary {
       margin: 0;
       font-size: 14px;
-      color: var(--text-secondary);
+      line-height: 1.5;
+      color: var(--ink-muted);
       flex: 1;
     }
 
-    .card-footer {
+    .card-actions {
       display: flex;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px solid var(--hairline);
     }
 
-    .card-footer a {
-      font-size: 13px;
-      font-weight: 500;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      transition: background 150ms ease;
+    .card-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .link-primary {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .link-primary:hover { filter: brightness(0.95); }
-
-    .link-secondary {
-      color: var(--text-secondary);
-    }
-
-    .link-secondary:hover { background: var(--surface-muted); color: var(--text); }
-
+    /* Empty State */
     .empty {
       grid-column: 1 / -1;
       text-align: center;
       padding: 64px 24px;
-      border: 1px dashed var(--border-hover);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text-secondary);
+      background: var(--surface-1);
+      border: 1px dashed var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      color: var(--ink-subtle);
     }
 
-    .empty h3 { margin: 0 0 8px; color: var(--text); font-size: 18px; }
+    .empty h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
     .empty p { margin: 0; font-size: 14px; }
 
+    /* Slide-over Detail Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--semantic-overlay);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 51;
+      width: min(640px, 100vw);
+      background: var(--surface-1);
+      border-left: 1px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .drawer-title {
+      margin: 6px 0 4px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+
+    .drawer-content {
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .drawer-block-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 8px;
+    }
+
+    .principle-box {
+      padding: 14px 16px;
+      border-radius: var(--rounded-md);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-left: 2px solid var(--primary);
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .dim-grid { grid-template-columns: 1fr; }
+    }
+
+    .dim-card {
+      padding: 14px;
+      border-radius: var(--rounded-md);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+    }
+
+    .dim-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .dim-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-subtle);
+      line-height: 1.55;
+    }
+
+    .usage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .usage-grid { grid-template-columns: 1fr; }
+    }
+
+    .prompt-box {
+      border-radius: var(--rounded-lg);
+      background: var(--canvas);
+      border: 1px solid var(--hairline-strong);
+      overflow: hidden;
+    }
+
+    .prompt-head {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prompt-head span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .prompt-text {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .drawer-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--hairline);
+      background: var(--surface-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 32px 24px;
+      color: var(--ink-tertiary);
+      font-size: 12px;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .card, .btn, .chip { transition: none; }
-      .card:hover, .btn:hover { transform: none; }
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <div class="eyebrow">UI · UX · DX · AX</div>
-        <h1>Frontend Visual Daily</h1>
-        <p class="subtitle">每天 09:00 更新一期前端视觉质感、微交互与 B 端体验细节，附可交互 Demo 与 AI Prompt Recipe。</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2.5 11.5L11.5 2.5M5.5 13.5L13.5 5.5M2.5 7.5L7.5 2.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Frontend Visual Daily</span>
+      </a>
+      <div class="topbar-right">
+        <span class="status-pill"><span class="status-dot"></span>每天 09:00 更新</span>
+        <button class="btn btn-secondary btn-sm" id="kbdSearchBtn" type="button">
+          搜索 <span class="kbd">⌘K</span>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/HeShen-1/frontend-visual-daily" target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
-      <div class="header-actions">
-        <button class="btn" id="themeToggle" type="button" aria-label="切换深浅色主题">切换主题</button>
-        <a class="btn" href="https://github.com/HeShen-1/frontend-visual-daily" target="_blank" rel="noreferrer">GitHub 仓库</a>
-      </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="toolbar" aria-label="筛选与搜索">
-      <div class="filters" id="filters">
-        <button class="chip active" data-cat="all" type="button">全部</button>
-        <button class="chip" data-cat="视觉质感" type="button">视觉质感</button>
-        <button class="chip" data-cat="微交互与动效" type="button">微交互与动效</button>
-        <button class="chip" data-cat="布局与结构" type="button">布局与结构</button>
-        <button class="chip" data-cat="B端实战" type="button">B端实战</button>
+  <main class="container">
+    <!-- Hero + Featured Live Stage -->
+    <section class="hero" aria-label="最新一期精选展台">
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">
+            <span>UI · UX · DX · AX</span>
+            <span class="eyebrow-sep">/</span>
+            <span>Linear Craft Aesthetic</span>
+          </div>
+          <h1>每天一个前端视觉细节，<br />看懂质感，直接复用。</h1>
+          <p class="hero-sub">收录可交互视觉小样、四维体验拆解与 AI Prompt Recipe。点开即玩，复制即用。</p>
+        </div>
+        <div class="hero-actions" id="heroActions"></div>
       </div>
-      <input class="search" id="search" type="search" placeholder="搜索术语或关键词…" aria-label="搜索术语或关键词" />
+
+      <div class="featured-panel" id="featuredPanel">
+        <div class="featured-bar">
+          <div class="featured-meta" id="featuredMeta">
+            <span class="mono-id">LOADING</span>
+          </div>
+          <div class="featured-controls" id="featuredControls"></div>
+        </div>
+        <div class="featured-frame-wrap">
+          <iframe class="featured-frame" id="featuredFrame" title="最新一期实时交互预览" loading="eager"></iframe>
+        </div>
+      </div>
     </section>
 
-    <main class="grid" id="grid"></main>
-  </div>
+    <!-- Archive Grid -->
+    <section aria-label="往期画廊归档">
+      <div class="section-head">
+        <h2 class="section-title">视觉画廊归档<span class="section-count" id="totalCount"></span></h2>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters" id="filters" role="tablist" aria-label="按分类筛选"></div>
+        <div class="search-wrap">
+          <input class="search-input" id="searchInput" type="search" placeholder="搜索术语、标题或关键词…" aria-label="搜索术语、标题或关键词" />
+          <span class="kbd search-kbd">⌘K</span>
+        </div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Frontend Visual Daily · Design System based on Linear DESIGN.md</span>
+      <span>GitHub Pages Live Gallery · 零依赖原生 HTML / CSS / JS</span>
+    </div>
+  </footer>
+
+  <!-- Slide-over Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="mono-id" id="drawerId"></span>
+          <span class="pill-tag" id="drawerCat"></span>
+        </div>
+        <h2 class="drawer-title" id="drawerTitle"></h2>
+        <div class="featured-term" id="drawerTerm"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="drawerClose" type="button" aria-label="关闭抽屉">ESC ✕</button>
+    </div>
+
+    <div class="drawer-content" id="drawerContent"></div>
+
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </aside>
 
   <script>
-    const grid = document.getElementById('grid');
-    const searchInput = document.getElementById('search');
-    const filtersEl = document.getElementById('filters');
-    const themeToggle = document.getElementById('themeToggle');
+    const CATEGORIES = ['all', '视觉质感', '微交互与动效', '布局与结构', 'B端实战'];
+    const REPO_BLOB_BASE = 'https://github.com/HeShen-1/frontend-visual-daily/blob/main/';
 
     let allItems = [];
     let currentCat = 'all';
 
-    themeToggle.addEventListener('click', () => {
-      const root = document.documentElement;
-      const isDark = root.dataset.theme === 'dark' ||
-        (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      root.dataset.theme = isDark ? 'light' : 'dark';
-    });
+    const filtersEl = document.getElementById('filters');
+    const searchInput = document.getElementById('searchInput');
+    const gridEl = document.getElementById('grid');
+    const totalCountEl = document.getElementById('totalCount');
+    const heroActionsEl = document.getElementById('heroActions');
+    const featuredMetaEl = document.getElementById('featuredMeta');
+    const featuredControlsEl = document.getElementById('featuredControls');
+    const featuredFrameEl = document.getElementById('featuredFrame');
 
-    function escapeHtml(str) {
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawer = document.getElementById('drawer');
+    const drawerClose = document.getElementById('drawerClose');
+    const drawerId = document.getElementById('drawerId');
+    const drawerCat = document.getElementById('drawerCat');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerTerm = document.getElementById('drawerTerm');
+    const drawerContent = document.getElementById('drawerContent');
+    const drawerFooter = document.getElementById('drawerFooter');
+
+    function esc(str) {
       return String(str || '').replace(/[&<>"']/g, s => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[s]));
     }
 
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = allItems.filter(item => {
-        const matchCat = currentCat === 'all' || item.category === currentCat;
-        const text = `${item.title} ${item.term} ${item.summary} ${(item.tags || []).join(' ')}`.toLowerCase();
-        return matchCat && (!q || text.includes(q));
-      });
+    async function copyText(text, btn, defaultLabel) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = defaultLabel || btn.textContent;
+        btn.textContent = '✓ 已复制 Prompt';
+        btn.classList.add('btn-success');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('btn-success');
+        }, 1800);
+      } catch {
+        window.prompt('请手动复制 Prompt：', text);
+      }
+    }
 
-      if (!filtered.length) {
-        grid.innerHTML = allItems.length === 0
-          ? `<div class="empty"><h3>画廊已就绪，等待第 001 期发布</h3><p>工作日每天早上 9:00 自动更新，每期包含实时交互 Demo 与讲解文档。</p></div>`
-          : `<div class="empty"><h3>没有找到匹配的主题</h3><p>试试换个分类或清空搜索关键词。</p></div>`;
+    function renderFilters() {
+      const counts = { all: allItems.length };
+      allItems.forEach(i => { counts[i.category] = (counts[i.category] || 0) + 1; });
+
+      filtersEl.innerHTML = CATEGORIES.map(cat => {
+        const label = cat === 'all' ? '全部' : cat;
+        const n = counts[cat] || 0;
+        return `
+          <button class="filter-tab ${currentCat === cat ? 'active' : ''}" data-cat="${esc(cat)}" type="button" role="tab" aria-selected="${currentCat === cat}">
+            <span>${esc(label)}</span>
+            <span class="filter-count">${n}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFeatured(item) {
+      if (!item) {
+        featuredMetaEl.innerHTML = `<span class="mono-id">WAITING FOR #001</span>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(item => `
-        <article class="card">
-          <div class="card-top">
-            <span>#${escapeHtml(item.id)} · ${escapeHtml(item.date)}</span>
-            <span class="badge">${escapeHtml(item.category)}</span>
+      heroActionsEl.innerHTML = `
+        <a class="btn btn-primary" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">打开最新 Demo ↗</a>
+        ${item.promptRecipe ? `<button class="btn btn-secondary" id="heroCopyBtn" type="button">复制本期 AI Prompt</button>` : ''}
+      `;
+
+      const heroCopyBtn = document.getElementById('heroCopyBtn');
+      if (heroCopyBtn) {
+        heroCopyBtn.addEventListener('click', () => copyText(item.promptRecipe, heroCopyBtn, '复制本期 AI Prompt'));
+      }
+
+      featuredMetaEl.innerHTML = `
+        <span class="mono-id">#${esc(item.id)}</span>
+        <span class="featured-title">${esc(item.title)}</span>
+        <span class="pill-tag">${esc(item.category)}</span>
+        <span class="featured-term">${esc(item.term)}</span>
+      `;
+
+      featuredControlsEl.innerHTML = `
+        <button class="btn btn-secondary btn-sm" id="featuredDetailBtn" type="button">查看四维拆解</button>
+        <a class="btn btn-ghost btn-sm" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">全屏 ↗</a>
+      `;
+
+      document.getElementById('featuredDetailBtn').addEventListener('click', () => openDrawer(item));
+      featuredFrameEl.src = `${item.demoPath}?embed=1`;
+    }
+
+    function renderGrid() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        const matchCat = currentCat === 'all' || item.category === currentCat;
+        const hay = `${item.id} ${item.title} ${item.term} ${item.summary} ${(item.tags || []).join(' ')}`.toLowerCase();
+        return matchCat && (!q || hay.includes(q));
+      });
+
+      totalCountEl.textContent = `(${filtered.length}/${allItems.length})`;
+
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="empty"><h3>没有找到匹配的视觉条目</h3><p>试试切换分类或清空搜索关键词。</p></div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(item => `
+        <article class="card" data-id="${esc(item.id)}">
+          <div class="thumb-box" data-open="${esc(item.id)}" title="点击查看四维拆解与 AI Prompt">
+            <iframe class="thumb-frame" src="${esc(item.demoPath)}?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+            <div class="thumb-overlay">
+              <span class="mono-id">#${esc(item.id)} · ${esc(item.date)}</span>
+              <span class="thumb-hint">查看拆解与 Prompt</span>
+            </div>
           </div>
-          <h2>${escapeHtml(item.title)}</h2>
-          <div class="term">${escapeHtml(item.term)}</div>
-          <p class="summary">${escapeHtml(item.summary)}</p>
-          <div class="card-footer">
-            <a class="link-primary" href="${escapeHtml(item.demoPath)}" target="_blank" rel="noreferrer">打开交互 Demo →</a>
-            <a class="link-secondary" href="https://github.com/HeShen-1/frontend-visual-daily/blob/main/${escapeHtml(item.docPath)}" target="_blank" rel="noreferrer">查看文档</a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="mono-id">#${esc(item.id)} · ${esc(item.date)}</span>
+              <span class="pill-tag">${esc(item.category)}</span>
+            </div>
+            <h3 class="card-title" data-open="${esc(item.id)}">${esc(item.title)}</h3>
+            <div class="card-term">${esc(item.term)}</div>
+            <p class="card-summary">${esc(item.summary)}</p>
+            <div class="card-actions">
+              <div class="card-actions-left">
+                <button class="btn btn-secondary btn-sm" type="button" data-open="${esc(item.id)}">四维拆解</button>
+                ${item.promptRecipe ? `<button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(item.id)}">复制 Prompt</button>` : ''}
+              </div>
+              <a class="btn btn-ghost btn-sm" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">Demo ↗</a>
+            </div>
           </div>
         </article>
       `).join('');
     }
 
+    function openDrawer(item) {
+      drawerId.textContent = `#${item.id} · ${item.date}`;
+      drawerCat.textContent = item.category;
+      drawerTitle.textContent = item.title;
+      drawerTerm.textContent = item.term;
+
+      const notes = item.notes || {};
+      const usage = item.usage || {};
+
+      drawerContent.innerHTML = `
+        ${item.principle ? `
+          <div>
+            <div class="drawer-block-label">核心原理一句话</div>
+            <div class="principle-box">${esc(item.principle)}</div>
+          </div>
+        ` : ''}
+
+        ${(notes.ui || notes.ux || notes.dx || notes.ax) ? `
+          <div>
+            <div class="drawer-block-label">四维短评 · UI / UX / DX / AX</div>
+            <div class="dim-grid">
+              <div class="dim-card"><span class="dim-badge">UI · 视觉</span><p class="dim-text">${esc(notes.ui || '-')}</p></div>
+              <div class="dim-card"><span class="dim-badge">UX · 体验</span><p class="dim-text">${esc(notes.ux || '-')}</p></div>
+              <div class="dim-card"><span class="dim-badge">DX · 原理</span><p class="dim-text">${esc(notes.dx || '-')}</p></div>
+              <div class="dim-card"><span class="dim-badge">AX · 边界</span><p class="dim-text">${esc(notes.ax || '-')}</p></div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${(usage.good || usage.avoid) ? `
+          <div>
+            <div class="drawer-block-label">使用边界</div>
+            <div class="usage-grid">
+              <div class="dim-card"><span class="dim-badge" style="color:#4ade80;">✓ 适合使用</span><p class="dim-text">${esc(usage.good || '-')}</p></div>
+              <div class="dim-card"><span class="dim-badge" style="color:#f87171;">✕ 避免滥用</span><p class="dim-text">${esc(usage.avoid || '-')}</p></div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${item.promptRecipe ? `
+          <div>
+            <div class="drawer-block-label">AI Prompt Recipe · 直接复制给开发 AI</div>
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span>prompt-recipe.txt</span>
+                <button class="btn btn-primary btn-sm" id="drawerCopyBtn" type="button">一键复制 Prompt</button>
+              </div>
+              <p class="prompt-text">${esc(item.promptRecipe)}</p>
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      const drawerCopyBtn = document.getElementById('drawerCopyBtn');
+      if (drawerCopyBtn) {
+        drawerCopyBtn.addEventListener('click', () => copyText(item.promptRecipe, drawerCopyBtn, '一键复制 Prompt'));
+      }
+
+      drawerFooter.innerHTML = `
+        <a class="btn btn-primary" href="${esc(item.demoPath)}" target="_blank" rel="noreferrer">独立窗口打开 Demo ↗</a>
+        <a class="btn btn-secondary" href="${REPO_BLOB_BASE}${esc(item.docPath)}" target="_blank" rel="noreferrer">查看 GitHub Markdown 原文 ↗</a>
+      `;
+
+      drawerBackdrop.classList.add('open');
+      drawer.classList.add('open');
+      drawerBackdrop.setAttribute('aria-hidden', 'false');
+      drawer.setAttribute('aria-hidden', 'false');
+      drawerClose.focus();
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.remove('open');
+      drawer.classList.remove('open');
+      drawerBackdrop.setAttribute('aria-hidden', 'true');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+
     filtersEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip');
+      const btn = e.target.closest('.filter-tab');
       if (!btn) return;
-      filtersEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
       currentCat = btn.dataset.cat;
-      render();
+      renderFilters();
+      renderGrid();
     });
 
-    searchInput.addEventListener('input', render);
+    searchInput.addEventListener('input', renderGrid);
+
+    gridEl.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        const item = allItems.find(i => i.id === copyBtn.dataset.copy);
+        if (item) copyText(item.promptRecipe, copyBtn, '复制 Prompt');
+        return;
+      }
+      const openTarget = e.target.closest('[data-open]');
+      if (openTarget) {
+        const item = allItems.find(i => i.id === openTarget.dataset.open);
+        if (item) openDrawer(item);
+      }
+    });
+
+    drawerBackdrop.addEventListener('click', closeDrawer);
+    drawerClose.addEventListener('click', closeDrawer);
+
+    document.getElementById('kbdSearchBtn').addEventListener('click', () => {
+      searchInput.focus();
+      searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      } else if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        closeDrawer();
+      }
+    });
 
     fetch('./topics.json', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
         allItems = (data.items || []).slice().reverse();
-        render();
+        renderFeatured(allItems[0]);
+        renderFilters();
+        renderGrid();
       })
       .catch(() => {
-        grid.innerHTML = `<div class="empty"><h3>索引加载失败</h3><p>请稍后刷新重试。</p></div>`;
+        gridEl.innerHTML = `<div class="empty"><h3>索引加载失败</h3><p>请刷新页面重试。</p></div>`;
       });
   </script>
 </body>
