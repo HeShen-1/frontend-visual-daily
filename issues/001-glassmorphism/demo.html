@@ -200,14 +200,20 @@
 
     body.embed {
       min-height: 0;
-      background: #0f1011;
-      padding: 16px;
+      background: #ffffff;
+      padding: 18px;
     }
     body.embed .page { max-width: none; gap: 14px; }
     body.embed .topbar { display: none; }
-    body.embed .stage { padding: 24px; min-height: 270px; border-radius: 12px; }
-    body.embed .controls { padding: 14px 16px; border-radius: 12px; background: #141516; border-color: #23252a; }
-    body.thumb { padding: 0; overflow: hidden; }
+    body.embed .stage { padding: 24px; min-height: 270px; border-radius: 14px; }
+    body.embed .controls { padding: 14px 16px; border-radius: 14px; background: #f5f5f5; border-color: #e6e6e6; color: #212123; }
+    body.embed .pill { background: #ffffff; color: #212123; border-color: #e6e6e6; }
+    body.embed .pill.active { background: #151515; color: #ffffff; border-color: transparent; }
+    body.embed .toggle-label { color: #4a4a4a; }
+    body.embed .slider-head { color: #5c5c5c; }
+    body.embed .slider-head strong { color: #212123; }
+    body.embed input[type="range"] { accent-color: #151515; }
+    body.thumb { padding: 0; overflow: hidden; background: #0b0d12; }
     body.thumb .controls { display: none; }
     body.thumb .stage { border-radius: 0; min-height: 360px; padding: 24px; }
   </style>
@@ -226,7 +232,7 @@
         <h1>#001 玻璃拟态（Glassmorphism）</h1>
         <p class="sub">对比「普通半透明」与「磨砂模糊 + 饱和度提亮 + 1px 内高光描边」的质感差异</p>
       </div>
-      <a class="back" href="../../index.html">← 返回在线画廊</a>
+      <a class="back" href="../../">← 返回在线画廊</a>
     </div>
 
     <section class="stage" id="stage" data-scene="aurora">

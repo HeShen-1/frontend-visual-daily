@@ -1,121 +1,220 @@
 ---
-version: alpha
-name: Linear-design-analysis
-description: "A near-black product-focused marketing canvas built around #010102 (the deepest dark surface of any tool in this collection), light gray text (#f7f8f8), and the signature Linear lavender-blue (#5e6ad2) used as the single chromatic accent. The system reads as software-craft documentation: dense, technical, and quietly luxurious. Display type is set in the Linear custom sans (SF Pro Display fallback) at 500–700 with measured negative tracking. Cards live as charcoal panels (#0f1011) with hairline borders. The accent lavender appears on the brand mark, focus rings, and a few intentional CTAs — never decoratively. Page rhythm leans on product UI screenshots framed in dark panels rather than atmospheric color."
+version: "DESIGN.md Pro"
+name: Sketch Analysis
+analyzedBy: getdesign.md
+source: "https://getdesign.md/design-md/sketch"
+license: "getdesign.md License — https://getdesign.md/license"
+# Third-party analysis, not affiliated with Sketch. Keep the analyzedBy, source and license lines when copying or sharing this file.
+description: "An analysis of Sketch's design language — a calm, designer-first Mac brand that sets Reckless serif headlines over Inter on soft grey canvases, uses glossy black pills with pastel gradient halos for its key calls to action, and arranges product stories in 20px bento cards, sunlit pricing glass and quiet hairline feature grids."
 
 colors:
-  primary: "#5e6ad2"
+  primary: "#151515"
   on-primary: "#ffffff"
-  primary-hover: "#828fff"
-  primary-focus: "#5e69d1"
-  ink: "#f7f8f8"
-  ink-muted: "#d0d6e0"
-  ink-subtle: "#8a8f98"
-  ink-tertiary: "#62666d"
-  canvas: "#010102"
-  surface-1: "#0f1011"
-  surface-2: "#141516"
-  surface-3: "#18191a"
-  surface-4: "#191a1b"
-  hairline: "#23252a"
-  hairline-strong: "#34343a"
-  hairline-tertiary: "#3e3e44"
-  inverse-canvas: "#ffffff"
-  inverse-surface-1: "#f5f6f6"
-  inverse-surface-2: "#f6f7f7"
-  inverse-ink: "#000000"
-  brand-secure: "#7a7fad"
-  semantic-success: "#27a644"
-  semantic-overlay: "#000000"
+  halo-pink: "#fc7a9b"
+  halo-violet: "#b47eee"
+  halo-amber: "#f7bd2f"
+  halo-peach: "#f8a57e"
+  glow-sun: "#ffd98c"
+  label-peach: "#f7e5c6"
+  label-mint: "#b9e8de"
+  label-sky: "#dceefe"
+  flag-amber: "#d5910c"
+  canvas: "#f5f5f5"
+  canvas-soft: "#fafafa"
+  surface: "#ffffff"
+  surface-muted: "#f2f2f2"
+  surface-black: "#000000"
+  surface-midnight: "#141d33"
+  field: "#f9f9f9"
+  chip-fill: "#f0f0f0"
+  mist: "#ebebeb"
+  hairline: "#e6e6e6"
+  keycap-line: "#cccccc"
+  ink: "#212123"
+  ink-soft: "#4a4a4a"
+  ink-muted: "#5c5c5c"
 
 typography:
   display-xl:
-    fontFamily: Linear Display
-    fontSize: 80px
-    fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: -3.0px
-  display-lg:
-    fontFamily: Linear Display
-    fontSize: 56px
-    fontWeight: 600
-    lineHeight: 1.10
-    letterSpacing: -1.8px
-  display-md:
-    fontFamily: Linear Display
-    fontSize: 40px
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: -1.0px
-  headline:
-    fontFamily: Linear Display
-    fontSize: 28px
-    fontWeight: 600
-    lineHeight: 1.20
-    letterSpacing: -0.6px
-  card-title:
-    fontFamily: Linear Display
-    fontSize: 22px
+    fontFamily: Reckless
+    fontSize: 136px
     fontWeight: 500
-    lineHeight: 1.25
-    letterSpacing: -0.4px
-  subhead:
-    fontFamily: Linear Display
+    lineHeight: 129.2px
+    letterSpacing: -2.72px
+  statement:
+    fontFamily: Reckless
+    fontSize: 88px
+    fontWeight: 600
+    lineHeight: 88px
+    letterSpacing: -1.5px
+  display:
+    fontFamily: Reckless
+    fontSize: 76px
+    fontWeight: 500
+    lineHeight: 76px
+    letterSpacing: -1.5px
+  heading-xl:
+    fontFamily: Reckless
+    fontSize: 56px
+    fontWeight: 500
+    lineHeight: 56px
+    letterSpacing: -1.5px
+  heading-lg:
+    fontFamily: Reckless
+    fontSize: 48px
+    fontWeight: 500
+    lineHeight: 52px
+    letterSpacing: -1px
+  heading:
+    fontFamily: Reckless
+    fontSize: 44px
+    fontWeight: 500
+    lineHeight: 48px
+    letterSpacing: -1px
+  heading-sm:
+    fontFamily: Reckless
+    fontSize: 32px
+    fontWeight: 500
+    lineHeight: 40px
+    letterSpacing: -0.5px
+  heading-xs:
+    fontFamily: Reckless
+    fontSize: 24px
+    fontWeight: 500
+    lineHeight: 32px
+    letterSpacing: -0.5px
+  lead-xl:
+    fontFamily: Inter
+    fontSize: 30px
+    fontWeight: 400
+    lineHeight: 46px
+    letterSpacing: 0
+  lead:
+    fontFamily: Inter
+    fontSize: 24px
+    fontWeight: 400
+    lineHeight: 32px
+    letterSpacing: 0
+  title:
+    fontFamily: Inter
+    fontSize: 22px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: 0
+  body-lg:
+    fontFamily: Inter
     fontSize: 20px
     fontWeight: 400
-    lineHeight: 1.40
-    letterSpacing: -0.2px
-  body-lg:
-    fontFamily: Linear Text
+    lineHeight: 28px
+    letterSpacing: 0
+  quote:
+    fontFamily: Inter
+    fontSize: 20px
+    fontWeight: 500
+    lineHeight: 28px
+    letterSpacing: 0
+  question:
+    fontFamily: Inter
     fontSize: 18px
-    fontWeight: 400
-    lineHeight: 1.50
-    letterSpacing: -0.1px
+    fontWeight: 500
+    lineHeight: 28px
+    letterSpacing: 0
+  subhead:
+    fontFamily: Inter
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: 0
   body:
-    fontFamily: Linear Text
+    fontFamily: Inter
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.50
-    letterSpacing: -0.05px
-  body-sm:
-    fontFamily: Linear Text
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.50
-    letterSpacing: 0
-  caption:
-    fontFamily: Linear Text
-    fontSize: 12px
-    fontWeight: 400
-    lineHeight: 1.40
+    lineHeight: 24px
     letterSpacing: 0
   button:
-    fontFamily: Linear Text
+    fontFamily: Inter
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: 0
+  link:
+    fontFamily: Inter
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 24px
+    letterSpacing: 0
+  menu:
+    fontFamily: Inter
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 16px
+    letterSpacing: 0
+  caption:
+    fontFamily: Inter
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 24px
+    letterSpacing: 0
+  pill:
+    fontFamily: Inter
+    fontSize: 15px
+    fontWeight: 500
+    lineHeight: 20px
+    letterSpacing: 0
+  button-sm:
+    fontFamily: Inter
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 20px
+    letterSpacing: 0
+  link-sm:
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: 500
-    lineHeight: 1.20
+    lineHeight: 20px
     letterSpacing: 0
-  eyebrow:
-    fontFamily: Linear Text
-    fontSize: 13px
-    fontWeight: 500
-    lineHeight: 1.30
-    letterSpacing: 0.4px
-  mono:
-    fontFamily: Linear Mono
+  keycap:
+    fontFamily: Inter
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 24px
+    letterSpacing: 0
+  fine-print:
+    fontFamily: Inter
     fontSize: 13px
     fontWeight: 400
-    lineHeight: 1.50
+    lineHeight: 18.85px
+    letterSpacing: 0
+  toggle:
+    fontFamily: Inter
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 14.95px
+    letterSpacing: 0
+  label:
+    fontFamily: Inter
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 14px
+    letterSpacing: 0
+  flag:
+    fontFamily: Inter
+    fontSize: 11px
+    fontWeight: 600
+    lineHeight: 20px
     letterSpacing: 0
 
 rounded:
-  xs: 4px
-  sm: 6px
-  md: 8px
-  lg: 12px
-  xl: 16px
-  xxl: 24px
-  pill: 9999px
+  none: 0px
+  xs: 6px
+  sm: 8px
+  md: 12px
+  field: 16px
+  lg: 20px
+  xl: 24px
+  xxl: 28px
+  sheet: 36px
+  panel: 56px
   full: 9999px
 
 spacing:
@@ -125,7 +224,7 @@ spacing:
   md: 16px
   lg: 24px
   xl: 32px
-  xxl: 48px
+  xxl: 56px
   section: 96px
 
 components:
@@ -133,257 +232,415 @@ components:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     typography: "{typography.button}"
-    rounded: "{rounded.md}"
-    padding: 8px 14px
-  button-primary-pressed:
-    backgroundColor: "{colors.primary-focus}"
+    rounded: "{rounded.xl}"
+    padding: 11px 24px 12px 24px
+    height: 47px
+  button-nav-cta:
+    backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     typography: "{typography.button}"
-    rounded: "{rounded.md}"
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
+    rounded: "{rounded.xl}"
+    padding: 11px 16px 12px 24px
+    height: 47px
+  button-halo:
+    backgroundColor: "{colors.halo-violet}"
     textColor: "{colors.on-primary}"
     typography: "{typography.button}"
-    rounded: "{rounded.md}"
-  button-secondary:
-    backgroundColor: "{colors.surface-1}"
+    rounded: "{rounded.xxl}"
+    padding: 4px
+    height: 55px
+  button-halo-sunset:
+    backgroundColor: "{colors.halo-amber}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.xxl}"
+    padding: 4px
+    height: 55px
+  button-primary-sm:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button-sm}"
+    rounded: "{rounded.xl}"
+    padding: 9px 16px 10px 16px
+    height: 39px
+  button-outline:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.surface-black}"
+    typography: "{typography.link}"
+    rounded: "{rounded.xl}"
+    padding: 9.5px 24px 10.5px 24px
+    height: 46px
+  button-outline-sm:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.surface-black}"
+    typography: "{typography.link-sm}"
+    rounded: "{rounded.xl}"
+    padding: 7.5px 16px 8.5px 16px
+    height: 38px
+  button-signup:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.xl}"
+    padding: 11px 24px 12px 24px
+    height: 48px
+  button-round:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.full}"
+    size: 48px
+  button-soft:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.surface-black}"
+    typography: "{typography.link-sm}"
+    rounded: "{rounded.xl}"
+    padding: 9px 16px 10px 16px
+    height: 39px
+  button-carousel:
+    backgroundColor: "{colors.mist}"
     textColor: "{colors.ink}"
-    typography: "{typography.button}"
-    rounded: "{rounded.md}"
-    padding: 8px 14px
-  button-tertiary:
+    rounded: "{rounded.full}"
+  button-card-arrow:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.surface-black}"
+    rounded: "{rounded.full}"
+  billing-toggle:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.toggle}"
+    rounded: "{rounded.lg}"
+    padding: 4px
+    height: 39px
+  billing-toggle-active:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.toggle}"
+    rounded: "{rounded.field}"
+    padding: 8px 12px
+    height: 31px
+  platform-chip-active:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.button}"
-    rounded: "{rounded.md}"
-    padding: 8px 14px
-  button-inverse:
-    backgroundColor: "{colors.inverse-canvas}"
-    textColor: "{colors.inverse-ink}"
-    typography: "{typography.button}"
-    rounded: "{rounded.md}"
-    padding: 8px 14px
-  pricing-card:
-    backgroundColor: "{colors.surface-1}"
+    rounded: "{rounded.sm}"
+    size: 32px
+  text-link:
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
+    typography: "{typography.link}"
+  promo-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.subhead}"
     rounded: "{rounded.lg}"
-    padding: 24px
-  pricing-card-featured:
-    backgroundColor: "{colors.surface-2}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
+    padding: 16px 32px 16px 28px
+  quote-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.quote}"
     rounded: "{rounded.lg}"
-    padding: 24px
-  feature-card:
-    backgroundColor: "{colors.surface-1}"
+    padding: 52px
+  bento-card:
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
+    typography: "{typography.title}"
     rounded: "{rounded.lg}"
-    padding: 24px
-  product-screenshot-card:
-    backgroundColor: "{colors.surface-1}"
+    padding: 32px 32px 0px 32px
+  bento-card-dark:
+    backgroundColor: "{colors.surface-black}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.title}"
+    rounded: "{rounded.lg}"
+    padding: 32px 32px 0px 32px
+  bento-card-midnight:
+    backgroundColor: "{colors.surface-midnight}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.title}"
+    rounded: "{rounded.lg}"
+    padding: 0px 32px 32px 32px
+  company-card:
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.xl}"
-    padding: 24px
-  testimonial-card:
-    backgroundColor: "{colors.surface-1}"
+    typography: "{typography.heading}"
+    rounded: "{rounded.lg}"
+    padding: 100px 100px 78px 78px
+  plan-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.heading-sm}"
+    rounded: "{rounded.xxl}"
+    padding: 36px 36px 52px 36px
+  plan-panel:
+    backgroundColor: "{colors.glow-sun}"
+    textColor: "{colors.ink}"
+    typography: "{typography.heading-xs}"
+    rounded: "{rounded.panel}"
+    padding: 24px 68px 68px 68px
+  license-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.heading-sm}"
+    rounded: "{rounded.panel}"
+    padding: 56px 68px
+  offer-card:
+    backgroundColor: "{colors.surface-muted}"
     textColor: "{colors.ink}"
     typography: "{typography.body-lg}"
+    rounded: "{rounded.sheet}"
+    padding: 40px 68px
+  promo-toast:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
     rounded: "{rounded.lg}"
-    padding: 32px
-  customer-logo-tile:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink-subtle}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.xs}"
-    padding: 16px
+    padding: 16px 16px 16px 24px
+  feature-cell:
+    backgroundColor: "{colors.canvas-soft}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 32px 44px
   text-input:
-    backgroundColor: "{colors.surface-1}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.surface-black}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 8px 12px
-  text-input-focused:
-    backgroundColor: "{colors.surface-1}"
-    textColor: "{colors.ink}"
+    rounded: "{rounded.field}"
+    padding: 12px 14px
+    height: 48px
+  select-input:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.surface-black}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 8px 12px
-  pricing-tab-default:
+    rounded: "{rounded.field}"
+    padding: 12px 50px 12px 14px
+    height: 48px
+  nav-bar:
     backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink-subtle}"
-    typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    padding: 6px 14px
-  pricing-tab-selected:
-    backgroundColor: "{colors.surface-2}"
-    textColor: "{colors.ink}"
-    typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    padding: 6px 14px
-  cta-banner:
-    backgroundColor: "{colors.surface-1}"
-    textColor: "{colors.ink}"
-    typography: "{typography.headline}"
-    rounded: "{rounded.lg}"
-    padding: 48px
-  changelog-row:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.surface-black}"
+    typography: "{typography.menu}"
+    padding: 0px 32px
+    height: 80px
+  nav-bar-white:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.surface-black}"
+    typography: "{typography.menu}"
+    padding: 0px 32px
+    height: 81px
+  announcement-ribbon:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.canvas-soft}"
     typography: "{typography.body}"
-    rounded: "{rounded.xs}"
-    padding: 24px 0
-  status-badge:
-    backgroundColor: "{colors.surface-2}"
+    height: 80px
+  footer:
+    backgroundColor: "{colors.canvas-soft}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.caption}"
-    rounded: "{rounded.pill}"
-    padding: 2px 8px
-  top-nav:
-    backgroundColor: "{colors.canvas}"
+    padding: 0px 32px
+  section-label-design:
+    backgroundColor: "{colors.label-peach}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.full}"
+    padding: 8px 12px 7px 12px
+    height: 29px
+  section-label-prototype:
+    backgroundColor: "{colors.label-mint}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.full}"
+    padding: 8px 12px 7px 12px
+    height: 29px
+  section-label-collaborate:
+    backgroundColor: "{colors.label-sky}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.full}"
+    padding: 8px 12px 7px 12px
+    height: 29px
+  highlight-pill:
+    backgroundColor: "{colors.chip-fill}"
     textColor: "{colors.ink}"
-    typography: "{typography.body-sm}"
+    typography: "{typography.pill}"
+    rounded: "{rounded.full}"
+    padding: 6px 12px
+    height: 32px
+  category-chip:
+    backgroundColor: "{colors.hairline}"
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.flag}"
+    rounded: "{rounded.full}"
+    padding: 0px 6px
+    height: 20px
+  new-flag:
+    backgroundColor: "{colors.flag-amber}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.flag}"
+    rounded: "{rounded.full}"
+    padding: 0px 6px
+    height: 20px
+  keycap:
+    backgroundColor: "{colors.canvas-soft}"
+    textColor: "{colors.surface-black}"
+    typography: "{typography.keycap}"
     rounded: "{rounded.xs}"
-    height: 56px
-  footer:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink-subtle}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.xs}"
-    padding: 64px 32px
+    padding: 0px 5px
+    height: 26px
+  faq-row:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.question}"
+    height: 68px
+  comparison-table:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.link}"
+  statement-block:
+    backgroundColor: "{colors.canvas-soft}"
+    textColor: "{colors.ink}"
+    typography: "{typography.statement}"
 ---
 
 ## Overview
 
-Linear's marketing canvas is the deepest dark surface in this collection — `{colors.canvas}` is #010102, essentially pure black with a faint blue tint. On top sits a four-step surface ladder (`{colors.surface-1}` through `{colors.surface-4}`) for cards, panels, and lifted tiles, with hairline borders running from `{colors.hairline}` (#23252a) up through `{colors.hairline-strong}` and `{colors.hairline-tertiary}`. Light gray text (`{colors.ink}` #f7f8f8) carries the body and headlines.
+Sketch presents itself as a tool made by designers for designers, and the site feels like a quiet studio: soft grey floors, generous margins and a warm serif voice. Reckless at weight 500 carries every headline, from the 76px "Designers, welcome home." to the 136px "What makes us different" on About, while Inter handles menus, copy, buttons and dense feature lists.
 
-The single chromatic accent is **Linear lavender-blue** `{colors.primary}` (#5e6ad2) — used on the brand mark, focus rings, and the primary CTA button. A lighter hover state (`{colors.primary-hover}` #828fff) and a focus-tinted variant (`{colors.primary-focus}` #5e69d1) extend the same hue. Linear avoids saturated greens, oranges, reds, etc. on the marketing canvas — the only semantic color is `{colors.semantic-success}` (#27a644) for status pills and the rare success indicator.
+Colour is rationed. Text and controls are near-black `{colors.ink}` and glossy `{colors.primary}` on `{colors.canvas}` or `{colors.canvas-soft}`; the only saturated moments are pastel light: gradient halos around the main download pill, sunlit washes behind the hero and pricing, and tinted chapter capsules. Mac app screenshots supply most of the visual richness, and their colors stay content.
 
-Display type runs Linear's custom sans (with `SF Pro Display` fallback) at weight 500–700 with negative letter-spacing scaling from -3.0px at 80px down to 0 at body. The body family is Linear's text cut, and a Linear Mono is reserved for code snippets in product screenshots.
-
-The page rhythm is **dense product screenshots** — Linear's marketing leads with high-fidelity captures of the product UI (issue list, project view, dashboard) framed in `{colors.surface-1}` panels with `{rounded.xl}` 16px corners. The chrome is intentionally minimal so the app screenshots can do the heavy lifting.
+Density changes by page. Home alternates an app showcase, a testimonial slider and three chapters of bento cards; About is a slow scroll of oversized statements; Features is a long hairline grid; Pricing stacks glass plan cards, a comparison table and an FAQ. Inner pages open with a dark ribbon and every page ends on an off-white footer.
 
 **Key Characteristics:**
-- **Dark-canvas marketing system** — `{colors.canvas}` (#010102) is the deepest dark in this collection.
-- **Lavender-blue brand accent** (`{colors.primary}` #5e6ad2) — used scarcely on brand mark, focus, and the primary CTA.
-- Four-step surface ladder (canvas → surface-1 → surface-2 → surface-3 → surface-4) carries hierarchy without shadow.
-- Display tracking pulls aggressively negative (-3.0px at 80px); body holds at -0.05px.
-- Cards use `{rounded.lg}` 12px corners with 1px hairline borders — never pill, rarely 16px.
-- **Product UI screenshots** dominate the page. The marketing chrome is a dark frame for the app.
-- No second chromatic color. No atmospheric gradients. No spotlight cards.
+- Reckless headlines with tight negative tracking; Inter for all interface text
+- Glossy black pills with an inner highlight, never flat fills
+- Pastel gradient halos only on "Get started for free"
+- 20px bento cards mixing white, pastel, black and midnight scenes
+- Tinted uppercase chapter capsules
+- Translucent white pricing cards at 28px and 56px radii
+- Hairline grids instead of boxed lists
 
 ## Colors
 
-> Source pages: linear.app (home), /intake, /pricing, /contact/sales, /build.
-
 ### Brand & Accent
-- **Lavender-Blue** ({colors.primary}): The signature Linear accent — primary CTA, brand mark, link emphasis.
-- **Lavender Hover** ({colors.primary-hover}): Lighter lavender (#828fff) — hovered state of the primary CTA.
-- **Lavender Focus** ({colors.primary-focus}): Focus-ring tint (#5e69d1) — focused inputs, focused buttons.
-- **Brand Secure** ({colors.brand-secure}): Muted lavender-gray (#7a7fad) — used in "Linear Security" surfaces.
+- **Gloss Black** (`{colors.primary}`): fill of every pill button, from the nav CTA to footer Sign up, under a subtle white-to-clear gloss.
+- **On Black** (`{colors.on-primary}`): labels on pills, the active billing option and text on dark bento cards.
+- **Halo Pink** (`{colors.halo-pink}`): start stop of the hero halo ring around "Get started for free".
+- **Halo Violet** (`{colors.halo-violet}`): end stop of the hero halo; the solid stand-in for that ring.
+- **Halo Amber** (`{colors.halo-amber}`): start stop of the closing halo on Home and Features.
+- **Halo Peach** (`{colors.halo-peach}`): end stop of the closing halo.
+- **Sun Glow** (`{colors.glow-sun}`): radial light behind the pricing header and plan panel.
+- **Label Peach** (`{colors.label-peach}`): first stop of the Design chapter capsule.
+- **Label Mint** (`{colors.label-mint}`): first stop of the Prototype chapter capsule.
+- **Label Sky** (`{colors.label-sky}`): first stop of the Collaborate chapter capsule.
+- **Flag Amber** (`{colors.flag-amber}`): the tiny NEW flag beside fresh features.
 
 ### Surface
-- **Canvas** ({colors.canvas}): Default page background — #010102, near-pure black with a faint blue tint.
-- **Surface 1** ({colors.surface-1}): One step above canvas — feature cards, pricing cards, product screenshot panels.
-- **Surface 2** ({colors.surface-2}): Two steps above — featured pricing card, hovered cards.
-- **Surface 3** ({colors.surface-3}): Three steps above — line-tertiary backgrounds, sub-nav.
-- **Surface 4** ({colors.surface-4}): Four steps above — bg-level-3, deepest lifted surface.
-- **Hairline** ({colors.hairline}): 1px borders on cards and dividers.
-- **Hairline Strong** ({colors.hairline-strong}): Stronger 1px borders — input focus rings.
-- **Hairline Tertiary** ({colors.hairline-tertiary}): Tertiary borders for nested surfaces.
-- **Inverse Canvas** ({colors.inverse-canvas}): Pure white — surface of the inverse pill CTA on a small set of section openers.
-- **Inverse Surface 1** ({colors.inverse-surface-1}): One step above inverse canvas.
-- **Inverse Surface 2** ({colors.inverse-surface-2}): Two steps above inverse canvas.
+- **Soft Grey** (`{colors.canvas}`): home page canvas and nav band; also the Dismiss button fill.
+- **Off White** (`{colors.canvas-soft}`): canvas of About and Features, and the footer.
+- **White** (`{colors.surface}`): cards, the pricing page canvas and its nav.
+- **Mute Grey** (`{colors.surface-muted}`): the two split offer cards on Pricing.
+- **Black** (`{colors.surface-black}`): dark bento cards and outline-button strokes.
+- **Midnight** (`{colors.surface-midnight}`): lower stop of the gradient on midnight bento cards.
+- **Field** (`{colors.field}`): email and select inputs.
+- **Chip Fill** (`{colors.chip-fill}`): highlight pills on Features.
+- **Mist** (`{colors.mist}`): carousel arrow buttons and FAQ row rules.
+- **Hairline** (`{colors.hairline}`): feature-grid rules, select ring and the category chip.
+- **Keycap Line** (`{colors.keycap-line}`): 1px border of shortcut keycaps.
 
 ### Text
-- **Ink** ({colors.ink}): All headlines and emphasized body type — light gray #f7f8f8.
-- **Ink Muted** ({colors.ink-muted}): Secondary type at #d0d6e0 — meta info on hero panels.
-- **Ink Subtle** ({colors.ink-subtle}): Tertiary type at #8a8f98 — deselected pricing tabs, footer columns.
-- **Ink Tertiary** ({colors.ink-tertiary}): Quaternary at #62666d — disabled, footnotes.
+- **Ink** (`{colors.ink}`): headlines, body copy, the announcement ribbon and the active toggle.
+- **Ink Soft** (`{colors.ink-soft}`): footer newsletter copy and category chip labels.
+- **Ink Muted** (`{colors.ink-muted}`): footer links, quotes, chapter labels and inactive toggle text.
 
-### Semantic
-- **Success Green** ({colors.semantic-success}): Status pills, success indicators. The only semantic color on marketing.
-- **Overlay** ({colors.semantic-overlay}): Pure black overlay scrim for modals.
+### Brand Gradient
+The hero halo runs at 104° from `{colors.halo-pink}` to `{colors.halo-violet}`, the closing halo from `{colors.halo-amber}` to `{colors.halo-peach}` (pale gold to lilac on Pricing). Capsules fade from their tint into a deeper partner hue; midnight cards fade to `{colors.surface-midnight}` at 50%.
 
 ## Typography
 
 ### Font Family
-
-- **Linear Display** — Linear's custom display sans; fallback `SF Pro Display, -apple-system, system-ui, Segoe UI, Roboto`. Carries display-xl through subhead.
-- **Linear Text** — Linear's custom text sans (a slightly different cut tuned for body sizes); same fallback stack. Carries body sizes, button labels, captions.
-- **Linear Mono** — Linear's custom mono; fallback `ui-monospace, SF Mono, Menlo`. Used for code snippets in product screenshots and for status / ID tokens.
-
-The marketing surface treats Display and Text as one continuous voice; the family change is silent.
+Reckless (weights 500, 600 and 700) sets display, headings, plan names and prices. Inter, served as the variable InterVariable cut with weights 300 to 900, sets everything else. A handwriting face appears only inside product imagery.
 
 ### Hierarchy
 
 | Token | Size | Weight | Line Height | Letter Spacing | Use |
 |---|---|---|---|---|---|
-| `{typography.display-xl}` | 80px | 600 | 1.05 | -3.0px | Largest hero headline |
-| `{typography.display-lg}` | 56px | 600 | 1.10 | -1.8px | Section opener headlines |
-| `{typography.display-md}` | 40px | 600 | 1.15 | -1.0px | Sub-section headlines |
-| `{typography.headline}` | 28px | 600 | 1.20 | -0.6px | Pricing tier titles, CTA banner heading |
-| `{typography.card-title}` | 22px | 500 | 1.25 | -0.4px | Feature card title |
-| `{typography.subhead}` | 20px | 400 | 1.40 | -0.2px | Lead body, intro paragraphs |
-| `{typography.body-lg}` | 18px | 400 | 1.50 | -0.1px | Hero subhead, lead paragraphs |
-| `{typography.body}` | 16px | 400 | 1.50 | -0.05px | Default body |
-| `{typography.body-sm}` | 14px | 400 | 1.50 | 0 | Card body, footer columns |
-| `{typography.caption}` | 12px | 400 | 1.40 | 0 | Captions, meta, status |
-| `{typography.button}` | 14px | 500 | 1.20 | 0 | All button labels |
-| `{typography.eyebrow}` | 13px | 500 | 1.30 | 0.4px | Section eyebrow (slight positive tracking) |
-| `{typography.mono}` | 13px | 400 | 1.50 | 0 | Linear Mono for code in product screenshots |
+| `{typography.display-xl}` | 136px | 500 | 129.2px | -2.72px | About hero |
+| `{typography.statement}` | 88px | 600 | 88px | -1.5px | About statements |
+| `{typography.display}` | 76px | 500 | 76px | -1.5px | Home and Features heroes, chapter titles, prices |
+| `{typography.heading-xl}` | 56px | 500 | 56px | -1.5px | Pricing title, Press information, closing title |
+| `{typography.heading-lg}` | 48px | 500 | 52px | -1px | Compare plans, Common questions |
+| `{typography.heading}` | 44px | 500 | 48px | -1px | Section titles, company card |
+| `{typography.heading-sm}` | 32px | 500 | 40px | -0.5px | Plan names, Features sub-groups |
+| `{typography.heading-xs}` | 24px | 500 | 32px | -0.5px | Comparison column heads, benefits title |
+| `{typography.lead-xl}` | 30px | 400 | 46px | 0 | About statement copy |
+| `{typography.lead}` | 24px | 400 | 32px | 0 | Home hero copy |
+| `{typography.title}` | 22px | 600 | 24px | 0 | Bento card titles |
+| `{typography.body-lg}` | 20px | 400 | 28px | 0 | Chapter intros, offer cards |
+| `{typography.quote}` | 20px | 500 | 28px | 0 | Testimonials |
+| `{typography.question}` | 18px | 500 | 28px | 0 | FAQ questions |
+| `{typography.subhead}` | 17px | 600 | 24px | 0 | Promo title, newsletter, table categories |
+| `{typography.body}` | 16px | 400 | 24px | 0 | Copy |
+| `{typography.button}` | 16px | 600 | 24px | 0 | Pills |
+| `{typography.link}` | 16px | 500 | 24px | 0 | Links, outline pills, table rows |
+| `{typography.menu}` | 16px | 600 | 16px | 0 | Top menu |
+| `{typography.caption}` | 15px | 400 | 24px | 0 | Footer links, plan features |
+| `{typography.pill}` | 15px | 500 | 20px | 0 | Highlight pills |
+| `{typography.button-sm}` | 14px | 600 | 20px | 0 | Plan-card pills |
+| `{typography.link-sm}` | 14px | 500 | 20px | 0 | Small outline and soft pills |
+| `{typography.keycap}` | 14px | 400 | 24px | 0 | Keycaps |
+| `{typography.fine-print}` | 13px | 400 | 18.85px | 0 | Consent and legal lines |
+| `{typography.toggle}` | 13px | 500 | 14.95px | 0 | Billing toggle |
+| `{typography.label}` | 12px | 600 | 14px | 0 | Uppercase chapter labels |
+| `{typography.flag}` | 11px | 600 | 20px | 0 | Uppercase chips and flags |
 
 ### Principles
-
-- **Aggressive negative tracking on display** (-3.0px at 80px ≈ 4% of size).
-- **Single voice from display to body.** Display-xl at 600 → body at 400 — same family, narrower weights.
-- **Eyebrow uses positive tracking** (+0.4px) — contrast against the negative-tracked display marks the eyebrow as taxonomy.
-- **Mono only in code contexts.** Linear Mono lives inside product screenshots — not on marketing chrome.
+Serif headlines stay at medium weight; 600 is kept for About statements and Features headings. Tracking tightens as size grows, from -0.5px at 24–32px to -2.72px at 136px. Inter stays at 0 tracking and uses 500–600 for anything interactive. Uppercase appears only in 11–12px chips and FAQ group headings.
 
 ### Note on Font Substitutes
-
-Linear's custom typeface isn't publicly distributed; the documented fallback `SF Pro Display, -apple-system, system-ui` is the recommended substitute on macOS. For cross-platform implementation, **Inter** at weight 500 / 600 / 700 is the closest free substitute. **Geist Sans** is also viable. For mono, **JetBrains Mono** or **Geist Mono** at weight 400 closely approximates Linear Mono.
+Reckless is a commercial face; Newsreader or Source Serif 4 at weight 500 with matching negative tracking come closest. Inter is open source and needs no substitute.
 
 ## Layout
 
 ### Spacing System
-
-- **Base unit**: 4px.
-- **Tokens (front matter)**: `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 48px · `{spacing.section}` 96px.
-- Card interior padding: `{spacing.lg}` 24px on feature/pricing cards; `{spacing.xl}` 32px on testimonial cards; `{spacing.xxl}` 48px on CTA banners.
-- Pill button padding: 8px vertical · 14px horizontal — Linear's compact button spec.
-- Form input padding: 8px vertical · 12px horizontal.
+- **Tokens**: `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 56px · `{spacing.section}` 96px.
+- Bento cards pad `{spacing.xl}` on three sides; testimonials pad 52px; pricing panels pad 56–68px. Grid cards sit `{spacing.lg}` apart and chapters about `{spacing.section}`.
 
 ### Grid & Container
-
-- Max content width sits around 1280px.
-- Card grids are 3-up at desktop, 2-up at tablet, 1-up at mobile.
-- Pricing tier grid is 3-up; comparison strip below shows checkmarks per tier.
-- Product screenshot panels span full content width — they're the protagonist.
+A 1200px column inside a 1400px frame with 32px gutters. Home bento rows combine 588px and 282px units; Pricing runs four 286px plan cards, Features a three-column grid, About a 960px statement column.
 
 ### Whitespace Philosophy
+Each chapter opens with a capsule, a two-line serif title and a short paragraph on the left, with its pill aligned right. Space above titles exceeds space below, so blocks read as chapters.
 
-The dark canvas IS the whitespace. Sections separate by lift onto surface-1 panels, not by gaps in white. Within a panel, generous `{spacing.lg}` 24px gaps between content blocks; `{spacing.section}` 96px between sections.
+### Responsive Strategy
+
+#### Breakpoints
+| Name | Width | Key Changes |
+|---|---|---|
+| Wide | ≥ 1600px | Full app showcase spread |
+| Desktop | 1220–1599px | Reference layout |
+| Laptop | 1024–1219px | Bento and plan grid tighten |
+| Tablet | 768–1023px | Bento drops to two columns; menu collapses |
+| Large phone | 500–767px | Single column; plan cards stack |
+| Phone | < 500px | Display sizes step down; full-width pills |
+
+#### Touch Targets
+Pills are 47–48px tall, halo pills 55px, inputs 48px; the 31px billing options are the smallest controls.
+
+#### Collapsing Strategy
+The menu folds into a drawer with a close button; bento rows and the feature grid reflow to fewer columns.
+
+#### Image Behavior
+App screenshots crop at card edges and bleed off the bottom of bento cards.
 
 ## Elevation & Depth
 
 | Level | Treatment | Use |
 |---|---|---|
-| 0 (flat) | No shadow, no border | Default for body type, hero text, footer |
-| 1 (charcoal lift) | `{colors.surface-1}` background on canvas, 1px `{colors.hairline}` | Default cards, product panels |
-| 2 (surface-2 lift) | `{colors.surface-2}` background, 1px `{colors.hairline-strong}` | Featured pricing card, hovered cards |
-| 3 (surface-3 lift) | `{colors.surface-3}` background | Sub-nav, dropdown menus |
-| 4 (focus ring) | 2px `{colors.primary-focus}` outline at 50% opacity | Focused input, focused button |
-
-Linear's depth is carried by surface ladder + hairline borders. The brand resists drop shadows on dark almost entirely.
+| 0 | Flat fill, no shadow | Canvas, feature cells, offer cards |
+| 1 | 1px `{colors.hairline}` ring plus faint inset | Select input |
+| 2 | 0 0 4px and 0 4px 8px at 2–8% black | Company card |
+| 3 | Inset white highlight, dark inner rim, 0 1px 4px drop | Every glossy black pill |
+| 4 | 0 12px 24px plum at 10% with 1px plum edge | Plan cards, billing toggle |
+| 5 | 0 8px 16px at 10% black with 1px border | Promo toast |
 
 ### Decorative Depth
-
-- **Product UI screenshots** dominate as decorative depth.
-- **No atmospheric gradients, no spotlight cards.**
-- **Subtle white edge highlight** on the top edge of lifted panels — gives the dark surface a faint "pixel rendered" feel.
+Depth comes mostly from light: pastel radial glows, a line-drawn diamond with a rainbow foot on the company card, and pale numerals behind About statements.
 
 ## Shapes
 
@@ -391,158 +648,137 @@ Linear's depth is carried by surface ladder + hairline borders. The brand resist
 
 | Token | Value | Use |
 |---|---|---|
-| `{rounded.xs}` | 4px | Small chips, status badges |
-| `{rounded.sm}` | 6px | Inline tags |
-| `{rounded.md}` | 8px | All buttons, form inputs |
-| `{rounded.lg}` | 12px | Pricing cards, feature cards, testimonial cards |
-| `{rounded.xl}` | 16px | Product screenshot panels |
-| `{rounded.xxl}` | 24px | Oversized CTA banners (rare) |
-| `{rounded.pill}` | 9999px | Pricing tab toggles, status pills |
-| `{rounded.full}` | 9999px | Avatar circles |
+| `{rounded.none}` | 0px | Feature cells, bands |
+| `{rounded.xs}` | 6px | Keycaps |
+| `{rounded.sm}` | 8px | Platform icon chips |
+| `{rounded.md}` | 12px | Portrait tiles, small media |
+| `{rounded.field}` | 16px | Inputs, active billing option |
+| `{rounded.lg}` | 20px | Bento, quote, promo cards, billing track |
+| `{rounded.xl}` | 24px | Pill buttons |
+| `{rounded.xxl}` | 28px | Plan cards, halo rings |
+| `{rounded.sheet}` | 36px | Outer corners of offer cards |
+| `{rounded.panel}` | 56px | Plan panel, license card |
+| `{rounded.full}` | 9999px | Chips, round buttons |
 
-### Photography & Illustration Geometry
-
-- Product UI screenshots dominate; they sit in `{rounded.xl}` 16px tiles with `{spacing.lg}` 24px outer padding.
-- Customer logo tiles render at small sizes (~24px logo height) on `{colors.canvas}` with no border.
-- Avatar circles in testimonial cards use `{rounded.full}` at 32–40px sizes.
+### Photography Geometry
+Product imagery is UI rendered at screen scale, cropped by its card's radius. Team portraits on About are casual square crops at `{rounded.md}`, and the Sketch app icon appears as a rounded white tile above closing sections.
 
 ## Components
 
 ### Buttons
 
-**`button-primary`** — Lavender CTA. The default primary CTA across all pages.
-- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button}`, padding 8px 14px, rounded `{rounded.md}`.
-- Pressed state lives in `button-primary-pressed` (background shifts to `{colors.primary-focus}`).
-- Hover state lives in `button-primary-hover` (background shifts to `{colors.primary-hover}` lighter lavender).
+**`button-primary`** — the default glossy pill: `{colors.primary}` under a clear-to-white gloss, `{colors.on-primary}` label, `{rounded.xl}`, 47px tall. It sits beside each chapter intro ("Designing in Sketch") and on Pricing ("Start a subscription").
 
-**`button-secondary`** — Charcoal button. Used for secondary CTAs ("Sign in", "Read changelog").
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.button}`, padding 8px 14px, rounded `{rounded.md}`. 1px `{colors.hairline}` border.
+**`button-nav-cta`** — the same pill in the header as "Get started", with tighter 16px right padding to make room for a download glyph.
 
-**`button-tertiary`** — Plain text button.
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.button}`, rounded `{rounded.md}`, padding 8px 14px.
+**`button-halo`** — the hero "Get started for free": a glossy pill inside a 4px pink-to-violet ring at `{rounded.xxl}`, 55px overall. Only one per page.
 
-**`button-inverse`** — White-on-dark inverse CTA.
-- Background `{colors.inverse-canvas}`, text `{colors.inverse-ink}`, type `{typography.button}`, rounded `{rounded.md}`, padding 8px 14px.
+**`button-halo-sunset`** — the closing "Get started for free" with an amber-to-peach ring, ending Home and Features above the logo strip.
 
-### Pricing Tabs
+**`button-primary-sm`** — the 39px plan-card variant in `{typography.button-sm}` with 9px 16px 10px padding, used as "Start subscription" and "Find out more".
 
-**`pricing-tab-default`** + **`pricing-tab-selected`** — Pill-toggle on `/pricing`.
-- Default: `{colors.canvas}` background, `{colors.ink-subtle}` text, rounded `{rounded.pill}`, padding 6px 14px.
-- Selected: `{colors.surface-2}` background, `{colors.ink}` text — selected = surface lift.
+**`button-outline`** — "Get in touch" and "Contact for pricing" on Enterprise and Private Cloud: white fill, 1px `{colors.surface-black}` stroke, medium-weight label, 46px.
+
+**`button-outline-sm`** — its 38px twin in `{typography.link-sm}` in the plan cards' compact layout.
+
+**`button-signup`** — the footer "Sign up" beside the email field and About's "Download" beside the media-kit select, a 48px glossy pill.
+
+**`button-round`** — a 48px glossy circle with a down chevron under the About hero ("Go to the first statement").
+
+**`button-soft`** — "Dismiss" in the pricing promo toast: `{colors.canvas}` fill, black medium label, no gloss.
+
+**`button-carousel`** — small `{colors.mist}` circles with chevrons under the testimonial slider and the Prototype card row.
+
+**`button-card-arrow`** — a white circle with a black arrow pinned to the bottom-right of dark bento cards.
+
+**`billing-toggle`** — the Yearly / Monthly switch: a white track at `{rounded.lg}` with 4px inset and plum shadow; inactive text in `{colors.ink-muted}`.
+
+**`billing-toggle-active`** — the selected option, a `{colors.ink}` pill at `{rounded.field}` with white `{typography.toggle}` text.
+
+**`platform-chip-active`** — the highlighted 32px icon square in the Mac-only license card; unavailable platforms sit beside it without fill.
+
+**`text-link`** — inline links such as "Learn more" and "press@sketch.com": `{colors.ink}` in `{typography.link}` with a soft 20% black underline.
 
 ### Cards & Containers
 
-**`pricing-card`** — Each tier on `/pricing`.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.lg}`, padding 24px. 1px `{colors.hairline}` border.
+**`promo-card`** — the white 792px strip under the home hero ("New in Sketch: Component variants…") with a thumbnail on the left and `{typography.subhead}` title.
 
-**`pricing-card-featured`** — Recommended tier — surface lift to surface-2.
-- Background `{colors.surface-2}`, otherwise identical structure.
+**`quote-card`** — testimonial slides: white, `{rounded.lg}`, 52px padding, large grey quote marks, quote text in `{colors.ink-muted}`, author with a small avatar.
 
-**`feature-card`** — Generic feature highlight tile.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.lg}`, padding 24px.
+**`bento-card`** — the light chapter card: white or a pastel wash, `{typography.title}` heading and short copy at top, product imagery bleeding off the bottom.
 
-**`product-screenshot-card`** — The dominant card type — frames a high-fidelity Linear app UI screenshot.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.xl}`, padding 24px.
+**`bento-card-dark`** — the same card on `{colors.surface-black}` with white text ("Every point perfect", "Easy sharing").
 
-**`testimonial-card`** — Customer quote with avatar + name + role.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body-lg}`, rounded `{rounded.lg}`, padding 32px.
+**`bento-card-midnight`** — cards whose imagery fades into `{colors.surface-midnight}`; padding flips so text sits at the bottom ("Smart Animate").
 
-**`customer-logo-tile`** — Small tile in the customer marquee.
-- Background `{colors.canvas}`, text `{colors.ink-subtle}`, type `{typography.caption}`, rounded `{rounded.xs}`, padding 16px.
+**`company-card`** — "Made by a different kind of company": translucent white, level-2 shadow, line-drawn diamond and rainbow foot.
 
-**`cta-banner`** — Closing CTA panel near page bottom.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.headline}`, rounded `{rounded.lg}`, padding 48px.
+**`plan-card`** — four translucent white cards at `{rounded.xxl}` with level-4 plum shadow: Reckless plan name, price in `{typography.display}`, `{typography.caption}` checklist and a pill.
+
+**`plan-panel`** — the 56px-radius glass panel behind the plans, washed with `{colors.glow-sun}` and lilac, ending in the "All Sketch subscriptions include" row.
+
+**`license-card`** — the wide "Mac-only license" card: 35% white, `{rounded.panel}`, feature lists, a €108 price and a "Buy Now" pill.
+
+**`offer-card`** — two side-by-side `{colors.surface-muted}` cards ("Sketch is free for education") with mirrored 36px outer and 12px inner corners.
+
+**`promo-toast`** — a fixed white card on Pricing ("Thinking of switching tools?") with a 1px border, level-5 shadow and Dismiss pill.
+
+**`feature-cell`** — one Features grid entry: bold name with chevron, one-line description, separated by `{colors.hairline}` rules on the right and bottom only.
 
 ### Inputs & Forms
 
-**`text-input`** + **`text-input-focused`** — Form fields on `/contact/sales` and signup overlays.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.md}`, padding 8px 12px.
-- Focused state retains the same surface; the focus ring is a 2px `{colors.primary-focus}` outline at 50% opacity.
+**`text-input`** — the footer email field: `{colors.field}`, `{rounded.field}`, 12px 14px, 48px, placeholder "Email address", paired with `button-signup`.
 
-### Status & Build Page
-
-**`changelog-row`** — Each row in `/build` (changelog page) listing version, date, and changes.
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.xs}`, padding 24px 0. 1px `{colors.hairline}` bottom rule.
-
-**`status-badge`** — Small status pill.
-- Background `{colors.surface-2}`, text `{colors.ink-muted}`, type `{typography.caption}`, rounded `{rounded.pill}`, padding 2px 8px.
+**`select-input`** — "Complete media kit" on About: same field plus a 1px `{colors.hairline}` ring, faint inset shadow and a chevron in 50px right padding.
 
 ### Navigation
 
-**`top-nav`** — Sticky dark bar with the Linear wordmark left, primary nav links centered, and a `button-secondary` ("Sign in") + `button-primary` ("Get started") pair right.
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body-sm}`, height 56px.
+**`nav-bar`** — 80px header on `{colors.canvas}` or `{colors.canvas-soft}`: diamond logo, four `{typography.menu}` items, Sign In and `button-nav-cta`.
 
-### Footer
+**`nav-bar-white`** — the Pricing header on `{colors.surface}` with a faint bottom rule, 81px.
 
-**`footer`** — Dense link grid on `{colors.canvas}` with the Linear wordmark left.
-- Background `{colors.canvas}`, text `{colors.ink-subtle}`, type `{typography.caption}`, padding 64px 32px.
+**`announcement-ribbon`** — an 80px `{colors.ink}` strip above the header on inner pages: bold "New in Sketch:", a short line and an underlined "Learn more".
+
+**`footer`** — `{colors.canvas-soft}`: newsletter row with `{colors.ink-soft}` copy and the email form, then four link columns in `{colors.ink-muted}`, copyright and social icons.
+
+### Signature Components
+
+**`section-label-design`** — the "DESIGN" chapter capsule: uppercase `{typography.label}` at 64% black on a peach-to-rose gradient, `{rounded.full}`, 29px.
+
+**`section-label-prototype`** — the "PROTOTYPE" capsule on a mint-to-teal gradient.
+
+**`section-label-collaborate`** — the "COLLABORATE" capsule on a sky-to-periwinkle gradient.
+
+**`highlight-pill`** — the Features "Highlights:" row (Stacks, Effects, MCP Server…): `{colors.chip-fill}`, `{typography.pill}`, 32px.
+
+**`category-chip`** — the 20px "MAC APP" / "WEB APP" chip above Features groups, `{colors.hairline}` with `{colors.ink-soft}` uppercase text.
+
+**`new-flag`** — the same 20px chip in `{colors.flag-amber}` with white "NEW" or "IMPROVED".
+
+**`keycap`** — inline shortcut keys in Features copy (⌘, ⇧, S): 1px `{colors.keycap-line}` border, `{rounded.xs}`, 26px tall.
+
+**`faq-row`** — Pricing questions: 68px rows in `{typography.question}` with a plus icon at right and a `{colors.mist}` rule below, grouped under small uppercase headings.
+
+**`comparison-table`** — "Compare plans": Reckless column heads, `{typography.subhead}` categories, dotted-underlined feature names, check icons and em-dashes.
+
+**`statement-block`** — About's numbered sections: a `{typography.statement}` headline over `{typography.lead-xl}` copy with a pastel numeral behind; unread statements stay light grey until scrolled into view.
 
 ## Do's and Don'ts
 
 ### Do
-
-- Reserve `{colors.canvas}` (#010102) as the system's anchor surface — the faint blue tint is intentional.
-- Use `{colors.primary}` lavender ONLY for: brand mark, primary CTA, focus ring, link emphasis.
-- Use the four-step surface ladder for hierarchy. Avoid skipping levels.
-- Pair display weight 600 with body weight 400 — Linear resists 700+ display weights.
-- Apply negative letter-spacing aggressively on display.
-- Use product UI screenshots as the protagonist of every section.
-- Compose CTAs as `{rounded.md}` 8px corners.
+- Set every headline in Reckless 500 with size-scaled negative tracking.
+- Render primary actions as glossy black pills.
+- Reserve halo rings for one "Get started for free" per page.
+- Open chapters with a tinted capsule, serif title and right-aligned pill.
+- Mix light and dark bento cards and let imagery bleed off the bottom.
+- Keep feature lists in two-sided hairline grids.
+- Use plum-tinted shadows on translucent pricing cards.
 
 ### Don't
-
-- Don't ship a light-mode marketing page.
-- Don't use lavender as a section background or card fill.
-- Don't introduce a second chromatic accent (orange, pink, green for marketing).
-- Don't add atmospheric gradients or spotlight cards.
-- Don't pill-round CTAs.
-- Don't use `#000000` true black as the canvas.
-- Don't combine multiple bright accents in product screenshot mockups.
-
-## Responsive Behavior
-
-### Breakpoints
-
-| Name | Width | Key Changes |
-|---|---|---|
-| Desktop-XL | 1440px | Default desktop layout |
-| Desktop | 1280px | Card grid 3-up maintained |
-| Tablet | 1024px | Card grid 3-up → 2-up |
-| Mobile-Lg | 768px | Pricing comparison becomes accordion; nav hamburger |
-| Mobile | 480px | Single-column; display-xl scales 80px → ~36px |
-
-### Touch Targets
-
-- CTAs hold ≥40px tap height across viewports.
-- Pricing tab pills hold ≥36px tap height; touch viewports grow to ≥44px.
-- Form inputs hold ≥44px tap target on touch.
-
-### Collapsing Strategy
-
-- **Top nav**: links collapse to hamburger below 768px.
-- **Card grids**: 3-up → 2-up at 1024px → 1-up below 768px.
-- **Pricing comparison**: per-tier accordion below 768px.
-- **Display type**: `{typography.display-xl}` 80px scales toward `{typography.display-md}` 40px on mobile.
-
-### Image Behavior
-
-- Product UI screenshots maintain aspect ratio and never crop.
-- Customer logos in the marquee may collapse from 6-up to 3-up below 768px.
-
-## Iteration Guide
-
-1. Focus on ONE component at a time and reference it by its `components:` token name.
-2. When introducing a section, decide first which surface lift it lives on.
-3. Default body to `{typography.body}` at weight 400.
-4. Run `npx @google/design.md lint DESIGN.md` after edits.
-5. Add new variants as separate component entries.
-6. Treat lavender as scarce: brand mark, primary CTA, focus, link emphasis.
-7. Lead every section with a product UI screenshot.
-
-## Known Gaps
-
-- The four-step surface ladder values are extracted directly from Linear's `--color-bg-level-3`, `--color-line-tint`, etc. CSS variables; they are Linear's canonical surface spec.
-- Form-field error and validation styling is not visible on the inspected pages.
-- Light mode is not documented because the marketing site does not ship a light theme.
-- Linear's actual product UI uses a richer color-tag palette (red, orange, yellow, green, blue, purple) for issue priorities and project labels — those colors live in the in-product surfaces shown in mockups.
-- The custom display, text, and mono families are proprietary; an open-source substitute is acceptable.
+- Don't set copy, buttons or menus in the serif.
+- Don't flatten or square the pills.
+- Don't put halos on secondary actions.
+- Don't use saturated colour for text or large fills.
+- Don't promote app-screenshot colours into the interface.
+- Don't use a pure white canvas outside Pricing.
+- Don't add hard borders to bento cards.
