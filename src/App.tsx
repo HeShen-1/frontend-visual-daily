@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useScroll, useSpring } from 'motion/react';
 import {
   Accessibility,
-  AlarmClock,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -13,18 +12,19 @@ import {
   LayoutGrid,
   List,
   Monitor,
-  Moon,
   MousePointerClick,
   Palette,
   RotateCw,
   Search,
   Smartphone,
   Sparkles,
-  Sun,
   Tablet,
   X,
 } from 'lucide-react';
-import { IconButton } from './components/IconButton';
+import { Alarm } from '@phosphor-icons/react';
+import { TopbarDock } from './components/TopbarDock';
+import { CraftMarquee } from './components/CraftMarquee';
+import { SiteFooter } from './components/SiteFooter';
 import type { CategoryFilter, TopicItem, TopicsPayload, ViewMode, ViewportMode } from './types';
 
 const CATEGORIES: { key: CategoryFilter; label: string }[] = [
@@ -58,11 +58,20 @@ function getCountdownToNext9AM(): string {
   return `${h}:${m}:${s}`;
 }
 
-const GitHubMark: React.FC<{ size?: number }> = ({ size = 17 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 .5C5.65.5.5 5.66.5 12.03c0 5.1 3.3 9.42 7.88 10.95.58.1.79-.25.79-.56 0-.27-.01-1.17-.02-2.13-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.03 11.03 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.44-2.7 5.41-5.27 5.7.41.36.78 1.06.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.54 11.54 0 0 0 23.5 12.03C23.5 5.66 18.35.5 12 .5Z" />
-  </svg>
-);
+function measureEmbeddedHeight(iframe: HTMLIFrameElement | null, fallback = 486): number {
+  try {
+    const doc = iframe?.contentDocument;
+    if (!doc || !doc.body) return fallback;
+    const pageEl = (doc.querySelector('.page') || doc.body.firstElementChild) as HTMLElement | null;
+    if (pageEl) {
+      const h = Math.ceil(pageEl.getBoundingClientRect().height + 36);
+      if (h > 160) return h;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const CardThumbnail: React.FC<{
   item: TopicItem;
@@ -113,6 +122,13 @@ const CardThumbnail: React.FC<{
 };
 
 export const App: React.FC = () => {
+  const { scrollYProgress } = useScroll();
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 300,
+    damping: 34,
+    restDelta: 0.001,
+  });
+
   const [items, setItems] = useState<TopicItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -128,12 +144,13 @@ export const App: React.FC = () => {
   const [featuredId, setFeaturedId] = useState<string | null>(null);
   const [stageLoaded, setStageLoaded] = useState(false);
   const [stageReloadKey, setStageReloadKey] = useState(0);
+  const [heroFrameHeight, setHeroFrameHeight] = useState<number>(486);
 
   /* In-page Demo Sub-Page state (?demo=NNN) */
   const [activeDemoId, setActiveDemoId] = useState<string | null>(null);
   const [subStageLoaded, setSubStageLoaded] = useState(false);
   const [subStageReloadKey, setSubStageReloadKey] = useState(0);
-  const [subFrameHeight, setSubFrameHeight] = useState<number>(510);
+  const [subFrameHeight, setSubFrameHeight] = useState<number>(486);
 
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
@@ -158,8 +175,9 @@ export const App: React.FC = () => {
   const stageFrameRef = useRef<HTMLIFrameElement | null>(null);
   const subFrameRef = useRef<HTMLIFrameElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const dockRef = useRef<HTMLDivElement | null>(null);
+  const dockWrapRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const archiveSectionRef = useRef<HTMLElement | null>(null);
   const archiveStageRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const savedScrollYRef = useRef<number>(0);
@@ -187,10 +205,6 @@ export const App: React.FC = () => {
     [buildUrlWithPatch]
   );
 
-  /**
-   * Prevents browser Scroll Clamping (viewport jump) when switching from a
-   * taller archive tab/view to a shorter or empty tab while scrolled near the bottom.
-   */
   const preserveScrollAnchor = useCallback(() => {
     const el = archiveStageRef.current;
     if (!el) return;
@@ -203,7 +217,15 @@ export const App: React.FC = () => {
     setStageMinHeight(nextFloor);
   }, []);
 
-  /* Drill down into In-App Demo Sub-Page (same tab, pushes browser history) */
+  const syncHeroFrameHeight = useCallback(() => {
+    setHeroFrameHeight(measureEmbeddedHeight(stageFrameRef.current, 486));
+  }, []);
+
+  const syncSubFrameHeight = useCallback(() => {
+    setSubFrameHeight(measureEmbeddedHeight(subFrameRef.current, 486));
+  }, []);
+
+  /* Drill down into In-App Demo Sub-Page (same tab, resets viewport to desktop full width) */
   const openDemoPage = useCallback(
     (item: TopicItem) => {
       if (!activeDemoId) {
@@ -212,7 +234,9 @@ export const App: React.FC = () => {
       setDrawerItem(null);
       setSearchOpen(false);
       setScheduleOpen(false);
+      setViewport('desktop');
       setSubStageLoaded(false);
+      setSubFrameHeight(486);
       setActiveDemoId(item.id);
 
       const nextHref = buildUrlWithPatch({ demo: item.id, issue: null });
@@ -227,7 +251,6 @@ export const App: React.FC = () => {
     [activeDemoId, buildUrlWithPatch]
   );
 
-  /* Return from Demo Sub-Page back to main Gallery */
   const closeDemoPage = useCallback(() => {
     if (pushedDemoHistoryRef.current) {
       pushedDemoHistoryRef.current = false;
@@ -253,6 +276,7 @@ export const App: React.FC = () => {
       else setCategory('all');
 
       if (nextDemo && items.some((i) => i.id === nextDemo)) {
+        setViewport('desktop');
         setSubStageLoaded(false);
         setActiveDemoId(nextDemo);
         setDrawerItem(null);
@@ -346,7 +370,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!scheduleOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
+      if (dockWrapRef.current && !dockWrapRef.current.contains(e.target as Node)) {
         setScheduleOpen(false);
       }
     };
@@ -409,7 +433,6 @@ export const App: React.FC = () => {
     [items, activeDemoId]
   );
 
-  /* Update document title dynamically when drilling into a Demo sub-page */
   useEffect(() => {
     if (activeDemoItem) {
       document.title = `#${activeDemoItem.id} ${activeDemoItem.title} · Frontend Visual Daily`;
@@ -500,23 +523,11 @@ export const App: React.FC = () => {
     }
   }, [searchOpen]);
 
-  /* Auto-fit Sub-Page iframe height to avoid inner scrollbars */
-  const syncSubFrameHeight = useCallback(() => {
-    try {
-      const doc = subFrameRef.current?.contentDocument;
-      if (!doc || !doc.body) return;
-      const h = Math.max(480, doc.documentElement.scrollHeight, doc.body.scrollHeight);
-      setSubFrameHeight(h);
-    } catch {
-      setSubFrameHeight(520);
-    }
-  }, []);
-
   const viewportWidth = viewport === 'desktop' ? '100%' : viewport === 'tablet' ? '768px' : '390px';
 
   return (
     <>
-      {/* Topbar: Bespoke AI-crafted Brand Icon + Pure Icon-only Action Dock */}
+      {/* Sticky Topbar with Bespoke Brand Icon, Phosphor Duotone Glass Dock & Prism Scroll Progress Bar */}
       <header className="topbar">
         <div className="topbar-inner">
           <a
@@ -534,51 +545,18 @@ export const App: React.FC = () => {
             {items.length > 0 && <span className="brand-badge">#{String(items.length).padStart(3, '0')}</span>}
           </a>
 
-          <div className="topbar-dock" ref={dockRef}>
-            <IconButton
-              label="每天 09:00 自动更新"
-              dotColor="#d5910c"
-              active={scheduleOpen}
-              ariaExpanded={scheduleOpen}
-              onClick={() => setScheduleOpen((o) => !o)}
-            >
-              <AlarmClock size={17} strokeWidth={1.8} />
-            </IconButton>
-
-            <IconButton
-              label="搜索画廊"
-              shortcut="⌘K"
-              onClick={() => {
+          <div className="topbar-dock" ref={dockWrapRef}>
+            <TopbarDock
+              theme={theme}
+              scheduleOpen={scheduleOpen}
+              onToggleSchedule={() => setScheduleOpen((o) => !o)}
+              onOpenSearch={() => {
                 setScheduleOpen(false);
                 setSearchOpen(true);
               }}
-            >
-              <Search size={17} strokeWidth={1.8} />
-            </IconButton>
-
-            <IconButton
-              label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
-              shortcut="T"
-              ariaPressed={theme === 'dark'}
-              onClick={toggleTheme}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ rotate: -35, opacity: 0, scale: 0.75 }}
-                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                  exit={{ rotate: 35, opacity: 0, scale: 0.75 }}
-                  transition={{ duration: 0.16 }}
-                  style={{ display: 'inline-flex' }}
-                >
-                  {theme === 'dark' ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
-                </motion.span>
-              </AnimatePresence>
-            </IconButton>
-
-            <IconButton label="GitHub 仓库 ↗" href={REPO_URL}>
-              <GitHubMark size={17} />
-            </IconButton>
+              onToggleTheme={toggleTheme}
+              repoUrl={REPO_URL}
+            />
 
             {/* Schedule Popover attached to Alarm Clock */}
             <AnimatePresence>
@@ -594,7 +572,7 @@ export const App: React.FC = () => {
                 >
                   <div className="sched-head">
                     <span className="sched-title">
-                      <AlarmClock size={14} /> 每日 09:00 更新节奏
+                      <Alarm size={16} weight="duotone" /> 每日 09:00 更新节奏
                     </span>
                     <span className="sched-countdown">距下期 {countdown}</span>
                   </div>
@@ -613,7 +591,18 @@ export const App: React.FC = () => {
             </AnimatePresence>
           </div>
         </div>
+
+        {/* Live Smooth Prism Scroll Progress Bar */}
+        <motion.div className="topbar-progress" style={{ scaleX: progressScaleX }} aria-hidden="true" />
       </header>
+
+      {/* Seamless Infinite Frontend Craft Concept Marquee */}
+      <CraftMarquee
+        onSelectConcept={(query) => {
+          setSearchOpen(true);
+          window.setTimeout(() => setSearchQuery(query), 15);
+        }}
+      />
 
       <main className="container">
         {activeDemoItem ? (
@@ -711,7 +700,7 @@ export const App: React.FC = () => {
               )}
             </div>
 
-            {/* Interactive Live Demo Stage */}
+            {/* Interactive Live Demo Stage (Tight Intrinsic Height, Zero Blank Space) */}
             <div className="featured-bento">
               <div className="featured-bar">
                 <div className="featured-meta">
@@ -736,7 +725,7 @@ export const App: React.FC = () => {
                         aria-label={title}
                         onClick={() => {
                           setViewport(key);
-                          window.setTimeout(syncSubFrameHeight, 260);
+                          window.setTimeout(syncSubFrameHeight, 280);
                         }}
                       >
                         {viewport === key && (
@@ -768,9 +757,11 @@ export const App: React.FC = () => {
 
               <div className="featured-viewport-canvas" style={{ height: subFrameHeight }}>
                 <motion.div
+                  initial={false}
                   className="featured-frame-shell"
                   animate={{ width: viewportWidth }}
                   transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  onAnimationComplete={syncSubFrameHeight}
                 >
                   <div className={`stage-skeleton ${subStageLoaded ? 'hidden' : ''}`} aria-hidden="true">
                     <div className="skel" style={{ width: '36%', height: 20, margin: '0 auto' }} />
@@ -790,10 +781,10 @@ export const App: React.FC = () => {
                       subFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
                       syncSubFrameHeight();
                       try {
-                        const body = subFrameRef.current?.contentDocument?.body;
-                        if (body && 'ResizeObserver' in window) {
+                        const pageEl = subFrameRef.current?.contentDocument?.querySelector('.page');
+                        if (pageEl && 'ResizeObserver' in window) {
                           const ro = new ResizeObserver(() => syncSubFrameHeight());
-                          ro.observe(body);
+                          ro.observe(pageEl);
                         }
                       } catch {}
                     }}
@@ -977,7 +968,10 @@ export const App: React.FC = () => {
                             className={`vp-btn ${viewport === key ? 'active' : ''}`}
                             title={title}
                             aria-label={title}
-                            onClick={() => setViewport(key)}
+                            onClick={() => {
+                              setViewport(key);
+                              window.setTimeout(syncHeroFrameHeight, 280);
+                            }}
                           >
                             {viewport === key && (
                               <motion.span
@@ -1055,11 +1049,13 @@ export const App: React.FC = () => {
                   )}
                 </div>
 
-                <div className="featured-viewport-canvas">
+                <div className="featured-viewport-canvas" style={{ height: heroFrameHeight }}>
                   <motion.div
+                    initial={false}
                     className="featured-frame-shell"
                     animate={{ width: viewportWidth }}
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    onAnimationComplete={syncHeroFrameHeight}
                   >
                     <div className={`stage-skeleton ${stageLoaded && !loading ? 'hidden' : ''}`} aria-hidden="true">
                       <div className="skel" style={{ width: '36%', height: 20, margin: '0 auto' }} />
@@ -1078,6 +1074,14 @@ export const App: React.FC = () => {
                         onLoad={() => {
                           setStageLoaded(true);
                           stageFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
+                          syncHeroFrameHeight();
+                          try {
+                            const pageEl = stageFrameRef.current?.contentDocument?.querySelector('.page');
+                            if (pageEl && 'ResizeObserver' in window) {
+                              const ro = new ResizeObserver(() => syncHeroFrameHeight());
+                              ro.observe(pageEl);
+                            }
+                          } catch {}
                         }}
                       />
                     )}
@@ -1087,7 +1091,7 @@ export const App: React.FC = () => {
             </section>
 
             {/* Archive Section with Framer Motion Shared Layout Filter Bar */}
-            <section aria-label="往期画廊归档">
+            <section ref={archiveSectionRef} aria-label="往期画廊归档">
               <div className="archive-head">
                 <div className="archive-title-group">
                   <h2 className="section-title">视觉画廊归档</h2>
@@ -1390,14 +1394,25 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <footer>
-        <div className="footer-inner">
-          <span>Frontend Visual Daily · Styled with Sketch DESIGN.md</span>
-          <span>Built with React · TypeScript · Framer Motion · GitHub Pages</span>
-        </div>
-      </footer>
+      {/* Formal Multi-Column Editorial Footer */}
+      <SiteFooter
+        repoUrl={REPO_URL}
+        totalIssues={items.length}
+        onSelectCategory={(cat) => {
+          if (activeDemoId) {
+            pushedDemoHistoryRef.current = false;
+            setActiveDemoId(null);
+          }
+          setCategory(cat);
+          updateUrlQuery({ demo: null, cat });
+          window.requestAnimationFrame(() => {
+            archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
 
-      {/* Spring Command Palette Search Modal (⌘K) */}
+      {/* Spring Command Palette Search Modal (Ctrl/⌘ + K) */}
       <AnimatePresence>
         {searchOpen && (
           <motion.div
@@ -1469,10 +1484,10 @@ export const App: React.FC = () => {
               <div className="search-modal-foot">
                 <div className="search-hints">
                   <span>
-                    <span className="keycap">↑</span> <span className="keycap">↓</span> 选择
+                    <kbd className="kbd-cap">↑</kbd> <kbd className="kbd-cap">↓</kbd> 选择
                   </span>
                   <span>
-                    <span className="keycap">↵</span> 进入 Demo 详情
+                    <kbd className="kbd-cap">↵</kbd> 进入 Demo 详情
                   </span>
                 </div>
                 <span>{searchMatches.length} 条结果</span>

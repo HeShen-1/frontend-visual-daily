@@ -50,4 +50,15 @@ function rootArchiveAssetsPlugin(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), rootArchiveAssetsPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          motion: ['motion'],
+          ui: ['@phosphor-icons/react', '@radix-ui/react-tooltip', 'lucide-react'],
+        },
+      },
+    },
+  },
 });
