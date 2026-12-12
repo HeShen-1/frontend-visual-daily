@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>002 · 共享滑动胶囊 Shared Sliding Pill · Frontend Visual Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f7f7f8;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.07);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --ghost-bg: rgba(21, 21, 23, 0.055);
+      --hairline: #e5e6eb;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #6c6d78;
+      --label-mint: #b9e8de;
+      --label-mint-ink: #0f5144;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --accent-line: #151515;
+      --ink-pill-halo: rgba(180, 126, 238, 0.28);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --font-serif: "Fraunces", Georgia, "Songti SC", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #11141c;
+      --stage-dot: rgba(255, 255, 255, 0.06);
+      --surface: #1a1e27;
+      --surface-sub: #141821;
+      --tray-bg: #0f1219;
+      --tray-thumb: #272d3b;
+      --ghost-bg: rgba(255, 255, 255, 0.065);
+      --hairline: #2a2f3d;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --label-mint: rgba(52, 211, 153, 0.18);
+      --label-mint-ink: #6ee7b7;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --accent-line: #f8a57e;
+      --ink-pill-halo: rgba(252, 122, 155, 0.25);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #f8a57e 0%, #fc7a9b 55%, #b47eee 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(252, 122, 155, 0.24);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--label-mint);
+      color: var(--label-mint-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      color: var(--ink);
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Comparison Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 24px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.04);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3.5px 10px;
+      border-radius: 999px;
+    }
+    .badge-naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .badge-craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .sync-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Tab Bars */
+    .nav-tray {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    /* Naive individual buttons: abrupt state jump */
+    .naive-tab {
+      position: relative;
+      flex: 0 1 auto;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .naive-tab:hover {
+      color: var(--ink);
+    }
+    .naive-tab.active {
+      background: var(--tray-thumb);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .naive-tab:focus-visible,
+    .craft-tab:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    /* Craft Tab Tray + Shared Layers */
+    .craft-tray[data-variant="line"] {
+      background: transparent;
+      border-color: transparent;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 0;
+      padding: 2px 0 8px;
+      overflow: visible;
+    }
+
+    .ghost-pill {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: 8px;
+      background: var(--ghost-bg);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), width 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+      will-change: transform, width, opacity;
+    }
+    .craft-tray[data-variant="line"] .ghost-pill {
+      top: 2px;
+      height: calc(100% - 10px);
+    }
+
+    .shared-pill {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: 8.5px;
+      background: var(--tray-thumb);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.09),
+        0 1px 2px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      transform-origin: center center;
+      will-change: transform, width;
+    }
+
+    [data-theme="dark"] .shared-pill {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Variant: Line (Linear / Vercel style) */
+    .craft-tray[data-variant="line"] .shared-pill {
+      top: auto;
+      bottom: -1px;
+      height: 2.5px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-line);
+      box-shadow: 0 -3px 10px rgba(248, 165, 126, 0.32);
+    }
+
+    /* Variant: Glossy Ink (Sketch primary dark pill) */
+    .craft-tray[data-variant="ink"] .shared-pill {
+      background: var(--primary);
+      border-color: transparent;
+      box-shadow:
+        0 4px 12px var(--ink-pill-halo),
+        0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .craft-tab {
+      position: relative;
+      z-index: 1;
+      flex: 0 1 auto;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms ease;
+    }
+    .craft-tab:hover {
+      color: var(--ink);
+    }
+    .craft-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .craft-tray[data-variant="ink"] .craft-tab.active {
+      color: var(--on-primary);
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 0 5px;
+      height: 16px;
+      margin-left: 4px;
+      border-radius: 999px;
+      background: rgba(127, 127, 138, 0.16);
+      color: inherit;
+    }
+
+    /* Panel Content Area */
+    .panel-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow: hidden;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .panel-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .panel-delta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--craft-badge-ink);
+    }
+
+    .panel-metric {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .panel-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    @keyframes directionalEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(var(--enter-x, 12px), 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .panel-inner.animating {
+      animation: directionalEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Studio Control Console */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--tray-bg);
+      padding: 3px;
+      border-radius: 11px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+    }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action.playing {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .pill-action[hidden] { display: none; }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--switch-on);
+    }
+
+    .switch-input:checked + .switch-track .switch-knob {
+      transform: translateX(16px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+      transition: box-shadow 150ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 18px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 20px; }
+    body.embed .controls { padding: 14px 18px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls { display: none; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 22px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try { initDark = localStorage.getItem('fvd-theme') === 'dark'; } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#002 · 2026-12-12</span>
+          <span class="cat-pill">微交互与动效</span>
+        </div>
+        <h1>共享滑动胶囊（Shared Sliding Pill）</h1>
+        <p class="sub">对比「按钮各自瞬切变色」与「独立共享指示层 + 弹簧物理缓动 + 幽灵磁吸预览」的空间连续性</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" aria-label="交互对比舞台">
+        <!-- 普通做法：独立按钮瞬切 -->
+        <article class="compare-card">
+          <div class="card-head">
+            <span class="badge badge-naive">普通做法 · 独立按钮瞬切</span>
+            <span class="sync-hint">点击任一标签同步对比</span>
+          </div>
+
+          <div class="nav-tray" id="naiveTray" role="tablist" aria-label="普通导航切换">
+            <button class="naive-tab" type="button" role="tab" aria-selected="false" data-idx="0">概览</button>
+            <button class="naive-tab active" type="button" role="tab" aria-selected="true" data-idx="1">实时转化监控</button>
+            <button class="naive-tab" type="button" role="tab" aria-selected="false" data-idx="2">漏斗归因</button>
+            <button class="naive-tab" type="button" role="tab" aria-selected="false" data-idx="3">告警<span class="tab-count">3</span></button>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-inner" id="naivePanel">
+              <div class="panel-kicker">
+                <span id="naiveTitle">实时转化率（近 15 分钟）</span>
+                <span class="panel-delta" id="naiveDelta">+4.2% 环比</span>
+              </div>
+              <div class="panel-metric" id="naiveMetric">68.42%</div>
+              <p class="panel-note">高亮块在按钮间瞬间闪跳，不等宽切换时视线被迫重新寻找焦点。</p>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <span>.tab.active { background }</span>
+            <span>无运动轨迹锚点</span>
+          </div>
+        </article>
+
+        <!-- 推荐做法：共享滑动胶囊 -->
+        <article class="compare-card">
+          <div class="card-head">
+            <span class="badge badge-craft">推荐做法 · 共享滑动胶囊</span>
+            <span class="sync-hint" id="interruptHint">支持中途连续点击打断</span>
+          </div>
+
+          <div class="nav-tray craft-tray" id="craftTray" data-variant="pill" role="tablist" aria-label="共享胶囊导航切换">
+            <div class="ghost-pill" id="ghostPill" aria-hidden="true"></div>
+            <div class="shared-pill" id="sharedPill" aria-hidden="true"></div>
+            <button class="craft-tab" type="button" role="tab" aria-selected="false" data-idx="0">概览</button>
+            <button class="craft-tab active" type="button" role="tab" aria-selected="true" data-idx="1">实时转化监控</button>
+            <button class="craft-tab" type="button" role="tab" aria-selected="false" data-idx="2">漏斗归因</button>
+            <button class="craft-tab" type="button" role="tab" aria-selected="false" data-idx="3">告警<span class="tab-count">3</span></button>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-inner" id="craftPanel">
+              <div class="panel-kicker">
+                <span id="craftTitle">实时转化率（近 15 分钟）</span>
+                <span class="panel-delta" id="craftDelta">+4.2% 环比</span>
+              </div>
+              <div class="panel-metric" id="craftMetric">68.42%</div>
+              <p class="panel-note">共享浮层实时拟合目标位置与宽度，悬停预告落点，内容顺着滑行方向汇入。</p>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <span id="springReadout">spring(k=300, ζ=0.74)</span>
+            <span>60fps 连续空间锚定</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="controls" aria-label="弹簧与指示器参数调节台">
+        <div class="controls-top">
+          <div class="segmented" id="variantGroup" role="tablist" aria-label="指示器形态切换">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="0" data-variant="pill">浮岛胶囊 Pill</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="1" data-variant="line">底部流光条 Line</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-variant="ink">高对比黑金 Ink</button>
+          </div>
+
+          <div class="controls-right">
+            <button class="pill-action" id="autoBtn" type="button">▶ 自动轮播</button>
+            <button class="pill-action" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="flairToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>幽灵磁吸 + 速度弹性形变</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>弹簧刚度 Stiffness (k)</span><strong class="slider-val" id="stiffVal">300</strong></span>
+            <input class="studio-range" type="range" id="stiffRange" min="120" max="520" step="10" value="300" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>阻尼比 Damping (ζ)</span><strong class="slider-val" id="dampVal">0.74</strong></span>
+            <input class="studio-range" type="range" id="dampRange" min="45" max="100" step="1" value="74" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>内容联动位移 Offset</span><strong class="slider-val" id="offsetVal">12px</strong></span>
+            <input class="studio-range" type="range" id="offsetRange" min="0" max="24" step="2" value="12" />
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const TAB_DATA = [
+      { title: '全站核心UV概览（今日）', metric: '128,940', delta: '+12.8% 同比' },
+      { title: '实时转化率（近 15 分钟）', metric: '68.42%', delta: '+4.2% 环比' },
+      { title: '首单结账漏斗归因率', metric: '41.9%', delta: '3 步流失最低' },
+      { title: '待响应体验异常告警', metric: '3 项待办', delta: 'P2 延迟波动' }
+    ];
+
+    const naiveTray = document.getElementById('naiveTray');
+    const craftTray = document.getElementById('craftTray');
+    const sharedPill = document.getElementById('sharedPill');
+    const ghostPill = document.getElementById('ghostPill');
+
+    const naiveTitle = document.getElementById('naiveTitle');
+    const naiveMetric = document.getElementById('naiveMetric');
+    const naiveDelta = document.getElementById('naiveDelta');
+    const craftPanel = document.getElementById('craftPanel');
+    const craftTitle = document.getElementById('craftTitle');
+    const craftMetric = document.getElementById('craftMetric');
+    const craftDelta = document.getElementById('craftDelta');
+
+    const variantGroup = document.getElementById('variantGroup');
+    const segThumb = document.getElementById('segThumb');
+    const stiffRange = document.getElementById('stiffRange');
+    const dampRange = document.getElementById('dampRange');
+    const offsetRange = document.getElementById('offsetRange');
+    const stiffVal = document.getElementById('stiffVal');
+    const dampVal = document.getElementById('dampVal');
+    const offsetVal = document.getElementById('offsetVal');
+    const springReadout = document.getElementById('springReadout');
+    const flairToggle = document.getElementById('flairToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const autoBtn = document.getElementById('autoBtn');
+
+    const DEFAULTS = { stiff: '300', damp: '74', offset: '12', flair: true, variant: 'pill' };
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isThumb = document.body.classList.contains('thumb');
+
+    let activeIdx = 1;
+    let rafId = 0;
+    let lastTs = 0;
+    let autoTimer = 0;
+
+    // Physical spring state for x and width (mass = 1)
+    const spring = {
+      x: 0, vx: 0, tx: 0,
+      w: 0, vw: 0, tw: 0,
+      initialized: false
+    };
+
+    function getCraftTabs() {
+      return Array.from(craftTray.querySelectorAll('.craft-tab'));
+    }
+    function getNaiveTabs() {
+      return Array.from(naiveTray.querySelectorAll('.naive-tab'));
+    }
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', pct.toFixed(2) + '%');
+    }
+
+    function measureTarget(idx, snapImmediate) {
+      const tabs = getCraftTabs();
+      const targetBtn = tabs[idx];
+      if (!targetBtn) return;
+      const nx = targetBtn.offsetLeft;
+      const nw = targetBtn.offsetWidth;
+
+      spring.tx = nx;
+      spring.tw = nw;
+
+      if (!spring.initialized || snapImmediate || reduceMotionQuery.matches) {
+        spring.x = nx;
+        spring.w = nw;
+        spring.vx = 0;
+        spring.vw = 0;
+        spring.initialized = true;
+        renderPill(0);
+        return;
+      }
+      startSpringLoop();
+    }
+
+    function renderPill(velocityX) {
+      let scaleX = 1;
+      let scaleY = 1;
+      if (flairToggle.checked && !reduceMotionQuery.matches && craftTray.dataset.variant !== 'line') {
+        const stretch = Math.min(Math.abs(velocityX) * 0.00011, 0.075);
+        scaleX = 1 + stretch;
+        scaleY = 1 - stretch * 0.45;
+      }
+      sharedPill.style.width = `${Math.max(12, spring.w).toFixed(2)}px`;
+      sharedPill.style.transform = `translate3d(${spring.x.toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+    }
+
+    function stepSpring(ts) {
+      if (!lastTs) lastTs = ts;
+      // Clamp dt for stability if tab was backgrounded
+      const dt = Math.min((ts - lastTs) / 1000, 0.032);
+      lastTs = ts;
+
+      const k = Number(stiffRange.value);
+      const zeta = Number(dampRange.value) / 100;
+      // Critical damping coefficient c = 2 * zeta * sqrt(k * m)
+      const c = 2 * zeta * Math.sqrt(k);
+
+      // Sub-step integration (2 steps) for crisp stability at high stiffness
+      const subDt = dt / 2;
+      for (let i = 0; i < 2; i++) {
+        const ax = -k * (spring.x - spring.tx) - c * spring.vx;
+        spring.vx += ax * subDt;
+        spring.x += spring.vx * subDt;
+
+        const aw = -k * (spring.w - spring.tw) - c * spring.vw;
+        spring.vw += aw * subDt;
+        spring.w += spring.vw * subDt;
+      }
+
+      renderPill(spring.vx);
+
+      const settled =
+        Math.abs(spring.x - spring.tx) < 0.15 &&
+        Math.abs(spring.w - spring.tw) < 0.15 &&
+        Math.abs(spring.vx) < 1.2 &&
+        Math.abs(spring.vw) < 1.2;
+
+      if (settled) {
+        spring.x = spring.tx;
+        spring.w = spring.tw;
+        spring.vx = 0;
+        spring.vw = 0;
+        renderPill(0);
+        rafId = 0;
+        lastTs = 0;
+      } else {
+        rafId = requestAnimationFrame(stepSpring);
+      }
+    }
+
+    function startSpringLoop() {
+      if (!rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(stepSpring);
+      }
+    }
+
+    function selectTab(nextIdx, focusTarget) {
+      if (nextIdx < 0 || nextIdx >= TAB_DATA.length) return;
+      const prevIdx = activeIdx;
+      const dir = nextIdx >= prevIdx ? 1 : -1;
+      activeIdx = nextIdx;
+
+      const craftTabs = getCraftTabs();
+      const naiveTabs = getNaiveTabs();
+
+      craftTabs.forEach((btn, i) => {
+        const on = i === nextIdx;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+      naiveTabs.forEach((btn, i) => {
+        const on = i === nextIdx;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+
+      if (focusTarget === 'craft') craftTabs[nextIdx].focus();
+      if (focusTarget === 'naive') naiveTabs[nextIdx].focus();
+
+      const item = TAB_DATA[nextIdx];
+      naiveTitle.textContent = item.title;
+      naiveMetric.textContent = item.metric;
+      naiveDelta.textContent = item.delta;
+
+      craftTitle.textContent = item.title;
+      craftMetric.textContent = item.metric;
+      craftDelta.textContent = item.delta;
+
+      const offsetPx = Number(offsetRange.value);
+      if (prevIdx !== nextIdx && offsetPx > 0 && !reduceMotionQuery.matches) {
+        craftPanel.classList.remove('animating');
+        craftPanel.style.setProperty('--enter-x', `${dir * offsetPx}px`);
+        void craftPanel.offsetWidth;
+        craftPanel.classList.add('animating');
+      }
+
+      measureTarget(nextIdx, false);
+    }
+
+    // Click & Keyboard Arrow Navigation
+    function bindTablist(container, kind) {
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('[role="tab"]');
+        if (!btn) return;
+        stopAutoPlay();
+        selectTab(Number(btn.dataset.idx), null);
+      });
+
+      container.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        stopAutoPlay();
+        let next = activeIdx;
+        if (e.key === 'ArrowRight') next = (activeIdx + 1) % TAB_DATA.length;
+        if (e.key === 'ArrowLeft') next = (activeIdx - 1 + TAB_DATA.length) % TAB_DATA.length;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = TAB_DATA.length - 1;
+        selectTab(next, kind);
+      });
+    }
+
+    bindTablist(naiveTray, 'naive');
+    bindTablist(craftTray, 'craft');
+
+    // Ghost Hover Magnetic Preview
+    craftTray.addEventListener('pointermove', (e) => {
+      if (!flairToggle.checked || reduceMotionQuery.matches) {
+        ghostPill.style.opacity = '0';
+        return;
+      }
+      const btn = e.target.closest('.craft-tab');
+      if (!btn || Number(btn.dataset.idx) === activeIdx) {
+        ghostPill.style.opacity = '0';
+        return;
+      }
+      ghostPill.style.width = `${btn.offsetWidth}px`;
+      ghostPill.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
+      ghostPill.style.opacity = '1';
+    });
+
+    craftTray.addEventListener('pointerleave', () => {
+      ghostPill.style.opacity = '0';
+    });
+
+    // Studio Controls Sync
+    function syncControls() {
+      const k = stiffRange.value;
+      const dRaw = dampRange.value;
+      const zeta = (Number(dRaw) / 100).toFixed(2);
+      const off = offsetRange.value;
+
+      updateRangeFill(stiffRange);
+      updateRangeFill(dampRange);
+      updateRangeFill(offsetRange);
+
+      stiffVal.textContent = k;
+      dampVal.textContent = Number(dRaw) >= 98 ? `${zeta} 临界` : zeta;
+      offsetVal.textContent = `${off}px`;
+      springReadout.textContent = `spring(k=${k}, ζ=${zeta})`;
+
+      if (!flairToggle.checked) ghostPill.style.opacity = '0';
+
+      const changed =
+        k !== DEFAULTS.stiff ||
+        dRaw !== DEFAULTS.damp ||
+        off !== DEFAULTS.offset ||
+        flairToggle.checked !== DEFAULTS.flair ||
+        craftTray.dataset.variant !== DEFAULTS.variant;
+      resetBtn.hidden = !changed;
+    }
+
+    [stiffRange, dampRange, offsetRange].forEach((el) => {
+      el.addEventListener('input', syncControls);
+    });
+
+    flairToggle.addEventListener('change', syncControls);
+
+    variantGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx) || 0;
+      variantGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      segThumb.style.transform = `translateX(${idx * 100}%)`;
+      craftTray.dataset.variant = btn.dataset.variant;
+      measureTarget(activeIdx, false);
+      syncControls();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stiffRange.value = DEFAULTS.stiff;
+      dampRange.value = DEFAULTS.damp;
+      offsetRange.value = DEFAULTS.offset;
+      flairToggle.checked = DEFAULTS.flair;
+      craftTray.dataset.variant = DEFAULTS.variant;
+      variantGroup.querySelectorAll('.seg-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === 0);
+        b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      });
+      segThumb.style.transform = 'translateX(0%)';
+      measureTarget(activeIdx, false);
+      syncControls();
+    });
+
+    function startAutoPlay(intervalMs) {
+      if (autoTimer || reduceMotionQuery.matches) return;
+      autoBtn.classList.add('playing');
+      autoBtn.textContent = '⏸ 停止轮播';
+      autoTimer = window.setInterval(() => {
+        selectTab((activeIdx + 1) % TAB_DATA.length, null);
+      }, intervalMs || 1800);
+    }
+
+    function stopAutoPlay() {
+      if (!autoTimer) return;
+      window.clearInterval(autoTimer);
+      autoTimer = 0;
+      autoBtn.classList.remove('playing');
+      autoBtn.textContent = '▶ 自动轮播';
+    }
+
+    autoBtn.addEventListener('click', () => {
+      if (autoTimer) stopAutoPlay();
+      else {
+        selectTab((activeIdx + 1) % TAB_DATA.length, null);
+        startAutoPlay(1650);
+      }
+    });
+
+    // Keep indicator aligned across viewport resizes & font load
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => measureTarget(activeIdx, true));
+      ro.observe(craftTray);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => measureTarget(activeIdx, true));
+    }
+
+    syncControls();
+    measureTarget(activeIdx, true);
+
+    // Gentle auto-demo in passive card thumbnail preview (?thumb=1)
+    if (isThumb && !reduceMotionQuery.matches) {
+      startAutoPlay(2300);
+    }
+  </script>
+</body>
+</html>
