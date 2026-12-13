@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>003 · 容器查询自适应 Container Queries · Frontend Visual Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f7f7f8;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.07);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #6c6d78;
+      --label-sky: #dceefe;
+      --label-sky-ink: #0f3f6c;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-border-warn: rgba(239, 68, 68, 0.42);
+      --naive-stripe: rgba(239, 68, 68, 0.06);
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --mode-pill-bg: rgba(15, 63, 108, 0.08);
+      --mode-pill-ink: #0f3f6c;
+
+      --bar-muted: #dfe3ec;
+      --bar-active: #151515;
+      --bar-accent: #3b82f6;
+      --ruler-line: rgba(15, 63, 108, 0.26);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --font-serif: "Fraunces", Georgia, "Songti SC", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #11141c;
+      --stage-dot: rgba(255, 255, 255, 0.06);
+      --surface: #1a1e27;
+      --surface-sub: #141821;
+      --tray-bg: #0f1219;
+      --tray-thumb: #272d3b;
+      --hairline: #2a2f3d;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --label-sky: rgba(96, 165, 250, 0.18);
+      --label-sky-ink: #a8d2ff;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-border-warn: rgba(248, 113, 113, 0.45);
+      --naive-stripe: rgba(248, 113, 113, 0.08);
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --mode-pill-bg: rgba(96, 165, 250, 0.16);
+      --mode-pill-ink: #93c5fd;
+
+      --bar-muted: #2a3040;
+      --bar-active: #f4f4f6;
+      --bar-accent: #60a5fa;
+      --ruler-line: rgba(147, 197, 253, 0.3);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #60a5fa 0%, #a78bfa 55%, #f472b6 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(96, 165, 250, 0.25);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--label-sky);
+      color: var(--label-sky-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      color: var(--ink);
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 18px 20px 20px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .viewport-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .drag-tip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Resizable Workspace Rig */
+    .workbench {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .resizable-rig {
+      position: relative;
+      width: var(--slot-w, 272px);
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 18px;
+      will-change: width;
+    }
+
+    /* Inspector Track Ruler across full workbench */
+    .inspector-track {
+      display: none;
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 26px;
+      background: rgba(15, 63, 108, 0.04);
+      border: 1px dashed var(--ruler-line);
+      border-radius: 7px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--mode-pill-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .stage[data-inspect="true"] .inspector-track {
+      display: flex;
+      align-items: center;
+    }
+    .inspector-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--fill-w, 276px);
+      max-width: 100%;
+      background: var(--label-sky);
+      opacity: 0.65;
+      border-right: 2px solid var(--bar-accent);
+      pointer-events: none;
+    }
+    [data-theme="dark"] .inspector-fill {
+      opacity: 0.85;
+    }
+    .inspector-readout {
+      position: relative;
+      z-index: 2;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .bp-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 1;
+      border-left: 1px dashed var(--ruler-line);
+      padding-left: 5px;
+      display: flex;
+      align-items: center;
+      font-size: 10px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Drag Handle on Right Edge */
+    .resize-handle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 16px;
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      border-radius: 8px;
+      transition: background-color 140ms ease;
+    }
+    .resize-handle::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 7px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--hairline);
+      transition: background-color 140ms ease;
+    }
+    .resize-grip {
+      position: relative;
+      z-index: 1;
+      width: 12px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--keycap-line);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .resize-grip i {
+      display: block;
+      width: 1.5px;
+      height: 14px;
+      border-radius: 1px;
+      background: var(--ink-muted);
+    }
+    .resize-handle:hover .resize-grip,
+    .resize-handle.dragging .resize-grip,
+    .resize-handle:focus-visible .resize-grip {
+      border-color: var(--primary);
+      transform: scale(1.08);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+    .resize-handle:hover::before,
+    .resize-handle.dragging::before {
+      background: var(--primary);
+    }
+    .resize-handle:focus-visible {
+      outline: none;
+    }
+
+    /* Slot wrappers */
+    .slot-lane {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .badge-craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .rule-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--mode-pill-bg);
+      color: var(--mode-pill-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rule-tag-warn {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+
+    /* =====================================================
+       1. NAIVE CARD: relies only on viewport @media
+       Since viewport >= 340px, it locks into 3-column desktop row!
+       ===================================================== */
+    .naive-slot {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .naive-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 4px 14px -10px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .stage[data-inspect="true"] .naive-card.is-crushed {
+      border-color: var(--naive-border-warn);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 10px,
+        var(--naive-stripe) 10px,
+        var(--naive-stripe) 20px
+      );
+    }
+
+    /* Viewport media query blindly triggers desktop 3-zone row! */
+    @media (min-width: 340px) {
+      .naive-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(132px, 1.3fr) auto;
+        align-items: center;
+        gap: 12px;
+      }
+    }
+
+    .w-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .w-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--tray-bg);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .w-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .w-metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .w-kpi {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .w-delta {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .w-chart-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 128px;
+    }
+
+    .spark-bars {
+      height: 34px;
+      display: grid;
+      grid-template-columns: repeat(10, minmax(6px, 1fr));
+      align-items: end;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+    }
+
+    .spark-bars span {
+      display: block;
+      width: 100%;
+      border-radius: 2px 2px 0 0;
+      background: var(--bar-muted);
+    }
+    .spark-bars span.hi {
+      background: var(--bar-accent);
+    }
+
+    .w-substats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .w-action-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .w-cta {
+      appearance: none;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 140ms ease;
+    }
+    .w-cta:hover { opacity: 0.9; }
+
+    .w-region {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* =====================================================
+       2. CRAFT CARD: True CSS Container Queries (@container)
+       Senses its own parent slot inline-size + cqi fluid units!
+       ===================================================== */
+    .craft-slot {
+      width: 100%;
+      min-width: 0;
+      container-type: inline-size;
+      container-name: card-slot;
+    }
+
+    .craft-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.14);
+      /* Default (< 340px): COMPACT stacked layout */
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .c-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .c-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .c-body {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Fluid KPI scaling using cqi blended by --fluid-strength (0..1) */
+    .c-kpi {
+      font-size: calc(20px + var(--cqi-scale, 1) * clamp(0px, 4.6cqi - 11px, 9px));
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+    }
+
+    /* Hidden in Compact (< 340px) so card never crushes */
+    .c-chart-zone {
+      display: none;
+    }
+
+    .c-substats {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .c-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .c-foot .w-cta {
+      width: 100%;
+      text-align: center;
+    }
+
+    .c-foot .w-region {
+      display: none;
+    }
+
+    /* Breakpoint 1: STANDARD (340px ~ 499px) -> Balanced 2-Column Bento */
+    @container card-slot (min-width: 340px) {
+      .craft-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(136px, 1.05fr);
+        grid-template-areas:
+          "top top"
+          "metric chart"
+          "foot foot";
+        align-items: center;
+        gap: 9px 14px;
+      }
+
+      .c-top { grid-area: top; }
+      .c-body {
+        grid-area: metric;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .c-chart-zone {
+        grid-area: chart;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      /* Show 7 bars cleanly in Standard mode */
+      .c-chart-zone .spark-bars {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .c-chart-zone .spark-bars span:nth-child(-n+3) {
+        display: none;
+      }
+
+      .c-foot {
+        grid-area: foot;
+        padding-top: 8px;
+        border-top: 1px solid var(--hairline);
+      }
+      .c-foot .w-region {
+        display: inline-block;
+      }
+      .c-foot .w-cta {
+        width: auto;
+      }
+    }
+
+    /* Breakpoint 2: EXPANDED (>= 500px) -> 3-Zone Horizontal Showcase */
+    @container card-slot (min-width: 500px) {
+      .craft-card {
+        grid-template-columns: minmax(0, 1.1fr) minmax(175px, 1.35fr) auto;
+        grid-template-areas: "left chart action";
+        gap: 16px;
+        padding: 14px 16px;
+      }
+
+      .c-top {
+        grid-area: auto;
+      }
+      /* Group title + metric on left via sub-grid wrapper behavior */
+      .c-left-stack {
+        grid-area: left;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .c-chart-zone {
+        grid-area: chart;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .c-chart-zone .spark-bars {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+      .c-chart-zone .spark-bars span:nth-child(-n+3) {
+        display: block;
+      }
+      .c-substats {
+        display: flex;
+        justify-content: space-between;
+      }
+      .c-foot {
+        grid-area: action;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        padding-top: 0;
+        border-top: 0;
+        gap: 6px;
+      }
+    }
+
+    /* Ensure .c-left-stack acts transparently in < 500px modes */
+    @container card-slot (max-width: 499.9px) {
+      .c-left-stack {
+        display: contents;
+      }
+    }
+
+    /* Studio Controls */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--tray-bg);
+      padding: 3px;
+      border-radius: 11px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+    }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action.playing {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .pill-action[hidden] { display: none; }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--switch-on);
+    }
+
+    .switch-input:checked + .switch-track .switch-knob {
+      transform: translateX(16px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+      transition: box-shadow 150ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 18px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 16px 18px 18px; }
+    body.embed .controls { padding: 14px 18px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar { display: none; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 18px 20px;
+      justify-content: center;
+    }
+
+    @media (max-width: 640px) {
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try { initDark = localStorage.getItem('fvd-theme') === 'dark'; } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#003 · 2026-12-13</span>
+          <span class="cat-pill">布局与结构</span>
+        </div>
+        <h1>容器查询自适应（Container Queries）</h1>
+        <p class="sub">对比「死盯屏幕宽度的视口 @media」与「感知自身格子宽度的 @container + cqi 流体排版」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-inspect="true" aria-label="容器宽度对比实验舞台">
+        <div class="stage-toolbar">
+          <span class="viewport-chip">
+            <span class="dot-live" aria-hidden="true"></span>
+            <span id="viewportReadout">当前浏览器视口：桌面宽屏（@media 恒判为宽屏）</span>
+          </span>
+          <span class="drag-tip">⇄ 拖动右侧把手或切槽位，同步改变两张卡片父容器宽度</span>
+        </div>
+
+        <!-- Full-track Breakpoint Ruler -->
+        <div class="inspector-track" id="inspectorTrack" aria-hidden="true" style="--fill-w: 276px;">
+          <div class="inspector-fill" id="inspectorFill"></div>
+          <div class="inspector-readout">
+            <span>inline-size: <strong id="rulerPx">276px</strong></span>
+            <span>·</span>
+            <span id="rulerZone">Compact 紧凑槽</span>
+          </div>
+          <div class="bp-tick" style="left: 340px;">340px 双栏断点</div>
+          <div class="bp-tick" style="left: 500px;">500px 宽幅断点</div>
+        </div>
+
+        <div class="workbench" id="workbench">
+          <div class="resizable-rig" id="rig" style="--slot-w: 294px; --cqi-scale: 1;">
+
+            <!-- Lane 1: Naive @media -->
+            <div class="slot-lane">
+              <div class="lane-head">
+                <span class="badge badge-naive">普通做法 · 视口查询 @media</span>
+                <span class="rule-tag rule-tag-warn" id="naiveStatusTag">视口够宽 → 死守三栏被挤爆</span>
+              </div>
+              <div class="naive-slot">
+                <article class="naive-card is-crushed" id="naiveCard">
+                  <div class="naive-grid">
+                    <div>
+                      <div class="w-head">
+                        <span class="w-icon" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </span>
+                        <span class="w-title">边缘推理网关延迟</span>
+                      </div>
+                      <div class="w-metric-row">
+                        <span class="w-kpi">38.4ms</span>
+                        <span class="w-delta">-18.2%</span>
+                      </div>
+                    </div>
+
+                    <div class="w-chart-col">
+                      <div class="spark-bars" aria-hidden="true">
+                        <span style="height: 45%"></span>
+                        <span style="height: 58%"></span>
+                        <span style="height: 52%"></span>
+                        <span style="height: 76%"></span>
+                        <span style="height: 64%"></span>
+                        <span style="height: 48%"></span>
+                        <span style="height: 82%"></span>
+                        <span class="hi" style="height: 62%"></span>
+                        <span class="hi" style="height: 44%"></span>
+                        <span class="hi" style="height: 36%"></span>
+                      </div>
+                      <div class="w-substats">
+                        <span>P95: 42ms</span>
+                        <span>SLA 99.98%</span>
+                      </div>
+                    </div>
+
+                    <div class="w-action-col">
+                      <button class="w-cta" type="button" tabindex="-1">节点诊断</button>
+                      <span class="w-region">ap-east · 12 节点</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Lane 2: Craft @container -->
+            <div class="slot-lane">
+              <div class="lane-head">
+                <span class="badge badge-craft">推荐做法 · 容器查询 @container</span>
+                <span class="rule-tag" id="craftStatusTag">@container &lt; 340px → 紧凑摘要态</span>
+              </div>
+              <div class="craft-slot" id="craftSlot">
+                <article class="craft-card">
+                  <div class="c-left-stack">
+                    <div class="c-top">
+                      <div class="c-title-wrap">
+                        <span class="w-icon" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </span>
+                        <span class="c-title">边缘推理网关延迟</span>
+                      </div>
+                      <span class="w-delta">-18.2%</span>
+                    </div>
+
+                    <div class="c-body">
+                      <span class="c-kpi">38.4ms</span>
+                    </div>
+                  </div>
+
+                  <div class="c-chart-zone">
+                    <div class="spark-bars" aria-hidden="true">
+                      <span style="height: 45%"></span>
+                      <span style="height: 58%"></span>
+                      <span style="height: 52%"></span>
+                      <span style="height: 76%"></span>
+                      <span style="height: 64%"></span>
+                      <span style="height: 48%"></span>
+                      <span style="height: 82%"></span>
+                      <span class="hi" style="height: 62%"></span>
+                      <span class="hi" style="height: 44%"></span>
+                      <span class="hi" style="height: 36%"></span>
+                    </div>
+                    <div class="c-substats">
+                      <span>P95: 42ms</span>
+                      <span>SLA 99.98%</span>
+                    </div>
+                  </div>
+
+                  <div class="c-foot">
+                    <span class="w-region">ap-east · 12 节点</span>
+                    <button class="w-cta" type="button">节点诊断</button>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Physical Drag Handle -->
+            <div
+              class="resize-handle"
+              id="resizeHandle"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="拖动调整卡片父容器宽度"
+              aria-valuemin="236"
+              aria-valuemax="600"
+              aria-valuenow="276"
+              tabindex="0"
+            >
+              <span class="resize-grip" aria-hidden="true"><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="容器尺寸与流体排版控制台">
+        <div class="controls-top">
+          <div class="segmented" id="presetGroup" role="tablist" aria-label="典型业务槽位预设">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="0" data-width="276">窄侧栏 276px</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="1" data-width="408">分栏半屏 408px</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-width="568">宽幅主区 568px</button>
+          </div>
+
+          <div class="controls-right">
+            <button class="pill-action" id="autoBtn" type="button">▶ 自动伸缩</button>
+            <button class="pill-action" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="inspectToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>标尺与溢出透视</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>父容器插槽宽度 inline-size</span><strong class="slider-val" id="widthVal">276px</strong></span>
+            <input class="studio-range" type="range" id="widthRange" min="236" max="600" step="2" value="276" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>流体字号响应度 Fluid cqi</span><strong class="slider-val" id="cqiVal">100%</strong></span>
+            <input class="studio-range" type="range" id="cqiRange" min="0" max="150" step="10" value="100" />
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const workbench = document.getElementById('workbench');
+    const rig = document.getElementById('rig');
+    const craftSlot = document.getElementById('craftSlot');
+    const naiveCard = document.getElementById('naiveCard');
+    const resizeHandle = document.getElementById('resizeHandle');
+
+    const viewportReadout = document.getElementById('viewportReadout');
+    const inspectorTrack = document.getElementById('inspectorTrack');
+    const inspectorFill = document.getElementById('inspectorFill');
+    const rulerPx = document.getElementById('rulerPx');
+    const rulerZone = document.getElementById('rulerZone');
+    const naiveStatusTag = document.getElementById('naiveStatusTag');
+    const craftStatusTag = document.getElementById('craftStatusTag');
+
+    const presetGroup = document.getElementById('presetGroup');
+    const segThumb = document.getElementById('segThumb');
+    const widthRange = document.getElementById('widthRange');
+    const cqiRange = document.getElementById('cqiRange');
+    const widthVal = document.getElementById('widthVal');
+    const cqiVal = document.getElementById('cqiVal');
+    const inspectToggle = document.getElementById('inspectToggle');
+    const autoBtn = document.getElementById('autoBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const PRESETS = [276, 408, 568];
+    const DEFAULTS = { width: 276, cqi: 100, inspect: true };
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isThumb = document.body.classList.contains('thumb');
+
+    let targetWidth = DEFAULTS.width;
+    let animFrame = 0;
+    let autoTimer = 0;
+    let autoStepIdx = 0;
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+    }
+
+    function getMaxAllowedWidth() {
+      const wb = (workbench.clientWidth || 618) - 18;
+      return Math.max(236, Math.min(600, wb));
+    }
+
+    function syncPresetHighlight(w) {
+      let matchedIdx = -1;
+      PRESETS.forEach((pw, idx) => {
+        if (Math.abs(pw - w) <= 14) matchedIdx = idx;
+      });
+      const btns = presetGroup.querySelectorAll('.seg-btn');
+      btns.forEach((b, i) => {
+        const on = i === matchedIdx;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (matchedIdx >= 0) {
+        segThumb.style.opacity = '1';
+        segThumb.style.transform = `translateX(${matchedIdx * 100}%)`;
+      } else {
+        segThumb.style.opacity = '0.38';
+      }
+    }
+
+    function updateReadouts(measuredSlotWidth) {
+      const slotPx = Math.round(measuredSlotWidth);
+      const vw = Math.round(window.innerWidth || document.documentElement.clientWidth || 980);
+      viewportReadout.textContent = `当前视口 ${vw}px（@media 恒判为宽屏，无视父容器变窄）`;
+
+      rulerPx.textContent = `${slotPx}px`;
+      inspectorTrack.style.setProperty('--fill-w', `${slotPx}px`);
+      resizeHandle.setAttribute('aria-valuenow', String(slotPx));
+
+      if (slotPx < 340) {
+        rulerZone.textContent = 'Compact 紧凑槽 (<340px)';
+        craftStatusTag.textContent = `@container ${slotPx}px → 紧凑单列态`;
+        naiveStatusTag.textContent = '视口够宽 → 死守三栏被挤爆';
+        naiveCard.classList.add('is-crushed');
+      } else if (slotPx < 500) {
+        rulerZone.textContent = 'Standard 双栏槽 (340~499px)';
+        craftStatusTag.textContent = `@container ${slotPx}px → 双栏精简态`;
+        naiveStatusTag.textContent = '三栏强挤 → 标题折行 / 按钮裁切';
+        naiveCard.classList.add('is-crushed');
+      } else {
+        rulerZone.textContent = 'Expanded 宽幅槽 (≥500px)';
+        craftStatusTag.textContent = `@container ${slotPx}px → 宽幅三栏展台`;
+        naiveStatusTag.textContent = '宽度充裕 → 三栏正常显示';
+        naiveCard.classList.remove('is-crushed');
+      }
+    }
+
+    function applyState(nextW, smooth) {
+      const maxW = getMaxAllowedWidth();
+      const clamped = Math.max(236, Math.min(maxW, Math.round(nextW)));
+      targetWidth = clamped;
+
+      widthRange.max = String(Math.max(360, maxW));
+      widthRange.value = String(clamped);
+      widthVal.textContent = `${clamped}px`;
+      updateRangeFill(widthRange);
+
+      const cqiPct = Number(cqiRange.value);
+      cqiVal.textContent = `${cqiPct}%`;
+      updateRangeFill(cqiRange);
+      rig.style.setProperty('--cqi-scale', (cqiPct / 100).toFixed(2));
+
+      stage.dataset.inspect = inspectToggle.checked ? 'true' : 'false';
+
+      if (smooth && !reduceMotionQuery.matches) {
+        rig.style.transition = 'width 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+        inspectorFill.style.transition = 'width 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+      } else {
+        rig.style.transition = 'none';
+        inspectorFill.style.transition = 'none';
+      }
+      rig.style.setProperty('--slot-w', `${clamped + 18}px`);
+      inspectorTrack.style.setProperty('--fill-w', `${clamped}px`);
+
+      syncPresetHighlight(clamped);
+
+      const actualSlotW = craftSlot.clientWidth || clamped;
+      updateReadouts(actualSlotW);
+
+      const changed =
+        Math.abs(clamped - DEFAULTS.width) > 2 ||
+        cqiPct !== DEFAULTS.cqi ||
+        inspectToggle.checked !== DEFAULTS.inspect;
+      resetBtn.hidden = !changed;
+    }
+
+    // Preset segmented buttons
+    presetGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      stopAutoPlay();
+      const desired = Number(btn.dataset.width) || 276;
+      applyState(desired, true);
+    });
+
+    // Range sliders & switch
+    widthRange.addEventListener('input', () => {
+      stopAutoPlay();
+      applyState(Number(widthRange.value), false);
+    });
+
+    cqiRange.addEventListener('input', () => {
+      applyState(targetWidth, false);
+    });
+
+    inspectToggle.addEventListener('change', () => {
+      applyState(targetWidth, false);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      cqiRange.value = String(DEFAULTS.cqi);
+      inspectToggle.checked = DEFAULTS.inspect;
+      applyState(DEFAULTS.width, true);
+    });
+
+    // Direct Physical Drag Handle (Pointer Events + Keyboard)
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartW = 0;
+
+    resizeHandle.addEventListener('pointerdown', (e) => {
+      stopAutoPlay();
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartW = craftSlot.clientWidth || targetWidth;
+      resizeHandle.classList.add('dragging');
+      resizeHandle.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    resizeHandle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragStartX;
+      applyState(dragStartW + dx, false);
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      resizeHandle.classList.remove('dragging');
+      try { resizeHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    resizeHandle.addEventListener('pointerup', endDrag);
+    resizeHandle.addEventListener('pointercancel', endDrag);
+
+    resizeHandle.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      stopAutoPlay();
+      const step = e.shiftKey ? 32 : 12;
+      if (e.key === 'ArrowLeft') applyState(targetWidth - step, false);
+      if (e.key === 'ArrowRight') applyState(targetWidth + step, false);
+      if (e.key === 'Home') applyState(236, true);
+      if (e.key === 'End') applyState(getMaxAllowedWidth(), true);
+    });
+
+    // Auto Sweep Demo
+    function startAutoPlay(intervalMs) {
+      if (autoTimer || reduceMotionQuery.matches) return;
+      autoBtn.classList.add('playing');
+      autoBtn.textContent = '⏸ 停止伸缩';
+      autoTimer = window.setInterval(() => {
+        autoStepIdx = (autoStepIdx + 1) % PRESETS.length;
+        applyState(PRESETS[autoStepIdx], true);
+      }, intervalMs || 1900);
+    }
+
+    function stopAutoPlay() {
+      if (!autoTimer) return;
+      window.clearInterval(autoTimer);
+      autoTimer = 0;
+      autoBtn.classList.remove('playing');
+      autoBtn.textContent = '▶ 自动伸缩';
+    }
+
+    autoBtn.addEventListener('click', () => {
+      if (autoTimer) {
+        stopAutoPlay();
+      } else {
+        autoStepIdx = (autoStepIdx + 1) % PRESETS.length;
+        applyState(PRESETS[autoStepIdx], true);
+        startAutoPlay(1800);
+      }
+    });
+
+    // Live ResizeObserver keeps readouts exact during CSS width transitions & window resize
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const w = entry.contentBoxSize
+            ? (Array.isArray(entry.contentBoxSize) ? entry.contentBoxSize[0].inlineSize : entry.contentBoxSize.inlineSize)
+            : entry.contentRect.width;
+          if (w > 0) updateReadouts(w);
+        }
+      });
+      ro.observe(craftSlot);
+
+      const wbRo = new ResizeObserver(() => {
+        const maxW = getMaxAllowedWidth();
+        widthRange.max = String(Math.max(360, maxW));
+        if (targetWidth > maxW) applyState(maxW, false);
+      });
+      wbRo.observe(workbench);
+    }
+
+    applyState(DEFAULTS.width, false);
+
+    if (isThumb && !reduceMotionQuery.matches) {
+      startAutoPlay(2400);
+    }
+  </script>
+</body>
+</html>

@@ -47,6 +47,29 @@
       "tags": ["Shared Layout", "Spring Easing", "Segmented Control", "微交互"],
       "demoPath": "issues/002-sliding-pill/demo.html",
       "docPath": "issues/002-sliding-pill/README.md"
+    },
+    {
+      "id": "003",
+      "date": "2026-12-13",
+      "title": "容器查询自适应",
+      "term": "Container Queries · inline-size · cqi Fluid Units",
+      "category": "布局与结构",
+      "summary": "让组件不再死盯浏览器屏幕宽度，而是感知自身父格子宽度，在侧栏、抽屉挤压与便当盒大小格间自动重构三档密度。",
+      "principle": "自感知响应式卡片 = 外层插槽声明（container-type: inline-size） + 自身断点重构（@container 三档密度） + 容器流体字号（clamp + cqi）；切忌在可复用组件内部写死 @media 视口断点（右侧一开抽屉或放进窄格就会挤爆）或误用 container-type: size 导致高度塌陷。",
+      "notes": {
+        "ui": "按父格宽度拆为紧凑单列（<340px）、均衡双栏（340~499px）与宽幅三栏（≥500px）三档信息密度；主指标配合 clamp(1.25rem, 4.8cqi, 1.75rem) 随格子平滑缩放，彻底告别窄栏里的「竖排麻花字」。",
+        "ux": "遵循「宏观框架归 @media、微观组件归 @container」的分工；当用户唤出右侧 AI 副驾抽屉或拖拽分栏线挤压工作区时，卡片原地优雅降级重组，核心指标与操作始终一眼可达。",
+        "dx": "严格保持「父插槽声明、子卡片查询」双层结构（容器不能查自己），仅开启 inline-size 保留高度自然撑开，内部用 CSS Grid grid-template-areas 渐进重排，现代浏览器原生零依赖。",
+        "ax": "三档形态共用同一套语义化 DOM，切忌渲染多套重复节点导致读屏器双倍播报或键盘焦点丢失；浏览器 200% 放大时窄槽断点可自动兜底防文字截断；可拖拽分栏线需配齐 role=\"separator\" 与左右方向键控制。"
+      },
+      "usage": {
+        "good": "Bento 便当盒大小混排卡片、带右侧 AI 抽屉的可伸缩主工作区、仪表盘自定义拖拽挂件（Dashboard Widgets）、跨主栏与侧栏复用的业务卡片",
+        "avoid": "整页级顶栏与侧边导航宏观切换（应由 @media 负责）、误设 container-type: size 导致父容器高度塌陷为 0、尺寸恒定不变的静态弹窗单次内容"
+      },
+      "promptRecipe": "请将这张可复用数据/业务卡片改造为基于 CSS 容器查询（Container Queries）的自感知响应式组件，不要用 @media 视口宽度控制卡片内部布局：在外层插槽包裹层声明 container-type: inline-size; container-name: card-slot;（切勿使用 size 以免高度塌陷），并在卡片内部基于同一套语义化 DOM 划分三档 @container card-slot 密度形态——① 默认窄槽态（< 340px）：紧凑单列纵向堆叠，隐藏次要迷你图表，仅保留标题、核心指标、涨跌胶囊与全宽主按钮；② 标准双栏态（min-width: 340px）：采用 CSS Grid grid-template-areas 排为左指标 + 右精简趋势图 + 底部操作栏；③ 宽幅展台态（min-width: 500px）：展开为左指标、中完整趋势图与细分参数、右操作区的三栏横向布局；同时核心大数字字号采用 clamp(1.25rem, 4.8cqi, 1.75rem) 随容器宽度流体缩放，确保放入窄侧栏、Bento 大小格或右侧抽屉展开挤压时均无折行崩坏与横向溢出。",
+      "tags": ["Container Queries", "inline-size", "cqi", "响应式布局"],
+      "demoPath": "issues/003-container-queries/demo.html",
+      "docPath": "issues/003-container-queries/README.md"
     }
   ]
 }
