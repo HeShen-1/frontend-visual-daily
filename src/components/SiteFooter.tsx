@@ -1,11 +1,13 @@
 import React from 'react';
 import { ArrowUp, ArrowUpRight } from '@phosphor-icons/react';
-import type { CategoryFilter } from '../types';
+import type { CategoryFilter, TopicItem } from '../types';
 import { useIsMac } from './TopbarDock';
 
 interface SiteFooterProps {
   repoUrl: string;
   totalIssues: number;
+  recentItems: TopicItem[];
+  onOpenDemo: (item: TopicItem) => void;
   onSelectCategory: (cat: CategoryFilter) => void;
   onOpenSearch: () => void;
 }
@@ -21,11 +23,14 @@ const FOOTER_CATEGORIES: ReadonlyArray<{ label: string; value: CategoryFilter }>
 export const SiteFooter: React.FC<SiteFooterProps> = ({
   repoUrl,
   totalIssues,
+  recentItems,
+  onOpenDemo,
   onSelectCategory,
   onOpenSearch,
 }) => {
   const isMac = useIsMac();
   const year = new Date().getFullYear();
+  const visibleRecent = recentItems.slice(0, 4);
 
   return (
     <footer className="site-footer">
@@ -42,13 +47,37 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
               />
               <span className="footer-brand-name">Frontend Visual Daily</span>
             </div>
+            <p className="footer-tagline">每天一个前端视觉细节，可玩可复制。</p>
             <p className="footer-status">
               <span className="footer-status-dot" aria-hidden="true" />
               <span>每日 09:00 · 已收录 {totalIssues} 期</span>
             </p>
           </div>
 
-          <nav className="footer-nav" aria-label="底栏导航">
+          <nav
+            className={visibleRecent.length > 0 ? 'footer-nav' : 'footer-nav footer-nav-compact'}
+            aria-label="底栏导航"
+          >
+            {visibleRecent.length > 0 && (
+              <div className="footer-col footer-col-recent">
+                <h3 className="footer-col-title">最新期数</h3>
+                <ul className="footer-list">
+                  {visibleRecent.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="footer-link footer-recent-link"
+                        onClick={() => onOpenDemo(item)}
+                      >
+                        <span className="footer-recent-id">#{item.id}</span>
+                        <span className="footer-recent-title">{item.title}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="footer-col">
               <h3 className="footer-col-title">栏目</h3>
               <ul className="footer-list">

@@ -93,6 +93,8 @@ export const App: React.FC = () => {
     [items, nav.activeDemoId]
   );
 
+  const recentItems = useMemo(() => items.slice(0, 4), [items]);
+
   useEffect(() => {
     document.title = activeDemoItem
       ? `#${activeDemoItem.id} ${activeDemoItem.title} · Frontend Visual Daily`
@@ -250,6 +252,8 @@ export const App: React.FC = () => {
       <SiteFooter
         repoUrl={REPO_URL}
         totalIssues={items.length}
+        recentItems={recentItems}
+        onOpenDemo={nav.openDemoPage}
         onSelectCategory={(cat) =>
           nav.selectCategoryFromFooter(cat, () => {
             archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
