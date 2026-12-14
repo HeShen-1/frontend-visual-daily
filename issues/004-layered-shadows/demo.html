@@ -6,7 +6,7 @@
   <title>004 · 多层拟真阴影 Layered &amp; Tinted Shadows · Frontend Visual Daily</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --canvas: #f5f5f5;
@@ -43,9 +43,8 @@
       --switch-off: #d6d7de;
       --switch-on: #151515;
 
-      --font-serif: "Fraunces", Georgia, "Songti SC", serif;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
     }
 
     [data-theme="dark"] {
@@ -141,12 +140,30 @@
 
     h1 {
       margin: 0;
-      font-family: var(--font-serif);
+      font-family: var(--font-sans);
       font-size: clamp(26px, 4vw, 36px);
-      font-weight: 500;
-      line-height: 1.15;
-      letter-spacing: -0.8px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
       color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
     }
 
     .sub {
@@ -218,8 +235,9 @@
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--hairline);
-      font-family: var(--font-mono);
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--ink-soft);
       font-variant-numeric: tabular-nums;
     }
@@ -310,13 +328,19 @@
     }
 
     .diagnostic-tag {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      padding: 2px 7.5px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
       border-radius: 6px;
       background: var(--note-pill-bg);
       color: var(--ink-soft);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .diagnostic-tag.is-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
     }
 
     /* Pedestal Padding so large shadows breathe naturally without clipping */
@@ -397,9 +421,10 @@
     }
 
     .card-meta {
-      font-family: var(--font-mono);
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .tier-chip {
@@ -504,9 +529,9 @@
 
     /* Callout Notes under each card */
     .flaw-note {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-muted);
-      line-height: 1.45;
+      line-height: 1.65;
       padding: 0 4px;
     }
     .flaw-note strong {
@@ -554,16 +579,22 @@
       border: 1px solid var(--hairline);
       background: var(--surface-sub);
       color: var(--ink-muted);
-      font-family: var(--font-mono);
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
       font-weight: 500;
-      padding: 4px 9px;
+      padding: 4.5px 10px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 5.5px;
       transition: all 140ms ease;
+    }
+    .layer-chip .layer-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.85;
     }
     .layer-chip .dot {
       width: 6px;
@@ -582,13 +613,13 @@
 
     .css-readout {
       font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.55;
+      font-size: 11.5px;
+      line-height: 1.7;
       color: var(--ink-soft);
       background: var(--surface-sub);
       border: 1px dashed var(--hairline);
       border-radius: 8px;
-      padding: 8px 11px;
+      padding: 10px 13px;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-word;
@@ -1039,15 +1070,18 @@
             <div class="layer-toggles" role="group" aria-label="逐层开关三层阴影">
               <button class="layer-chip" type="button" data-layer="ring" aria-pressed="true">
                 <span class="dot" aria-hidden="true"></span>
-                <span>L1 接触微描边 (1px)</span>
+                <span class="layer-code">L1</span>
+                <span>接触微描边 (1px)</span>
               </button>
               <button class="layer-chip" type="button" data-layer="umbra" aria-pressed="true">
                 <span class="dot" aria-hidden="true"></span>
-                <span>L2 紧贴本影 (Umbra)</span>
+                <span class="layer-code">L2</span>
+                <span>紧贴本影 (Umbra)</span>
               </button>
               <button class="layer-chip" type="button" data-layer="penumbra" aria-pressed="true">
                 <span class="dot" aria-hidden="true"></span>
-                <span>L3 负扩散半影 + 染色</span>
+                <span class="layer-code">L3</span>
+                <span>负扩散半影 + 染色</span>
               </button>
             </div>
           </div>
@@ -1275,12 +1309,14 @@
       if (isDark) {
         physicsReadout.textContent = `暗色模式 · 表面明度抬升 + 1px 顶光受光边 + ${pal.name}同色弥散`;
         naiveTag.textContent = '暗底叠黑影 → 边界消失糊成一片';
+        naiveTag.classList.remove('is-code');
         craftTag.textContent = `${activeLayerCount} 层生效 · 顶光描边锚定暗场层次`;
         naiveNote.innerHTML = '<strong>暗场痛点：</strong>深色画布吃掉了纯黑阴影，卡片与底色融成一团，完全看不出悬浮层级。';
         craftNote.innerHTML = '<strong>暗场解法：</strong>卡片表面明度微提亮，配合 <code>inset 0 1px 0</code> 顶部受光高光边与彩色按钮同色弥散光晕。';
       } else {
         physicsReadout.textContent = `顶光 90° · 海拔 ${elev}px · ${pal.name}同色弥散 ${tintPct}%`;
         naiveTag.textContent = `0 ${naiveY}px ${naiveBlur}px rgba(0,0,0,${naiveAlpha})`;
+        naiveTag.classList.add('is-code');
         craftTag.textContent = `${activeLayerCount}/3 层开启 · 负扩散收边无脏圈`;
         naiveNote.innerHTML = '<strong>痛点：</strong>无 <code>1px</code> 接触边导致白卡边缘发虚；<code>spread: 0</code> 让黑影往卡片顶部溢出脏边，彩色按钮底部发灰浑浊。';
         craftNote.innerHTML = '<strong>解法：</strong><code>1px</code> 接触环锚定轮廓 + 短距本影贴地 + <code>-spread</code> 负扩散把半影收在正下方，主按钮投影混入自身色相。';

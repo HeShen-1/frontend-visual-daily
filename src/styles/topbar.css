@@ -318,7 +318,7 @@
 }
 
 .sched-countdown {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
   color: var(--flag-amber);
   background: var(--label-peach);

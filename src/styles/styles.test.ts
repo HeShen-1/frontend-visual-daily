@@ -107,4 +107,38 @@ describe('src/styles modular CSS architecture & breakpoint gate', () => {
     );
     expect(motionCss).toMatch(/@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/);
   });
+
+  it('forbids Fraunces serif font and serif fallback tokens across src/styles/*.css and index.html', () => {
+    const files = getStyleFiles();
+    const violations: string[] = [];
+
+    for (const file of files) {
+      const css = stripCssComments(fs.readFileSync(path.join(STYLES_DIR, file), 'utf8'));
+      if (/fraunces/i.test(css)) {
+        violations.push(`${file}: contains disallowed Fraunces font reference`);
+      }
+      if (/--font-serif\b/i.test(css)) {
+        violations.push(`${file}: contains disallowed --font-serif token`);
+      }
+      if (/\b(Songti SC|STSong|Georgia)\b/i.test(css)) {
+        violations.push(`${file}: contains disallowed serif fallback font`);
+      }
+    }
+
+    const indexHtml = fs.readFileSync(path.resolve(SRC_DIR, '..', 'index.html'), 'utf8');
+    if (/fraunces/i.test(indexHtml)) {
+      violations.push('index.html: contains disallowed Fraunces Google Fonts request');
+    }
+
+    expect(violations).toEqual([]);
+
+    const tokensCss = stripCssComments(fs.readFileSync(path.join(STYLES_DIR, 'tokens.css'), 'utf8'));
+    expect(tokensCss).toContain('--font-sans:');
+    expect(tokensCss).toContain('--font-mono:');
+    expect(tokensCss).toContain('Noto Sans SC');
+    expect(tokensCss).toContain('PingFang SC');
+    expect(indexHtml).toContain('Noto+Sans+SC');
+    expect(indexHtml).toContain('Inter');
+    expect(indexHtml).toContain('JetBrains+Mono');
+  });
 });

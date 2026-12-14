@@ -31,7 +31,7 @@ export const ArchiveListView: React.FC<ArchiveListViewProps> = ({
             </button>
             <span className="term-pill">{item.term}</span>
           </div>
-          <div className="card-actions-left">
+          <div className="list-row-actions">
             <button className="btn btn-chip btn-sm" type="button" onClick={() => onOpenDrawer(item)}>
               四维速览
             </button>

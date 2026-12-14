@@ -29,6 +29,22 @@
 - `index.html` 头部内联脚本与 React 应用初始状态必须保持完全一致，杜绝首屏浅深色闪烁（FOUC）。
 - 切换主题时，必须同步更新 `document.documentElement[data-theme]`、持久化至 `localStorage`，并通过 `postMessage({ type: 'fvd-theme', theme }, '*')` 通知所有当前可见的演示 `iframe`。
 
+### 1.5 字体系统规范（纯现代无衬线 + 中文兜底等宽）
+- **双字体栈全站统一**：主站（`src/styles/tokens.css`）与所有单期 `issues/*/demo.html` 必须使用完全一致的双字体令牌，通过 Google Fonts 异步加载 `Inter`、`Noto Sans SC`、`JetBrains Mono`（`display=swap`），离线及首屏无缝回退系统黑体：
+  - `--font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;`
+  - `--font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;`
+- **禁止衬线体与中文宋体回退**：全站与单期 `demo.html` 严禁引入 `Fraunces`、`Georgia`、`Songti SC`、`STSong` 或 `--font-serif`（已由 `src/styles/styles.test.ts` 与 `scripts/validate-topics.mjs` 自动化门禁强制拦截）。大标题与组件标题统一使用 `var(--font-sans)`，搭配 `600/700` 稳重字重与 `-0.02em ~ -0.03em` 微收字距。
+- **中文控件禁用等宽体**：包含中文的按钮、图层开关胶囊、选项卡、表单标签与诊断提示条必须使用 `var(--font-sans)`，严禁整颗控件套用 `var(--font-mono)`；`var(--font-mono)` 仅用于纯代码片段、期号/日期、键帽、数值及英文语法术语胶囊。正文说明中的行内 `<code>` 统一采用微胶囊样式（淡中性底色、细边框、圆角、深浅色适配）。
+
+### 1.6 列表视图固定列轨道规范
+- 紧凑名录视图（`ArchiveListView` / `.list-row-main`）在桌面端采用固定轨道表格式 CSS Grid 左对齐布局，确保 4 列信息跨行严格垂直对齐，不被不同长度的分类胶囊顶偏：
+  1. **期号 + 日期（`.mono-id`）**：固定列宽（如 `148px`）+ `font-variant-numeric: tabular-nums` + `white-space: nowrap`；
+  2. **分类胶囊（`CategoryBadge`）**：固定列宽（如 `118px`）+ `justify-self: start`；
+  3. **中文标题（`.list-row-title`）**：清晰上下限轨道（如 `minmax(156px, 200px)`）+ `justify-self: start; text-align: left;`；
+  4. **核心语法胶囊（`.term-pill`）**：`minmax(110px, 1fr)` + `justify-self: start`；
+  - 右侧操作按钮组（`.list-row-actions`）保持右对齐与稳定间距。
+- 响应式折叠严格遵循 `{1200, 960, 720, 480}px` 四档标准断点，在窄屏下优雅换行堆叠，无水平溢出与文字截断。
+
 ---
 
 ## 2. UX 标准（交互性能与稳定性）
@@ -69,8 +85,8 @@
 ### 3.2 自动化三道质量门禁
 本地开发提交前与 GitHub Actions PR/Main CI 均须完整通过 `npm run check`，依次执行三道门禁：
 
-1. **`npm run validate:topics`**：校验 `topics.json` 数据契约、字段字数红线、路径存在性以及所有期数 `demo.html` 的单文件自包含契约。
-2. **`npm test`**（`vitest run`）：运行核心格式化与解析单测、跑马灯与检索 100% 命中回归测试、以及 `src/styles/styles.test.ts` CSS 模块结构与 4 档断点门禁测试。
+1. **`npm run validate:topics`**：校验 `topics.json` 数据契约、字段字数红线、路径存在性以及所有期数 `demo.html` 的单文件自包含与字体契约（禁止外链非 Google Fonts 样式、禁止引入 `Fraunces`）。
+2. **`npm test`**（`vitest run`）：运行核心格式化与解析单测、跑马灯与检索 100% 命中回归测试、以及 `src/styles/styles.test.ts` CSS 模块结构、4 档断点与纯现代无衬线字体门禁测试。
 3. **`npm run build`**（`tsc -b && vite build`）：TypeScript 严格类型检查与生产构建打包校验。
 
 ---
@@ -95,7 +111,7 @@
 
 1. **单文件完全自包含**：
    - 所有交互样式、控件皮肤与脚本内联在同一 `demo.html` 文件中，离线直接双击打开亦可完整运行。
-   - **禁止外链本地或第三方组件 CSS**（严禁引用 `demo-controls.css` 或外部 UI 框架样式表）；仅允许引入 Google Fonts 字体样式表（`fonts.googleapis.com`）。
+   - **禁止外链本地或第三方组件 CSS**（严禁引用 `demo-controls.css` 或外部 UI 框架样式表）；仅允许引入 Google Fonts 字体样式表（`fonts.googleapis.com`），且须统一加载 `Inter` + `Noto Sans SC` + `JetBrains Mono`（`display=swap`），禁止引入 `Fraunces` / 中文宋体回退，离线时由本地双字体栈优雅兜底。
 2. **嵌入与缩略图模式支持**：
    - 支持 `?embed=1`：隐藏独立页顶栏、收敛外边距以适配画廊主展台与详情页无缝嵌入。
    - 支持 `?thumb=1`：在 `embed` 基础上隐藏参数控制栏、铺满展示核心视觉区，作为画廊卡片实时缩略图。
