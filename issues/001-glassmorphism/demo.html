@@ -6,7 +6,7 @@
   <title>001 · 玻璃拟态 Glassmorphism · Frontend Visual Daily</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --canvas: #f5f5f5;
@@ -32,9 +32,8 @@
       --switch-off: #d6d7de;
       --switch-on: #151515;
 
-      --font-serif: "Fraunces", Georgia, "Songti SC", serif;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
     }
 
     [data-theme="dark"] {
@@ -119,12 +118,29 @@
 
     h1 {
       margin: 0;
-      font-family: var(--font-serif);
+      font-family: var(--font-sans);
       font-size: clamp(26px, 4vw, 36px);
-      font-weight: 500;
-      line-height: 1.15;
-      letter-spacing: -0.8px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
       color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
     }
 
     .sub {
@@ -287,11 +303,26 @@
     .mini-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 12px;
-      opacity: 0.85;
+      opacity: 0.9;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.16);
       font-variant-numeric: tabular-nums;
+    }
+    .mini-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .stage[data-scene="pastel"] .mini-code {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.1);
     }
     .stage[data-scene="pastel"] .mini-row { border-top-color: rgba(15, 23, 42, 0.1); }
 
@@ -623,7 +654,7 @@
           </div>
           <p class="card-desc">只调低背景透明度，没有景深模糊和边缘高光，背景光斑直接干扰文字阅读。</p>
           <div class="mini-row">
-            <span>backdrop-filter: none</span>
+            <span class="mini-code">backdrop-filter: none</span>
             <span>层次偏平</span>
           </div>
         </article>
@@ -636,7 +667,7 @@
           </div>
           <p class="card-desc">磨砂模糊 + 饱和度提亮 + 1px 顶部内高光描边，既有通透景深，又稳住文字清晰度。</p>
           <div class="mini-row">
-            <span id="cssReadout">blur(18px) saturate(165%)</span>
+            <span class="mini-code" id="cssReadout">blur(18px) saturate(165%)</span>
             <span>通透有立体感</span>
           </div>
         </article>

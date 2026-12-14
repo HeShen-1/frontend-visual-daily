@@ -116,6 +116,12 @@ function validateDemoHtmlContract(demoAbsPath, relPath, prefix, errors) {
     errors.push(`${prefix} demo.html (${relPath}) 禁止引用已废弃的外链样式 demo-controls.css`);
   }
 
+  if (/fraunces/i.test(html) || /--font-serif\b/i.test(html)) {
+    errors.push(
+      `${prefix} demo.html (${relPath}) 禁止引入 Fraunces 衬线字体或 --font-serif 令牌，请统一使用无衬线双字体栈`
+    );
+  }
+
   // Reject any external stylesheet links other than Google Fonts
   const linkTags = html.match(/<link\b[^>]*>/gi) || [];
   for (const tag of linkTags) {
