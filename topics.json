@@ -70,6 +70,29 @@
       "tags": ["Container Queries", "inline-size", "cqi", "响应式布局"],
       "demoPath": "issues/003-container-queries/demo.html",
       "docPath": "issues/003-container-queries/README.md"
+    },
+    {
+      "id": "004",
+      "date": "2026-12-14",
+      "title": "多层拟真阴影",
+      "term": "Layered Shadows · Umbra & Penumbra · Tinted Spread",
+      "category": "视觉质感",
+      "summary": "用 1px 接触边、紧贴本影与负扩散同色弥散半影叠加，取代泛灰黑脏圈的单层死黑阴影。",
+      "principle": "干净通透的立体层次 = 1px 接触微描边（0 0 0 1px） + 紧贴接触本影（Umbra 短模糊） + 负扩散环境半影（Penumbra 负 spread） + 彩色表面同色系染色（Hue-Tinted Shadow）；切忌单层大模糊纯黑 rgba(0,0,0,0.3) 无负扩散（四周泛出脏灰黑圈），且暗色模式下须改用顶部 1px 内高光与表面明度抬升代替加重黑影。",
+      "notes": {
+        "ui": "真实顶光下的阴影按指数级分层递进，近处靠 0 3px 6px -2px 锚定贴地锐度、远处靠 0 20px 38px -12px 负扩散收拢顶部脏边；暖色或品牌色主按钮须混入自身色相投影，避免纯黑叠加产生浑浊灰垢。",
+        "ux": "阴影海拔（Elevation）是界面的空间语法而非装饰；静置卡片低伏克制、悬停微抬暗示可点击、弹窗与命令面板高浮聚焦，点击瞬间收紧阴影还能提供真实的物理按压回馈。",
+        "dx": "在 Design Tokens 中固化 --shadow-sm / --shadow-md / --shadow-lg 三档海拔令牌；彩色按钮可用 color-mix(in oklch, var(--btn-bg) 40%, transparent) 自动派生同色弥散影，无需手算每种状态色的 RGB。",
+        "ax": "切忌仅靠柔和阴影区分卡片边界；必须搭配 0 0 0 1px 微描边确保低对比度屏幕与强光环境下轮廓清晰；暗色模式切换为卡片明度提亮加 inset 0 1px 0 顶部受光高光边；悬停抬升动效在 prefers-reduced-motion 下关闭位移仅保留高亮。"
+      },
+      "usage": {
+        "good": "Bento 便当盒悬浮卡片、彩色主行动按钮（Primary CTA）、下拉菜单与快捷命令面板（Popover / Command Palette）、可拖拽看板任务卡",
+        "avoid": "高密度 B 端数据表格内嵌单元格、深色背景上继续叠纯黑浓影、同一视口内混用多个冲突光源方向、扁平分割线已足够清晰的常规列表项"
+      },
+      "promptRecipe": "请重构页面中悬浮卡片与彩色主按钮的阴影体系，去掉单层纯黑零扩散的脏阴影，改用模拟 90° 顶光的三层拟真海拔阴影（Layered Elevation Shadows）：① 白底卡片采用三层 box-shadow 叠加——第一层 0 0 0 1px rgba(15, 23, 42, 0.06) 作为接触微描边锚定轮廓，第二层 0 3px 6px -2px rgba(15, 23, 42, 0.06) 作为紧贴本影（Umbra），第三层 0 18px 36px -10px rgba(15, 23, 42, 0.11) 利用负扩散（Negative Spread）将半影收拢在卡片正下方，避免四周泛灰黑脏圈，并抽离为 --shadow-sm / --shadow-md / --shadow-lg 三档海拔令牌；② 彩色主行动按钮（Primary CTA）顶部叠加 inset 0 1px 0 rgba(255, 255, 255, 0.28) 受光内高光，底部投影使用 color-mix(in oklch, var(--btn-bg) 40%, transparent)（或对应品牌色 RGB）配合 0 10px 22px -6px 实现同色系弥散投影（Hue-Tinted Shadow），点击 :active 时收紧阴影模拟物理按压；③ 暗色模式下将卡片表面明度提亮一档，并改用 inset 0 1px 0 rgba(255, 255, 255, 0.12) 顶部高光边 + 0 0 0 1px rgba(255, 255, 255, 0.08) 交代高度，同时在 prefers-reduced-motion: reduce 下禁用悬停位移动画。",
+      "tags": ["Layered Shadows", "Tinted Shadow", "Elevation", "视觉质感"],
+      "demoPath": "issues/004-layered-shadows/demo.html",
+      "docPath": "issues/004-layered-shadows/README.md"
     }
   ]
 }

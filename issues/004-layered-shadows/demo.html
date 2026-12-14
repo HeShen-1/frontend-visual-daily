@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>004 · 多层拟真阴影 Layered &amp; Tinted Shadows · Frontend Visual Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f7f7f8;
+      --stage-bg: #f1f2f5;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-elevated: #ffffff;
+      --surface-sub: #f8f9fb;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #6c6d78;
+      --label-peach: #f7e5c6;
+      --label-peach-ink: #5a3b09;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --note-pill-bg: rgba(21, 21, 23, 0.055);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --font-serif: "Fraunces", Georgia, "Songti SC", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #161922;
+      --surface-elevated: #202533;
+      --surface-sub: #131720;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #282d3b;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --label-peach: rgba(247, 189, 47, 0.18);
+      --label-peach-ink: #fcd34d;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --note-pill-bg: rgba(255, 255, 255, 0.07);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #f8a57e 0%, #fc7a9b 55%, #b47eee 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(252, 122, 155, 0.24);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--label-peach);
+      color: var(--label-peach-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      color: var(--ink);
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 18px 22px 26px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .light-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sun-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+      flex-shrink: 0;
+    }
+
+    .swatch-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .swatch-btn {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      background: var(--sw-color);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .swatch-btn:hover { transform: scale(1.12); }
+    .swatch-btn.active {
+      border-color: var(--surface);
+      box-shadow: 0 0 0 2px var(--ink);
+      transform: scale(1.08);
+    }
+    .swatch-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Comparison Arena */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9.5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .badge-craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .diagnostic-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7.5px;
+      border-radius: 6px;
+      background: var(--note-pill-bg);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    /* Pedestal Padding so large shadows breathe naturally without clipping */
+    .pedestal {
+      padding: 10px 6px 20px;
+    }
+
+    /* Demo Product Card shared geometry */
+    .demo-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    .naive-surface {
+      background: var(--surface);
+      /* Naive: no 1px ring, single muddy black shadow with 0 spread */
+      box-shadow: var(--naive-card-shadow);
+    }
+
+    .craft-surface {
+      background: var(--surface-elevated);
+      /* Craft: 3-layer optical stack + dark-mode top specular highlight */
+      box-shadow: var(--craft-card-shadow);
+      transform: translateY(var(--craft-lift, 0px));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: var(--accent-grad);
+      flex-shrink: 0;
+    }
+    .naive-surface .brand-orb {
+      box-shadow: var(--naive-orb-shadow);
+    }
+    .craft-surface .brand-orb {
+      box-shadow: var(--craft-orb-shadow);
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tier-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    /* Metric / Preview Well inside card */
+    .metric-well {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+    }
+
+    .well-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .well-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .well-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .well-spark {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 24px;
+    }
+    .well-spark i {
+      display: block;
+      width: 5px;
+      border-radius: 2px;
+      background: var(--hairline);
+    }
+    .well-spark i.hi {
+      background: var(--accent-solid);
+    }
+
+    /* CTA Buttons inside both cards */
+    .cta-btn {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent-grad);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 150ms ease;
+    }
+
+    .naive-cta {
+      /* Muddy pure-black shadow with 0 spread around colored CTA */
+      box-shadow: var(--naive-cta-shadow);
+    }
+    .naive-cta:active {
+      transform: translateY(1px);
+    }
+
+    .craft-cta {
+      /* Tinted negative-spread glow + top inner highlight */
+      box-shadow: var(--craft-cta-shadow);
+    }
+    .craft-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+    .craft-cta:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: var(--craft-cta-active-shadow);
+    }
+
+    /* Callout Notes under each card */
+    .flaw-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      padding: 0 4px;
+    }
+    .flaw-note strong {
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* Interactive 3-Layer Optical Inspector Drawer inside Stage */
+    .xray-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage[data-xray="true"] .xray-panel {
+      display: flex;
+    }
+
+    .xray-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .xray-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .layer-toggles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .layer-chip {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 140ms ease;
+    }
+    .layer-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--keycap-line);
+    }
+    .layer-chip[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .layer-chip[aria-pressed="true"] .dot {
+      background: #34d399;
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px dashed var(--hairline);
+      border-radius: 8px;
+      padding: 8px 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Studio Controls */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--tray-bg);
+      padding: 3px;
+      border-radius: 11px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+    }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+    .switch-input:checked + .switch-track {
+      background: var(--switch-on);
+    }
+    .switch-input:checked + .switch-track .switch-knob {
+      transform: translateX(16px);
+    }
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 18px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 16px 18px 20px; }
+    body.embed .controls { padding: 14px 18px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 20px 22px;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; gap: 18px; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+      .stage { padding: 14px 14px 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try { initDark = localStorage.getItem('fvd-theme') === 'dark'; } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+          if (window.__syncShadowTheme) window.__syncShadowTheme();
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#004 · 2026-12-14</span>
+          <span class="cat-pill">视觉质感</span>
+        </div>
+        <h1>多层拟真阴影（Layered &amp; Tinted Shadows）</h1>
+        <p class="sub">对比「单层零扩散死黑阴影」与「1px 接触边 + 紧贴本影 + 负扩散同色弥散半影」的光学通透度</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-xray="true" aria-label="多层阴影与同色弥散对比舞台">
+        <div class="stage-toolbar">
+          <span class="light-chip">
+            <span class="sun-dot" aria-hidden="true"></span>
+            <span id="physicsReadout">顶光 90° · 负扩散收边 (-spread) + 同色系弥散</span>
+          </span>
+
+          <div class="swatch-bar" role="group" aria-label="主按钮与品牌材质色相">
+            <span>材质色相</span>
+            <button class="swatch-btn active" type="button" data-hue="amber" style="--sw-color: #ea580c;" aria-label="琥珀暖橙" title="琥珀暖橙（最易暴露黑影发脏）"></button>
+            <button class="swatch-btn" type="button" data-hue="indigo" style="--sw-color: #4f46e5;" aria-label="极光靛蓝" title="极光靛蓝"></button>
+            <button class="swatch-btn" type="button" data-hue="rose" style="--sw-color: #e11d48;" aria-label="珊瑚绯红" title="珊瑚绯红"></button>
+            <button class="swatch-btn" type="button" data-hue="obsidian" style="--sw-color: #18181b;" aria-label="曜石纯黑" title="曜石纯黑"></button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive Single Muddy Shadow -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-naive">普通做法 · 单层死黑阴影</span>
+              <span class="diagnostic-tag" id="naiveTag">spread: 0 → 四周泛灰黑脏圈</span>
+            </div>
+
+            <div class="pedestal">
+              <article class="demo-card naive-surface">
+                <div class="card-top">
+                  <div class="brand-cluster">
+                    <span class="brand-orb" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </span>
+                    <div class="card-title-group">
+                      <span class="card-title">渲染管线快照 · v2.4</span>
+                      <span class="card-meta">build-892 · 刚刚同步</span>
+                    </div>
+                  </div>
+                  <span class="tier-chip">Standard</span>
+                </div>
+
+                <div class="metric-well">
+                  <div class="well-left">
+                    <span class="well-label">边缘帧生成耗时</span>
+                    <span class="well-val">6.8 ms</span>
+                  </div>
+                  <div class="well-spark" aria-hidden="true">
+                    <i style="height: 45%"></i>
+                    <i style="height: 62%"></i>
+                    <i style="height: 52%"></i>
+                    <i style="height: 78%"></i>
+                    <i class="hi" style="height: 95%"></i>
+                    <i class="hi" style="height: 70%"></i>
+                  </div>
+                </div>
+
+                <button class="cta-btn naive-cta" type="button">
+                  <span>发布生产版本</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </article>
+            </div>
+
+            <div class="flaw-note" id="naiveNote">
+              <strong>痛点：</strong>无 <code>1px</code> 接触边导致白卡边缘发虚；<code>spread: 0</code> 让黑影往卡片顶部溢出脏边，暖色按钮底部发灰浑浊。
+            </div>
+          </div>
+
+          <!-- Right: Crafted 3-Layer + Tinted Spread -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-craft">推荐做法 · 三层光学阴影 + 同色弥散</span>
+              <span class="diagnostic-tag" id="craftTag">3 层叠加 · 边缘锐利且光感通透</span>
+            </div>
+
+            <div class="pedestal">
+              <article class="demo-card craft-surface">
+                <div class="card-top">
+                  <div class="brand-cluster">
+                    <span class="brand-orb" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </span>
+                    <div class="card-title-group">
+                      <span class="card-title">渲染管线快照 · v2.4</span>
+                      <span class="card-meta">build-892 · 刚刚同步</span>
+                    </div>
+                  </div>
+                  <span class="tier-chip">Optical Pro</span>
+                </div>
+
+                <div class="metric-well">
+                  <div class="well-left">
+                    <span class="well-label">边缘帧生成耗时</span>
+                    <span class="well-val">6.8 ms</span>
+                  </div>
+                  <div class="well-spark" aria-hidden="true">
+                    <i style="height: 45%"></i>
+                    <i style="height: 62%"></i>
+                    <i style="height: 52%"></i>
+                    <i style="height: 78%"></i>
+                    <i class="hi" style="height: 95%"></i>
+                    <i class="hi" style="height: 70%"></i>
+                  </div>
+                </div>
+
+                <button class="cta-btn craft-cta" type="button">
+                  <span>发布生产版本</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </article>
+            </div>
+
+            <div class="flaw-note" id="craftNote">
+              <strong>解法：</strong><code>1px</code> 接触环锚定轮廓 + 短距本影贴地 + <code>-spread</code> 负扩散把半影收在正下方，主按钮投影混入自身色相。
+            </div>
+          </div>
+        </div>
+
+        <!-- Live 3-Layer Toggle X-Ray Inspector -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-top">
+            <span class="xray-title">🔬 光学图层逐层开关（点击可单独关闭某一层，观察右侧卡片缺失该层后的劣化）</span>
+            <div class="layer-toggles" role="group" aria-label="逐层开关三层阴影">
+              <button class="layer-chip" type="button" data-layer="ring" aria-pressed="true">
+                <span class="dot" aria-hidden="true"></span>
+                <span>L1 接触微描边 (1px)</span>
+              </button>
+              <button class="layer-chip" type="button" data-layer="umbra" aria-pressed="true">
+                <span class="dot" aria-hidden="true"></span>
+                <span>L2 紧贴本影 (Umbra)</span>
+              </button>
+              <button class="layer-chip" type="button" data-layer="penumbra" aria-pressed="true">
+                <span class="dot" aria-hidden="true"></span>
+                <span>L3 负扩散半影 + 染色</span>
+              </button>
+            </div>
+          </div>
+          <div class="css-readout" id="cssReadout"></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="光源海拔与染色浓度控制台">
+        <div class="controls-top">
+          <div class="segmented" id="tierGroup" role="tablist" aria-label="界面海拔层级预设">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="0" data-elev="6">静置贴地 Resting</button>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="1" data-elev="18">悬停托起 Raised</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-elev="30">浮空弹窗 Floating</button>
+          </div>
+
+          <div class="controls-right">
+            <button class="pill-action" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="xrayToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>光学图层拆解</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>光源海拔高度 Elevation</span><strong class="slider-val" id="elevVal">18px</strong></span>
+            <input class="studio-range" type="range" id="elevRange" min="4" max="36" step="1" value="18" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>彩色按钮同色弥散度 Hue Tint</span><strong class="slider-val" id="tintVal">78%</strong></span>
+            <input class="studio-range" type="range" id="tintRange" min="0" max="100" step="2" value="78" />
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const tierGroup = document.getElementById('tierGroup');
+    const segThumb = document.getElementById('segThumb');
+    const elevRange = document.getElementById('elevRange');
+    const tintRange = document.getElementById('tintRange');
+    const elevVal = document.getElementById('elevVal');
+    const tintVal = document.getElementById('tintVal');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const cssReadout = document.getElementById('cssReadout');
+    const physicsReadout = document.getElementById('physicsReadout');
+    const naiveTag = document.getElementById('naiveTag');
+    const craftTag = document.getElementById('craftTag');
+    const naiveNote = document.getElementById('naiveNote');
+    const craftNote = document.getElementById('craftNote');
+
+    const PALETTES = {
+      amber: {
+        name: '琥珀暖橙',
+        solid: '#ea580c',
+        grad: 'linear-gradient(180deg, #f97316 0%, #ea580c 100%)',
+        rgb: [234, 88, 12]
+      },
+      indigo: {
+        name: '极光靛蓝',
+        solid: '#4f46e5',
+        grad: 'linear-gradient(180deg, #6366f1 0%, #4338ca 100%)',
+        rgb: [79, 70, 229]
+      },
+      rose: {
+        name: '珊瑚绯红',
+        solid: '#e11d48',
+        grad: 'linear-gradient(180deg, #f43f5e 0%, #be123c 100%)',
+        rgb: [225, 29, 72]
+      },
+      obsidian: {
+        name: '曜石纯黑',
+        solid: '#27272a',
+        grad: 'linear-gradient(180deg, #2e2e33 0%, #151518 100%)',
+        rgb: [24, 24, 27]
+      }
+    };
+
+    const PRESETS = [6, 18, 30];
+    const DEFAULTS = { elev: 18, tint: 78, hue: 'amber', xray: true };
+    const layers = { ring: true, umbra: true, penumbra: true };
+    let currentHue = DEFAULTS.hue;
+
+    const isThumb = document.body.classList.contains('thumb');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+    }
+
+    function mixRgb(a, b, ratio) {
+      return [
+        Math.round(a[0] * (1 - ratio) + b[0] * ratio),
+        Math.round(a[1] * (1 - ratio) + b[1] * ratio),
+        Math.round(a[2] * (1 - ratio) + b[2] * ratio)
+      ];
+    }
+
+    function syncPresetButtons(elev) {
+      let matched = -1;
+      PRESETS.forEach((pe, idx) => {
+        if (Math.abs(pe - elev) <= 2) matched = idx;
+      });
+      const btns = tierGroup.querySelectorAll('.seg-btn');
+      btns.forEach((b, i) => {
+        const active = i === matched;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (matched >= 0) {
+        segThumb.style.opacity = '1';
+        segThumb.style.transform = `translateX(${matched * 100}%)`;
+      } else {
+        segThumb.style.opacity = '0.36';
+      }
+    }
+
+    function render() {
+      const elev = Number(elevRange.value);
+      const tintPct = Number(tintRange.value);
+      const tintRatio = tintPct / 100;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const pal = PALETTES[currentHue];
+
+      elevVal.textContent = `${elev}px`;
+      tintVal.textContent = `${tintPct}%`;
+      updateRangeFill(elevRange);
+      updateRangeFill(tintRange);
+      syncPresetButtons(elev);
+
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+      stage.style.setProperty('--accent-solid', pal.solid);
+      stage.style.setProperty('--accent-grad', pal.grad);
+
+      // 1. Naive single-layer muddy shadow (spread = 0, pure black)
+      const naiveY = Math.round(elev * 0.45);
+      const naiveBlur = Math.round(elev * 1.45 + 6);
+      const naiveAlpha = (0.14 + (elev / 36) * 0.16).toFixed(2);
+      const naiveCardShadow = `0 ${naiveY}px ${naiveBlur}px 0 rgba(0, 0, 0, ${naiveAlpha})`;
+
+      const naiveBtnY = Math.max(3, Math.round(elev * 0.35));
+      const naiveBtnBlur = Math.max(8, Math.round(elev * 0.95));
+      const naiveCtaShadow = `0 ${naiveBtnY}px ${naiveBtnBlur}px 0 rgba(0, 0, 0, 0.32)`;
+      const naiveOrbShadow = `0 4px 10px 0 rgba(0, 0, 0, 0.26)`;
+
+      // 2. Crafted 3-layer optical stack
+      const cardParts = [];
+      const readoutLines = [];
+
+      if (layers.ring) {
+        if (isDark) {
+          cardParts.push('inset 0 1px 0 0 rgba(255, 255, 255, 0.12)');
+          cardParts.push('0 0 0 1px rgba(255, 255, 255, 0.08)');
+          readoutLines.push('/* L1 顶光受光边 + 轮廓环 */ inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.08)');
+        } else {
+          cardParts.push('0 0 0 1px rgba(15, 23, 42, 0.06)');
+          readoutLines.push('/* L1 接触微描边 */ 0 0 0 1px rgba(15, 23, 42, 0.06)');
+        }
+      }
+
+      if (layers.umbra) {
+        const uY = Math.max(1, Math.round(elev * 0.16));
+        const uBlur = Math.max(2, Math.round(elev * 0.32));
+        const uSpread = -Math.max(1, Math.round(elev * 0.08));
+        const uAlpha = (isDark ? 0.34 : (0.045 + (elev / 36) * 0.035)).toFixed(3);
+        const umbraStr = `0 ${uY}px ${uBlur}px ${uSpread}px rgba(15, 23, 42, ${uAlpha})`;
+        cardParts.push(umbraStr);
+        readoutLines.push(`/* L2 紧贴本影   */ ${umbraStr}`);
+      }
+
+      const blendedRgb = mixRgb([15, 23, 42], pal.rgb, tintRatio);
+      if (layers.penumbra) {
+        const pY = Math.round(elev * 1.05);
+        const pBlur = Math.round(elev * 1.95 + 6);
+        const pSpread = -Math.max(4, Math.round(elev * 0.55));
+        const pAlpha = (isDark ? 0.52 : (0.08 + (elev / 36) * 0.08)).toFixed(3);
+        const penumbraStr = `0 ${pY}px ${pBlur}px ${pSpread}px rgba(15, 23, 42, ${pAlpha})`;
+        cardParts.push(penumbraStr);
+        readoutLines.push(`/* L3 负扩散半影 */ ${penumbraStr}`);
+      }
+
+      const craftCardShadow = cardParts.length ? cardParts.join(', ') : 'none';
+      const liftPx = reduceMotionQuery.matches ? 0 : -Math.round((elev - 6) * 0.12);
+
+      // Crafted CTA & Orb hue-tinted shadow
+      const ctaParts = ['inset 0 1px 0 0 rgba(255, 255, 255, 0.28)'];
+      if (layers.umbra) {
+        ctaParts.push(`0 1px 2px 0 rgba(${blendedRgb.join(', ')}, 0.22)`);
+      }
+      if (layers.penumbra) {
+        const cY = Math.max(4, Math.round(elev * 0.52));
+        const cBlur = Math.max(10, Math.round(elev * 1.15));
+        const cSpread = -Math.max(3, Math.round(elev * 0.28));
+        const cAlpha = (isDark ? 0.48 : (0.26 + tintRatio * 0.16)).toFixed(2);
+        const ctaTintStr = `0 ${cY}px ${cBlur}px ${cSpread}px rgba(${blendedRgb.join(', ')}, ${cAlpha})`;
+        ctaParts.push(ctaTintStr);
+        readoutLines.push(`/* 彩色按钮同色影 */ ${ctaTintStr}`);
+      }
+
+      const craftCtaShadow = ctaParts.join(', ');
+      const craftCtaActive = `inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 2px 6px -1px rgba(${blendedRgb.join(', ')}, 0.32)`;
+      const craftOrbShadow = `inset 0 1px 0 0 rgba(255, 255, 255, 0.32), 0 6px 14px -4px rgba(${blendedRgb.join(', ')}, 0.42)`;
+
+      stage.style.setProperty('--naive-card-shadow', naiveCardShadow);
+      stage.style.setProperty('--naive-cta-shadow', naiveCtaShadow);
+      stage.style.setProperty('--naive-orb-shadow', naiveOrbShadow);
+
+      stage.style.setProperty('--craft-card-shadow', craftCardShadow);
+      stage.style.setProperty('--craft-cta-shadow', craftCtaShadow);
+      stage.style.setProperty('--craft-cta-active-shadow', craftCtaActive);
+      stage.style.setProperty('--craft-orb-shadow', craftOrbShadow);
+      stage.style.setProperty('--craft-lift', `${liftPx}px`);
+
+      const activeLayerCount = Number(layers.ring) + Number(layers.umbra) + Number(layers.penumbra);
+      if (isDark) {
+        physicsReadout.textContent = `暗色模式 · 表面明度抬升 + 1px 顶光受光边 + ${pal.name}同色弥散`;
+        naiveTag.textContent = '暗底叠黑影 → 边界消失糊成一片';
+        craftTag.textContent = `${activeLayerCount} 层生效 · 顶光描边锚定暗场层次`;
+        naiveNote.innerHTML = '<strong>暗场痛点：</strong>深色画布吃掉了纯黑阴影，卡片与底色融成一团，完全看不出悬浮层级。';
+        craftNote.innerHTML = '<strong>暗场解法：</strong>卡片表面明度微提亮，配合 <code>inset 0 1px 0</code> 顶部受光高光边与彩色按钮同色弥散光晕。';
+      } else {
+        physicsReadout.textContent = `顶光 90° · 海拔 ${elev}px · ${pal.name}同色弥散 ${tintPct}%`;
+        naiveTag.textContent = `0 ${naiveY}px ${naiveBlur}px rgba(0,0,0,${naiveAlpha})`;
+        craftTag.textContent = `${activeLayerCount}/3 层开启 · 负扩散收边无脏圈`;
+        naiveNote.innerHTML = '<strong>痛点：</strong>无 <code>1px</code> 接触边导致白卡边缘发虚；<code>spread: 0</code> 让黑影往卡片顶部溢出脏边，彩色按钮底部发灰浑浊。';
+        craftNote.innerHTML = '<strong>解法：</strong><code>1px</code> 接触环锚定轮廓 + 短距本影贴地 + <code>-spread</code> 负扩散把半影收在正下方，主按钮投影混入自身色相。';
+      }
+
+      cssReadout.textContent = readoutLines.length
+        ? `box-shadow:\n  ${readoutLines.join(',\n  ')};`
+        : '/* 已关闭全部 3 层阴影：卡片退化为无边界扁平色块 */ box-shadow: none;';
+
+      const modified =
+        elev !== DEFAULTS.elev ||
+        tintPct !== DEFAULTS.tint ||
+        currentHue !== DEFAULTS.hue ||
+        xrayToggle.checked !== DEFAULTS.xray ||
+        !layers.ring || !layers.umbra || !layers.penumbra;
+      resetBtn.hidden = !modified;
+    }
+
+    window.__syncShadowTheme = render;
+
+    // Segmented elevation tier tabs + keyboard arrow support
+    tierGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      elevRange.value = btn.dataset.elev;
+      render();
+    });
+
+    tierGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(tierGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight'
+        ? (cur + 1) % btns.length
+        : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      elevRange.value = btns[next].dataset.elev;
+      render();
+    });
+
+    // Material color swatches
+    document.querySelectorAll('.swatch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentHue = btn.dataset.hue;
+        document.querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    // Individual optical layer toggles
+    document.querySelectorAll('.layer-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const key = chip.dataset.layer;
+        layers[key] = !layers[key];
+        chip.setAttribute('aria-pressed', layers[key] ? 'true' : 'false');
+        render();
+      });
+    });
+
+    elevRange.addEventListener('input', render);
+    tintRange.addEventListener('input', render);
+    xrayToggle.addEventListener('change', render);
+
+    resetBtn.addEventListener('click', () => {
+      elevRange.value = String(DEFAULTS.elev);
+      tintRange.value = String(DEFAULTS.tint);
+      xrayToggle.checked = DEFAULTS.xray;
+      currentHue = DEFAULTS.hue;
+      layers.ring = true;
+      layers.umbra = true;
+      layers.penumbra = true;
+      document.querySelectorAll('.swatch-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.hue === DEFAULTS.hue);
+      });
+      document.querySelectorAll('.layer-chip').forEach((c) => {
+        c.setAttribute('aria-pressed', 'true');
+      });
+      render();
+    });
+
+    render();
+
+    // Gentle gallery thumbnail cycle when ?thumb=1
+    if (isThumb && !reduceMotionQuery.matches) {
+      const thumbSeq = [
+        { elev: 12, hue: 'amber' },
+        { elev: 26, hue: 'indigo' },
+        { elev: 20, hue: 'rose' }
+      ];
+      let idx = 0;
+      window.setInterval(() => {
+        idx = (idx + 1) % thumbSeq.length;
+        elevRange.value = String(thumbSeq[idx].elev);
+        currentHue = thumbSeq[idx].hue;
+        render();
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
