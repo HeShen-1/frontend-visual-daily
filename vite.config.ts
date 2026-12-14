@@ -56,7 +56,7 @@ export default defineConfig({
         manualChunks: {
           vendor: ['react', 'react-dom'],
           motion: ['motion'],
-          ui: ['@phosphor-icons/react', '@radix-ui/react-tooltip', 'lucide-react'],
+          ui: ['@phosphor-icons/react', '@radix-ui/react-tooltip'],
         },
       },
     },

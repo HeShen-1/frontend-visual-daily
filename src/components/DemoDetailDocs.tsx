@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowSquareOut } from '@phosphor-icons/react';
 import type { TopicItem } from '../types';
 import {
   DIMENSIONS,
@@ -94,12 +94,12 @@ export const DemoDetailDocs: React.FC<DemoDetailDocsProps> = ({
 
         <div className="subpage-panel-footer">
           <button className="btn btn-chip btn-sm" type="button" onClick={onBackToGallery}>
-            <ArrowLeft size={13} aria-hidden="true" />
+            <ArrowLeft size={13} weight="bold" aria-hidden="true" />
             <span>返回画廊列表</span>
           </button>
           <a className="btn btn-surface btn-sm" href={docUrl} target="_blank" rel="noreferrer">
             <span>查看 GitHub Markdown 原文</span>
-            <ExternalLink size={13} aria-hidden="true" />
+            <ArrowSquareOut size={13} weight="regular" aria-hidden="true" />
           </a>
         </div>
       </div>

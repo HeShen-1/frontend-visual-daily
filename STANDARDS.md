@@ -7,8 +7,8 @@
 ## 1. UI 标准（视觉与一致性）
 
 ### 1.1 图标体系
-- **全站统一使用 `@phosphor-icons/react`**，按界面语义统一权重（导航/功能区优先 `duotone` 或 `regular`，高强调状态可使用 `fill`）。
-- 禁止引入新的第三方图标库；现有历史遗留的 `lucide-react` 依赖计划在**阶段 2** 彻底迁移并移除。
+- **全站统一使用 `@phosphor-icons/react`**，按界面语义统一权重（导航/功能区优先 `duotone` 或 `regular`，高强调状态可使用 `fill` / `bold`）。
+- 禁止引入新的第三方图标库；历史遗留的 `lucide-react` 已在**阶段 2** 彻底迁移并移除。
 
 ### 1.2 响应式断点
 全站 CSS 统一采用 **4 档标准断点**，禁止零散发明任意像素阈值：
@@ -38,7 +38,7 @@
 - 为防止期数增长后同屏挂载过多 `iframe` 引发内存与渲染卡顿，**阶段 3** 将引入基于 `IntersectionObserver` 的可视区按需挂载与离屏回收机制（含合理的 `rootMargin` 预热缓冲）。
 
 ### 2.2 跑马灯数据驱动
-- 顶部前端工艺概念跑马灯（`CraftMarquee`）需由 `topics.json`（及扩展元数据）动态驱动生成，消除写死静态列表与新增期数脱节的问题（**阶段 2** 实施）。
+- 顶部前端工艺概念跑马灯（`CraftMarquee`）由 `topics.json` 动态驱动生成，点击任意词条均保证命中 ≥1 期内容（**阶段 2** 已实施）。
 
 ### 2.3 Observer 与 Timer 零泄漏
 - 任何 `ResizeObserver`、`IntersectionObserver`、`MutationObserver`、`setInterval`、`setTimeout` 与全局事件监听器，必须在以下时机严格清理（`disconnect()` / `clearInterval()` / `removeEventListener()`）：
@@ -52,7 +52,7 @@
 
 ### 3.1 代码模块化拆分
 - `src/App.tsx` 与 `src/styles.css` 须按领域与视图边界模块化拆分为独立组件、Hooks 与样式分片。
-- **单文件行数上限：`<= 350` 行**（重构拆分在**阶段 2** 执行，新文件即刻遵守）。
+- **单文件行数上限：`<= 350` 行**（`App.tsx` 模块化拆分已在**阶段 2** 完成，`styles.css` 模块化分片在**阶段 3** 执行，新文件即刻遵守）。
 
 ### 3.2 自动化三道质量门禁
 本地开发提交前与 GitHub Actions PR/Main CI 均须完整通过 `npm run check`，依次执行三道门禁：
@@ -67,13 +67,13 @@
 
 ### 4.1 弹窗与抽屉焦点管理
 - 命令面板搜索弹窗与四维速览抽屉打开时，必须将焦点移入对话容器内部并实施**焦点陷阱（Focus Trap）**（`Tab` / `Shift+Tab` 循环在容器内）。
-- 关闭弹窗或抽屉（`Esc`、点击遮罩或关闭按钮）后，必须将焦点精确**归还**至触发打开的元素（**阶段 2/3** 全面补齐）。
+- 关闭弹窗或抽屉（`Esc`、点击遮罩或关闭按钮）后，必须将焦点精确**归还**至触发打开的元素（**阶段 2** 已通过 `useFocusTrap` 落地）。
 
 ### 4.2 减弱动效尊重
-- 主站应用根节点须包裹 `<MotionConfig reducedMotion="user">`（**阶段 2** 落地），与 CSS `@media (prefers-reduced-motion: reduce)` 共同响应系统级减弱动效偏好。
+- 主站应用根节点已包裹 `<MotionConfig reducedMotion="user">`（**阶段 2** 已落地），与 CSS `@media (prefers-reduced-motion: reduce)` 共同响应系统级减弱动效偏好。
 
 ### 4.3 合法语义嵌套
-- 严禁出现非法嵌套交互元素（如在 `role="button"` 容器内部嵌套原生 `<button>` 或 `<a>`）。卡片点击区域与收藏等独立操作按钮应通过平级定位或覆盖层分离语义结构（**阶段 2** 改造）。
+- 严禁出现非法嵌套交互元素（如在 `role="button"` 容器内部嵌套原生 `<button>` 或 `<a>`）。卡片点击区域与收藏等独立操作按钮已通过平级定位分离语义结构（**阶段 2** 已改造）。
 
 ---
 
@@ -122,6 +122,6 @@
 
 | 阶段 | 主题 | 核心目标 | 当前状态 |
 | --- | --- | --- | --- |
-| **阶段 1** | 标准文档入库 + 自动化质量门禁与单测 + 核心 Bug 修复 | 沉淀 `STANDARDS.md`；落地 `validate-topics.mjs`、`vitest` 单测与 `npm run check`；修复 `ResizeObserver` 泄漏与系统暗色偏好同步、清理 `public/demo-controls.css`；升级 GitHub Actions PR 校验门禁 | **进行中** |
-| **阶段 2** | 架构模块化拆分 + 图标统一 + 无障碍加固 | 按 `<= 350` 行拆分 `App.tsx` 与 `styles.css`；全站迁移至 `@phosphor-icons/react` 并移除 `lucide-react`；跑马灯数据驱动；补齐 `<MotionConfig reducedMotion="user">` 与消除非法嵌套交互元素 | **待执行** |
-| **阶段 3** | 画廊可视区按需挂载与体验精修 | 卡片缩略图 `iframe` 接入 `IntersectionObserver` 可视区按需挂载/回收；完善弹窗与抽屉焦点陷阱及焦点归还；性能与交互边界回归验收 | **待执行** |
+| **阶段 1** | 标准文档入库 + 自动化质量门禁与单测 + 核心 Bug 修复 | 沉淀 `STANDARDS.md`；落地 `validate-topics.mjs`、`vitest` 单测与 `npm run check`；修复 `ResizeObserver` 泄漏与系统暗色偏好同步、清理 `public/demo-controls.css`；升级 GitHub Actions PR 校验门禁 | **已完成** |
+| **阶段 2** | 架构模块化拆分 + 图标统一 + 无障碍加固 + 跑马灯数据驱动 | 按 `<= 350` 行拆分 `App.tsx` 为独立 Hooks 与视图组件；全站迁移至 `@phosphor-icons/react` 并移除 `lucide-react`；跑马灯基于 `topics.json` 数据驱动；补齐 `<MotionConfig reducedMotion="user">`、`useFocusTrap` 与消除卡片缩略图非法嵌套交互元素 | **已完成** |
+| **阶段 3** | 样式模块化拆分 + 画廊可视区按需挂载与体验精修 | `styles.css` 按域拆分为 Tokens / 组件分片；卡片缩略图 `iframe` 接入 `IntersectionObserver` 可视区按需挂载/回收；性能与交互边界回归验收 | **待执行** |
