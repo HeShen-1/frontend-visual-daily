@@ -1,8 +1,11 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { ArrowRight, BookmarkSimple, Check, Copy, List, SquaresFour } from '@phosphor-icons/react';
 import type { CategoryFilter, TopicItem, ViewMode } from '../types';
+import type { ThemeMode } from '../hooks/useTheme';
+import { useInViewport } from '../hooks/useInViewport';
 import { CATEGORIES, CategoryBadge } from './CategoryBadge';
+import { ArchiveListView } from './ArchiveListView';
 import { UpcomingIssueCard } from './SchedulePopover';
 
 const VIEW_MODES = [
@@ -12,29 +15,58 @@ const VIEW_MODES = [
 
 export const CardThumbnail: React.FC<{
   item: TopicItem;
+  theme: ThemeMode;
   saved: boolean;
   onOpen: () => void;
   onToggleSave: () => void;
-}> = ({ item, saved, onOpen, onToggleSave }) => {
+}> = ({ item, theme, saved, onOpen, onToggleSave }) => {
+  const { ref: boxRef, inViewport } = useInViewport<HTMLDivElement>();
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const themeRef = useRef<ThemeMode>(theme);
+  themeRef.current = theme;
+
   const [loaded, setLoaded] = useState(false);
+  const [mountTheme, setMountTheme] = useState<ThemeMode>(theme);
+
+  useEffect(() => {
+    if (!inViewport) {
+      setLoaded(false);
+      setMountTheme(theme);
+    }
+  }, [inViewport, theme]);
+
+  useEffect(() => {
+    if (!inViewport) return;
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
+    } catch {}
+  }, [theme, inViewport]);
+
+  const syncIframeTheme = () => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme: themeRef.current }, '*');
+    } catch {}
+  };
+
   return (
-    <div className="thumb-box">
-      <div className={`thumb-skeleton skel ${loaded ? 'hidden' : ''}`} aria-hidden="true" />
-      <iframe
-        className={`thumb-frame ${loaded ? 'loaded' : ''}`}
-        src={`${item.demoPath}?thumb=1`}
-        loading="lazy"
-        tabIndex={-1}
-        aria-hidden="true"
-        title={`${item.title} 缩略预览`}
-        onLoad={() => setLoaded(true)}
-      />
-      <button
-        type="button"
-        className="thumb-trigger"
-        aria-label={`进入 #${item.id} ${item.title} Demo 详情页`}
-        onClick={onOpen}
-      >
+    <div className="thumb-box" ref={boxRef}>
+      <div className={`thumb-skeleton skel ${inViewport && loaded ? 'hidden' : ''}`} aria-hidden="true" />
+      {inViewport && (
+        <iframe
+          ref={iframeRef}
+          className={`thumb-frame ${loaded ? 'loaded' : ''}`}
+          src={`${item.demoPath}?thumb=1&theme=${mountTheme}`}
+          loading="lazy"
+          tabIndex={-1}
+          aria-hidden="true"
+          title={`${item.title} 缩略预览`}
+          onLoad={() => {
+            setLoaded(true);
+            syncIframeTheme();
+          }}
+        />
+      )}
+      <button type="button" className="thumb-trigger" aria-label={`进入 #${item.id} ${item.title} Demo 详情页`} onClick={onOpen}>
         <span className="thumb-overlay" aria-hidden="true">
           <span className="thumb-badge">进入 Demo 详情 →</span>
         </span>
@@ -58,6 +90,7 @@ interface ArchiveGalleryProps {
   items: TopicItem[];
   loading: boolean;
   error: boolean;
+  theme: ThemeMode;
   category: CategoryFilter;
   viewMode: ViewMode;
   featuredId: string | null;
@@ -75,7 +108,7 @@ interface ArchiveGalleryProps {
 }
 
 export const ArchiveGallery: React.FC<ArchiveGalleryProps> = (props) => {
-  const { sectionRef, items, loading, error, category, viewMode, featuredId, savedIds, copiedId } = props;
+  const { sectionRef, items, loading, error, theme, category, viewMode, featuredId, savedIds, copiedId } = props;
   const [stageMinHeight, setStageMinHeight] = useState<number>(496);
   const archiveStageRef = useRef<HTMLDivElement | null>(null);
 
@@ -230,6 +263,7 @@ export const ArchiveGallery: React.FC<ArchiveGalleryProps> = (props) => {
                     >
                       <CardThumbnail
                         item={item}
+                        theme={theme}
                         saved={saved}
                         onOpen={() => props.onOpenDemo(item)}
                         onToggleSave={() => props.onToggleSave(item.id)}
@@ -297,42 +331,13 @@ export const ArchiveGallery: React.FC<ArchiveGalleryProps> = (props) => {
             </div>
           </LayoutGroup>
         ) : (
-          <div className="list-view">
-            {filteredItems.map((item) => {
-              const isCopied = copiedId === `list-${item.id}`;
-              return (
-                <div key={item.id} className="list-row">
-                  <div className="list-row-main">
-                    <span className="mono-id">#{item.id} · {item.date}</span>
-                    <CategoryBadge category={item.category} />
-                    <button type="button" className="list-row-title" onClick={() => props.onOpenDemo(item)}>
-                      {item.title}
-                    </button>
-                    <span className="term-pill">{item.term}</span>
-                  </div>
-                  <div className="card-actions-left">
-                    <button className="btn btn-chip btn-sm" type="button" onClick={() => props.onOpenDrawer(item)}>
-                      四维速览
-                    </button>
-                    {item.promptRecipe && (
-                      <button
-                        className={`btn btn-surface btn-sm ${isCopied ? 'btn-copied' : ''}`}
-                        type="button"
-                        onClick={() => props.onCopyPrompt(item.promptRecipe, `list-${item.id}`)}
-                      >
-                        {isCopied ? <Check size={13} weight="bold" aria-hidden="true" /> : <Copy size={13} weight="duotone" aria-hidden="true" />}
-                        <span>{isCopied ? '已复制' : 'Prompt'}</span>
-                      </button>
-                    )}
-                    <button className="btn btn-surface btn-sm" type="button" onClick={() => props.onOpenDemo(item)}>
-                      <span>Demo</span>
-                      <ArrowRight size={13} weight="bold" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ArchiveListView
+            items={filteredItems}
+            copiedId={copiedId}
+            onOpenDemo={props.onOpenDemo}
+            onOpenDrawer={props.onOpenDrawer}
+            onCopyPrompt={props.onCopyPrompt}
+          />
         )}
       </div>
     </section>
