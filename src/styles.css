@@ -942,8 +942,10 @@ h1 {
   gap: 24px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
   .vp-tray { display: none; }
 }
 @media (max-width: 680px) {
@@ -960,6 +962,7 @@ h1 {
   border-radius: var(--rounded-lg);
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  height: 100%;
   display: flex;
   flex-direction: column;
   transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1058,7 +1061,8 @@ h1 {
 }
 
 .card-body {
-  padding: 20px 22px 22px;
+  container-type: inline-size;
+  padding: 18px 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1115,7 +1119,6 @@ h1 {
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-soft);
-  flex: 1;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -1148,12 +1151,78 @@ h1 {
 .card-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
   padding-top: 13px;
-  margin-top: 2px;
+  margin-top: auto;
   border-top: 1px solid var(--mist);
-  flex-wrap: wrap;
+}
+.card-action-btn {
+  padding: 5.5px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 4px;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.card-demo-btn {
+  margin-left: auto;
+}
+.card-stage-btn.is-featured {
+  background: rgba(213, 145, 12, 0.12);
+  color: #7c4d00;
+  border-color: rgba(213, 145, 12, 0.36);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.card-stage-btn.is-featured:hover {
+  background: rgba(213, 145, 12, 0.19);
+  border-color: rgba(213, 145, 12, 0.52);
+  color: #653d00;
+}
+[data-theme="dark"] .card-stage-btn.is-featured {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .card-stage-btn.is-featured:hover {
+  background: rgba(251, 191, 36, 0.23);
+  border-color: rgba(251, 191, 36, 0.54);
+  color: #fef3c7;
+}
+.stage-active-dot {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--flag-amber);
+  box-shadow: 0 0 0 2px rgba(213, 145, 12, 0.22);
+  flex-shrink: 0;
+}
+[data-theme="dark"] .stage-active-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
+}
+@container (max-width: 306px) {
+  .card-actions {
+    gap: 4px;
+  }
+  .card-action-btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+}
+@container (max-width: 274px) {
+  .card-actions {
+    gap: 3px;
+  }
+  .card-action-btn {
+    padding: 4.5px 5.5px;
+    font-size: 11px;
+    gap: 2.5px;
+  }
 }
 .card-actions-left { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
@@ -2159,13 +2228,7 @@ h1 {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: 20px;
-  align-items: start;
-}
-
-@media (max-width: 920px) {
-  .subpage-docs {
-    grid-template-columns: 1fr;
-  }
+  align-items: stretch;
 }
 
 .subpage-panel {
@@ -2174,9 +2237,83 @@ h1 {
   border-radius: var(--rounded-lg);
   box-shadow: var(--shadow-card);
   padding: 22px 24px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.subpage-dims-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.subpage-dims-section .dim-grid {
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+
+.subpage-dims-section .dim-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.subpage-prompt-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.subpage-prompt-section .prompt-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.subpage-prompt-section .prompt-text {
+  flex: 1;
+}
+
+.subpage-panel-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 920px) {
+  .subpage-docs {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .subpage-panel {
+    height: auto;
+  }
+
+  .subpage-dims-section,
+  .subpage-dims-section .dim-grid,
+  .subpage-prompt-section,
+  .subpage-prompt-section .prompt-box,
+  .subpage-prompt-section .prompt-text {
+    flex: 0 0 auto;
+  }
+
+  .subpage-dims-section .dim-grid {
+    grid-auto-rows: auto;
+  }
+
+  .subpage-dims-section .dim-card {
+    height: auto;
+  }
+
+  .subpage-panel-footer {
+    margin-top: 0;
+  }
 }
 
 /* Global Toast */

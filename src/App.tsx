@@ -805,7 +805,7 @@ export const App: React.FC = () => {
                 )}
 
                 {activeDemoItem.notes && (
-                  <div>
+                  <div className="subpage-dims-section">
                     <div className="drawer-label">四维体验拆解 · UI / UX / DX / AX</div>
                     <div className="dim-grid">
                       <div className="dim-card">
@@ -859,7 +859,7 @@ export const App: React.FC = () => {
                 )}
 
                 {activeDemoItem.promptRecipe && (
-                  <div>
+                  <div className="subpage-prompt-section">
                     <div className="drawer-label">AI Prompt Recipe · 直接复制给开发 AI</div>
                     <div className="prompt-box">
                       <div className="prompt-head">
@@ -881,7 +881,7 @@ export const App: React.FC = () => {
                   </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div className="subpage-panel-footer">
                   <button className="btn btn-chip btn-sm" type="button" onClick={closeDemoPage}>
                     <ArrowLeft size={13} />
                     <span>返回画廊列表</span>
@@ -1229,6 +1229,7 @@ export const App: React.FC = () => {
                         {filteredItems.map((item) => {
                           const saved = savedIds.includes(item.id);
                           const isCopied = copiedId === `card-${item.id}`;
+                          const isFeatured = featuredItem?.id === item.id;
                           return (
                             <motion.article
                               layout
@@ -1285,38 +1286,56 @@ export const App: React.FC = () => {
                                 )}
 
                                 <div className="card-actions">
-                                  <div className="card-actions-left">
-                                    <button className="btn btn-chip btn-sm" type="button" onClick={() => openDrawer(item)}>
-                                      四维速览
+                                  <button
+                                    className="btn btn-chip card-action-btn"
+                                    type="button"
+                                    onClick={() => openDrawer(item)}
+                                  >
+                                    四维速览
+                                  </button>
+                                  {item.promptRecipe && (
+                                    <button
+                                      className={`btn btn-surface card-action-btn ${isCopied ? 'btn-copied' : ''}`}
+                                      type="button"
+                                      onClick={() => copyPrompt(item.promptRecipe, `card-${item.id}`)}
+                                    >
+                                      {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                                      <span>{isCopied ? '已复制' : 'Prompt'}</span>
                                     </button>
-                                    {item.promptRecipe && (
-                                      <button
-                                        className={`btn btn-surface btn-sm ${isCopied ? 'btn-copied' : ''}`}
-                                        type="button"
-                                        onClick={() => copyPrompt(item.promptRecipe, `card-${item.id}`)}
-                                      >
-                                        {isCopied ? <Check size={13} /> : <Copy size={13} />}
-                                        <span>{isCopied ? '已复制' : 'Prompt'}</span>
-                                      </button>
-                                    )}
-                                    {items.length > 1 && featuredItem?.id !== item.id && (
-                                      <button
-                                        className="btn btn-surface btn-sm"
-                                        type="button"
-                                        onClick={() => {
+                                  )}
+                                  {items.length > 1 && (
+                                    <button
+                                      className={`btn btn-surface card-action-btn card-stage-btn ${isFeatured ? 'is-featured' : ''}`}
+                                      type="button"
+                                      aria-pressed={isFeatured}
+                                      title={
+                                        isFeatured
+                                          ? '当前正在顶部主展台预览，点击回到展台'
+                                          : `将 #${item.id} 载入顶部主展台预览`
+                                      }
+                                      onClick={() => {
+                                        if (isFeatured) {
+                                          heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                          showToast(`#${item.id} 正在顶部展台预览`);
+                                        } else {
                                           setStageLoaded(false);
                                           setFeaturedId(item.id);
                                           heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                           showToast(`已将 #${item.id} 载入顶部展台`);
-                                        }}
-                                      >
-                                        展台
-                                      </button>
-                                    )}
-                                  </div>
-                                  <button className="btn btn-surface btn-sm" type="button" onClick={() => openDemoPage(item)}>
+                                        }
+                                      }}
+                                    >
+                                      {isFeatured && <span className="stage-active-dot" aria-hidden="true" />}
+                                      <span>{isFeatured ? '展台中' : '展台'}</span>
+                                    </button>
+                                  )}
+                                  <button
+                                    className="btn btn-surface card-action-btn card-demo-btn"
+                                    type="button"
+                                    onClick={() => openDemoPage(item)}
+                                  >
                                     <span>Demo</span>
-                                    <ArrowRight size={13} />
+                                    <ArrowRight size={12} />
                                   </button>
                                 </div>
                               </div>
