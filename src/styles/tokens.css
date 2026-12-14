@@ -1,0 +1,177 @@
+/* Sketch DESIGN.md Semantic Token System (Light Default) */
+:root {
+  --primary: #151515;
+  --on-primary: #ffffff;
+
+  --halo-pink: #fc7a9b;
+  --halo-violet: #b47eee;
+  --halo-amber: #f7bd2f;
+  --halo-peach: #f8a57e;
+
+  --label-peach: #fef3c7;
+  --label-peach-ink: #92400e;
+  --label-peach-dot: #d97706;
+  --label-mint: #d1fae5;
+  --label-mint-ink: #065f46;
+  --label-mint-dot: #059669;
+  --label-sky: #dbeafe;
+  --label-sky-ink: #1e40af;
+  --label-sky-dot: #2563eb;
+  --label-b2b-dot: #52525b;
+  --flag-amber: #b45309;
+
+  /* 4D Semantic Tokens (Light Mode) */
+  --dim-ui-accent: #4f46e5;
+  --dim-ui-icon-bg: #eef2ff;
+  --dim-ui-pill-bg: #e0e7ff;
+  --dim-ui-pill-ink: #3730a3;
+  --dim-ui-border: #e0e7ff;
+  --dim-ui-grad: linear-gradient(180deg, rgba(238, 242, 255, 0.52) 0%, #ffffff 100%);
+  --dim-ui-rail-bg: rgba(79, 70, 229, 0.045);
+
+  --dim-ux-accent: #059669;
+  --dim-ux-icon-bg: #ecfdf5;
+  --dim-ux-pill-bg: #d1fae5;
+  --dim-ux-pill-ink: #065f46;
+  --dim-ux-border: #d1fae5;
+  --dim-ux-grad: linear-gradient(180deg, rgba(236, 253, 245, 0.58) 0%, #ffffff 100%);
+  --dim-ux-rail-bg: rgba(5, 150, 105, 0.045);
+
+  --dim-dx-accent: #d97706;
+  --dim-dx-icon-bg: #fffbeb;
+  --dim-dx-pill-bg: #fef3c7;
+  --dim-dx-pill-ink: #92400e;
+  --dim-dx-border: #fde68a;
+  --dim-dx-grad: linear-gradient(180deg, rgba(255, 251, 235, 0.68) 0%, #ffffff 100%);
+  --dim-dx-rail-bg: rgba(217, 119, 6, 0.05);
+
+  --dim-ax-accent: #e11d48;
+  --dim-ax-icon-bg: #fff1f2;
+  --dim-ax-pill-bg: #ffe4e6;
+  --dim-ax-pill-ink: #9f1239;
+  --dim-ax-border: #fecdd3;
+  --dim-ax-grad: linear-gradient(180deg, rgba(255, 241, 242, 0.58) 0%, #ffffff 100%);
+  --dim-ax-rail-bg: rgba(225, 29, 72, 0.045);
+
+  --canvas: #f5f5f5;
+  --canvas-soft: #fafafa;
+  --surface: #ffffff;
+  --surface-muted: #f1f1f4;
+  --surface-midnight: #131b2e;
+  --topbar-bg: rgba(245, 245, 245, 0.86);
+  --backdrop-scrim: rgba(18, 18, 20, 0.36);
+  --chip-fill: #efeff2;
+  --mist: #e8e8ec;
+  --hairline: #e5e5e8;
+  --keycap-line: #ccccd2;
+  --skel-base: #ebebee;
+  --skel-shine: #f7f7f9;
+
+  --ink: #212123;
+  --ink-soft: #4a4a4f;
+  --ink-muted: #64646c;
+
+  --btn-halo-bg: linear-gradient(180deg, #2b2b2e 0%, #151515 100%);
+  --btn-halo-ink: #ffffff;
+  --tooltip-bg: #18181b;
+  --tooltip-ink: #fafafa;
+  --toast-bg: #18181b;
+  --toast-ink: #ffffff;
+
+  --rounded-sm: 8px;
+  --rounded-md: 12px;
+  --rounded-lg: 20px;
+  --rounded-xl: 24px;
+  --rounded-full: 9999px;
+
+  --font-serif: "Fraunces", Georgia, "Songti SC", "STSong", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.12);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 36px -18px rgba(0, 0, 0, 0.16);
+  --shadow-popover: 0 14px 36px -10px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Semantic Dark Mode Tokens */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #f4f4f6;
+  --on-primary: #141518;
+
+  --label-peach: rgba(245, 158, 11, 0.16);
+  --label-peach-ink: #fde68a;
+  --label-peach-dot: #fbbf24;
+  --label-mint: rgba(16, 185, 129, 0.16);
+  --label-mint-ink: #a7f3d0;
+  --label-mint-dot: #34d399;
+  --label-sky: rgba(59, 130, 246, 0.18);
+  --label-sky-ink: #bfdbfe;
+  --label-sky-dot: #60a5fa;
+  --label-b2b-dot: #a1a1aa;
+  --flag-amber: #fbbf24;
+
+  /* 4D Semantic Tokens (Dark Mode) */
+  --dim-ui-accent: #818cf8;
+  --dim-ui-icon-bg: rgba(99, 102, 241, 0.22);
+  --dim-ui-pill-bg: rgba(129, 140, 248, 0.2);
+  --dim-ui-pill-ink: #c7d2fe;
+  --dim-ui-border: rgba(129, 140, 248, 0.24);
+  --dim-ui-grad: linear-gradient(180deg, rgba(99, 102, 241, 0.14) 0%, rgba(26, 30, 39, 0.94) 100%);
+  --dim-ui-rail-bg: rgba(99, 102, 241, 0.1);
+
+  --dim-ux-accent: #34d399;
+  --dim-ux-icon-bg: rgba(16, 185, 129, 0.2);
+  --dim-ux-pill-bg: rgba(52, 211, 153, 0.18);
+  --dim-ux-pill-ink: #a7f3d0;
+  --dim-ux-border: rgba(52, 211, 153, 0.24);
+  --dim-ux-grad: linear-gradient(180deg, rgba(16, 185, 129, 0.13) 0%, rgba(26, 30, 39, 0.94) 100%);
+  --dim-ux-rail-bg: rgba(16, 185, 129, 0.1);
+
+  --dim-dx-accent: #fbbf24;
+  --dim-dx-icon-bg: rgba(245, 158, 11, 0.2);
+  --dim-dx-pill-bg: rgba(251, 191, 36, 0.18);
+  --dim-dx-pill-ink: #fde68a;
+  --dim-dx-border: rgba(251, 191, 36, 0.24);
+  --dim-dx-grad: linear-gradient(180deg, rgba(245, 158, 11, 0.13) 0%, rgba(26, 30, 39, 0.94) 100%);
+  --dim-dx-rail-bg: rgba(245, 158, 11, 0.1);
+
+  --dim-ax-accent: #fb7185;
+  --dim-ax-icon-bg: rgba(244, 63, 94, 0.2);
+  --dim-ax-pill-bg: rgba(251, 113, 133, 0.18);
+  --dim-ax-pill-ink: #fecdd3;
+  --dim-ax-border: rgba(251, 113, 133, 0.24);
+  --dim-ax-grad: linear-gradient(180deg, rgba(244, 63, 94, 0.13) 0%, rgba(26, 30, 39, 0.94) 100%);
+  --dim-ax-rail-bg: rgba(244, 63, 94, 0.1);
+
+  --canvas: #0e1014;
+  --canvas-soft: #151820;
+  --surface: #1a1e27;
+  --surface-muted: #212632;
+  --surface-midnight: #0c1220;
+  --topbar-bg: rgba(14, 16, 20, 0.84);
+  --backdrop-scrim: rgba(4, 6, 10, 0.64);
+  --chip-fill: #252a36;
+  --mist: #2c3240;
+  --hairline: #2c313f;
+  --keycap-line: #454c5e;
+  --skel-base: #222633;
+  --skel-shine: #2c3242;
+
+  --ink: #f3f4f6;
+  --ink-soft: #c7cdd8;
+  --ink-muted: #98a1b2;
+
+  --btn-halo-bg: linear-gradient(180deg, #ffffff 0%, #e7e9ee 100%);
+  --btn-halo-ink: #141518;
+  --tooltip-bg: #f4f4f6;
+  --tooltip-ink: #141518;
+  --toast-bg: #f4f4f6;
+  --toast-ink: #141518;
+
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 36px -14px rgba(0, 0, 0, 0.72);
+  --shadow-popover: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 42px -10px rgba(0, 0, 0, 0.72);
+  --shadow-modal: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 28px 68px -12px rgba(0, 0, 0, 0.75);
+}

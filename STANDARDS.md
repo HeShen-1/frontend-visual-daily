@@ -11,7 +11,7 @@
 - 禁止引入新的第三方图标库；历史遗留的 `lucide-react` 已在**阶段 2** 彻底迁移并移除。
 
 ### 1.2 响应式断点
-全站 CSS 统一采用 **4 档标准断点**，禁止零散发明任意像素阈值：
+全站 CSS 统一采用 **4 档标准断点**，禁止零散发明任意像素阈值（已由 `src/styles/styles.test.ts` 自动化门禁强制校验）：
 
 | 断点档位 | 媒体查询条件 | 典型目标视口 |
 | --- | --- | --- |
@@ -35,7 +35,9 @@
 
 ### 2.1 画廊卡片真实缩略图与可视区按需挂载
 - 画廊归档卡片保留真实可渲染的 `demo.html?thumb=1` `iframe` 缩略图，避免静态截图与实际交互效果脱节。
-- 为防止期数增长后同屏挂载过多 `iframe` 引发内存与渲染卡顿，**阶段 3** 将引入基于 `IntersectionObserver` 的可视区按需挂载与离屏回收机制（含合理的 `rootMargin` 预热缓冲）。
+- 已在**阶段 3** 落地基于 `IntersectionObserver` 的 `src/hooks/useInViewport.ts`（默认 `rootMargin: '280px 0px'` 提前预热，无 `IntersectionObserver` 环境自动降级返回 `true`）：
+  - `CardThumbnail` 仅在卡片进入可视区附近（`inViewport === true`）时挂载 `<iframe>`，离开可视区后自动卸载 `<iframe>` 并回落至轻量骨架占位（`thumb-skeleton`），确保归档扩展至 50～100 期时页面始终只保留极少数活跃 `iframe`。
+  - 缩略图首次挂载时使用当前 `theme` 快照拼装 `src="${item.demoPath}?thumb=1&theme=${mountTheme}"`（切换主题时不变更 `src` 以杜绝重载闪烁），并在 `onLoad` 及后续主题变化时通过 `postMessage({ type: 'fvd-theme', theme }, '*')` 无闪烁同步深浅色。
 
 ### 2.2 跑马灯数据驱动
 - 顶部前端工艺概念跑马灯（`CraftMarquee`）由 `topics.json` 动态驱动生成，点击任意词条均保证命中 ≥1 期内容（**阶段 2** 已实施）。
@@ -51,14 +53,24 @@
 ## 3. DX 标准（可维护性与自动化门禁）
 
 ### 3.1 代码模块化拆分
-- `src/App.tsx` 与 `src/styles.css` 须按领域与视图边界模块化拆分为独立组件、Hooks 与样式分片。
-- **单文件行数上限：`<= 350` 行**（`App.tsx` 模块化拆分已在**阶段 2** 完成，`styles.css` 模块化分片在**阶段 3** 执行，新文件即刻遵守）。
+- `src/App.tsx` 与原单文件 `src/styles.css` 均已按领域与视图边界模块化拆分为独立组件、Hooks 与样式分片。
+- **TypeScript / React 单文件行数上限：`<= 350` 行**（`App.tsx` 模块化拆分已在**阶段 2** 完成，新增组件与 Hooks 均须遵守）。
+- **样式模块化分片（`src/styles/`）**：已在**阶段 3** 拆分为 9 个语义模块，通过 `src/styles/index.css` 按确定层叠顺序导入：
+  1. `tokens.css`：浅色/深色主题令牌、四维语义色板、圆角与阴影令牌
+  2. `base.css`：Reset、字体、容器、通用按钮/徽章/骨架屏、`:focus-visible`
+  3. `topbar.css`：顶栏、Glass Dock、Radix Tooltip、滚动进度条、排期气泡、跑马灯
+  4. `stage.css`：Hero 展台、Demo 详情页头部与导航、视口切换器、`iframe` 舞台
+  5. `docs.css`：四维体验拆解、公式胶囊链、DO/DON'T 状态胶囊、折叠 Prompt 卡
+  6. `gallery.css`：归档头、分类筛选条、Bento 卡片网格、缩略图、List 名录视图、空态
+  7. `overlays.css`：命令搜索弹窗、四维速览抽屉、全局 Toast
+  8. `footer.css`：多栏编辑风底栏
+  9. `motion-a11y.css`：`prefers-reduced-motion` 全局动效与无障碍降级
 
 ### 3.2 自动化三道质量门禁
 本地开发提交前与 GitHub Actions PR/Main CI 均须完整通过 `npm run check`，依次执行三道门禁：
 
 1. **`npm run validate:topics`**：校验 `topics.json` 数据契约、字段字数红线、路径存在性以及所有期数 `demo.html` 的单文件自包含契约。
-2. **`npm test`**（`vitest run`）：运行核心格式化与解析单测，以及基于真实 `topics.json` 的全量解析回归测试。
+2. **`npm test`**（`vitest run`）：运行核心格式化与解析单测、跑马灯与检索 100% 命中回归测试、以及 `src/styles/styles.test.ts` CSS 模块结构与 4 档断点门禁测试。
 3. **`npm run build`**（`tsc -b && vite build`）：TypeScript 严格类型检查与生产构建打包校验。
 
 ---
@@ -124,4 +136,4 @@
 | --- | --- | --- | --- |
 | **阶段 1** | 标准文档入库 + 自动化质量门禁与单测 + 核心 Bug 修复 | 沉淀 `STANDARDS.md`；落地 `validate-topics.mjs`、`vitest` 单测与 `npm run check`；修复 `ResizeObserver` 泄漏与系统暗色偏好同步、清理 `public/demo-controls.css`；升级 GitHub Actions PR 校验门禁 | **已完成** |
 | **阶段 2** | 架构模块化拆分 + 图标统一 + 无障碍加固 + 跑马灯数据驱动 | 按 `<= 350` 行拆分 `App.tsx` 为独立 Hooks 与视图组件；全站迁移至 `@phosphor-icons/react` 并移除 `lucide-react`；跑马灯基于 `topics.json` 数据驱动；补齐 `<MotionConfig reducedMotion="user">`、`useFocusTrap` 与消除卡片缩略图非法嵌套交互元素 | **已完成** |
-| **阶段 3** | 样式模块化拆分 + 画廊可视区按需挂载与体验精修 | `styles.css` 按域拆分为 Tokens / 组件分片；卡片缩略图 `iframe` 接入 `IntersectionObserver` 可视区按需挂载/回收；性能与交互边界回归验收 | **待执行** |
+| **阶段 3** | 样式模块化拆分 + 画廊可视区按需挂载与体验精修 | `styles.css` 按域拆分为 `src/styles/` 9 大模块并收敛为 4 档统一断点；新增 `useInViewport` 实现卡片缩略图 `iframe` 可视区按需挂载/回收与深浅色 `postMessage` 无闪烁联动；补齐 CSS 断点自动化门禁测试 | **已完成** |

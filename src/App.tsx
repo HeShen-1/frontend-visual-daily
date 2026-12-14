@@ -223,6 +223,7 @@ export const App: React.FC = () => {
               items={items}
               loading={loading}
               error={error}
+              theme={theme}
               category={nav.category}
               viewMode={viewMode}
               featuredId={featuredItem?.id ?? null}

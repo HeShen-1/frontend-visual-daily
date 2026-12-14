@@ -1,0 +1,357 @@
+/* Topbar (Icon-Only Action Dock + Bespoke Brand Mark) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.25px;
+}
+
+.brand-icon-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: block;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand:hover .brand-icon-img {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.brand-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: var(--chip-fill);
+  padding: 2px 7px;
+  border-radius: var(--rounded-full);
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Topbar Prism Scroll Progress Bar */
+.topbar-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, #f7bd2f 0%, #f8a57e 34%, #fc7a9b 68%, #b47eee 100%);
+  box-shadow: 0 1px 8px rgba(252, 122, 155, 0.32);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Unified Phosphor Duotone Glass Dock */
+.glass-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 8px -2px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .glass-dock {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 18px -6px rgba(0, 0, 0, 0.55);
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--hairline);
+  margin: 0 3px;
+}
+
+.dock-item {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: color 150ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dock-item:active { transform: scale(0.92); }
+
+.dock-hover-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--chip-fill);
+  z-index: -1;
+}
+
+/* Semantic Duotone Hover & Active Accents */
+.dock-amber { color: #b77508; }
+[data-theme="dark"] .dock-amber { color: #fbbf24; }
+.dock-amber:hover { color: #925c04; }
+[data-theme="dark"] .dock-amber:hover { color: #fcd34d; }
+
+.dock-indigo { color: #3b4fd8; }
+[data-theme="dark"] .dock-indigo { color: #93c5fd; }
+.dock-indigo:hover { color: #2b3bb8; }
+
+.dock-violet { color: #7c3aed; }
+[data-theme="dark"] .dock-violet { color: #fbbf24; }
+
+.dock-neutral { color: var(--ink); }
+
+.dock-item.is-active {
+  background: var(--primary);
+  color: var(--on-primary) !important;
+}
+
+/* Radix UI Tooltip + Crisp 3D Keycaps */
+@keyframes tooltipIn {
+  from { opacity: 0; transform: translateY(-3px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.radix-tooltip {
+  z-index: 100;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 7px 11px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.12);
+  animation: tooltipIn 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+}
+
+.radix-tooltip-arrow { fill: var(--tooltip-bg); }
+
+.kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kbd-plus {
+  font-size: 11px;
+  opacity: 0.65;
+  font-family: var(--font-mono);
+}
+
+.kbd-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: inherit;
+}
+
+[data-theme="dark"] .radix-tooltip .kbd-cap {
+  background: rgba(20, 21, 24, 0.1);
+  border-color: rgba(20, 21, 24, 0.24);
+  box-shadow: 0 1px 0 rgba(20, 21, 24, 0.18);
+}
+
+/* Seamless Infinite Craft Marquee Strip */
+.marquee-bar {
+  background: var(--canvas-soft);
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.marquee-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 9px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+@keyframes fvd-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fvd-marquee 38s linear infinite;
+}
+
+.marquee-bar:hover .marquee-track,
+.marquee-bar:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+}
+
+.marquee-pill {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink-soft);
+  padding: 4px 12px;
+  border-radius: var(--rounded-full);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease, transform 130ms ease, background-color 150ms ease;
+}
+
+.marquee-pill:hover {
+  border-color: var(--keycap-line);
+  color: var(--ink);
+  background: var(--canvas-soft);
+  transform: translateY(-1px);
+}
+
+.marquee-icon {
+  display: inline-flex;
+  color: var(--flag-amber);
+}
+
+.marquee-en {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 11.5px;
+}
+
+.marquee-sep { opacity: 0.45; }
+.marquee-zh { color: var(--ink-muted); }
+
+/* Schedule Popover (Alarm Clock Details) */
+.schedule-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 300px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-popover);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sched-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sched-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sched-countdown {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--flag-amber);
+  background: var(--label-peach);
+  padding: 2px 8px;
+  border-radius: var(--rounded-full);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.sched-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+}
+
+.sched-day {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .topbar-inner { padding: 0 16px; }
+}
