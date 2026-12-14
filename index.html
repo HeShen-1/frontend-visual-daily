@@ -9,10 +9,16 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <script>
     (function () {
+      var saved = null;
       try {
-        var saved = localStorage.getItem('fvd-theme');
-        if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        saved = localStorage.getItem('fvd-theme');
       } catch (e) {}
+      var prefersDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
