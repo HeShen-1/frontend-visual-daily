@@ -1,0 +1,127 @@
+# Frontend Visual Daily 项目标准 V1
+
+本文档是 `frontend-visual-daily`（前端每日视觉画廊）的工程与设计基线规范。所有新期数内容产出、画廊主站迭代与 Pull Request 均须遵守本标准，并接受自动化质量门禁（`npm run check`）校验。
+
+---
+
+## 1. UI 标准（视觉与一致性）
+
+### 1.1 图标体系
+- **全站统一使用 `@phosphor-icons/react`**，按界面语义统一权重（导航/功能区优先 `duotone` 或 `regular`，高强调状态可使用 `fill`）。
+- 禁止引入新的第三方图标库；现有历史遗留的 `lucide-react` 依赖计划在**阶段 2** 彻底迁移并移除。
+
+### 1.2 响应式断点
+全站 CSS 统一采用 **4 档标准断点**，禁止零散发明任意像素阈值：
+
+| 断点档位 | 媒体查询条件 | 典型目标视口 |
+| --- | --- | --- |
+| 宽屏收窄 | `@media (max-width: 1200px)` | 小屏笔记本 / 横屏大平板 |
+| 平板视图 | `@media (max-width: 960px)` | 平板竖屏 / 双栏退化 |
+| 移动宽屏 | `@media (max-width: 720px)` | 大屏手机 / 单栏画廊 |
+| 紧凑手机 | `@media (max-width: 480px)` | 小屏手机 / 极简工具栏 |
+
+### 1.3 Design Tokens 模块化
+- 色彩、层级海拔（Elevation）、圆角、字阶、缓动曲线与玻璃拟态参数须收敛至集中管理的 Design Tokens（与根目录 `DESIGN.md` 视觉语言保持一致）。
+- 组件样式禁止散落硬编码魔法色值；暗色主题通过 `[data-theme="dark"]` 覆写语义 Token 实现。
+
+### 1.4 深浅色主题同步机制
+- 首屏解析优先级严格遵循：**`localStorage.getItem('fvd-theme')` > `window.matchMedia('(prefers-color-scheme: dark)')` > 默认浅色**。
+- `index.html` 头部内联脚本与 React 应用初始状态必须保持完全一致，杜绝首屏浅深色闪烁（FOUC）。
+- 切换主题时，必须同步更新 `document.documentElement[data-theme]`、持久化至 `localStorage`，并通过 `postMessage({ type: 'fvd-theme', theme }, '*')` 通知所有当前可见的演示 `iframe`。
+
+---
+
+## 2. UX 标准（交互性能与稳定性）
+
+### 2.1 画廊卡片真实缩略图与可视区按需挂载
+- 画廊归档卡片保留真实可渲染的 `demo.html?thumb=1` `iframe` 缩略图，避免静态截图与实际交互效果脱节。
+- 为防止期数增长后同屏挂载过多 `iframe` 引发内存与渲染卡顿，**阶段 3** 将引入基于 `IntersectionObserver` 的可视区按需挂载与离屏回收机制（含合理的 `rootMargin` 预热缓冲）。
+
+### 2.2 跑马灯数据驱动
+- 顶部前端工艺概念跑马灯（`CraftMarquee`）需由 `topics.json`（及扩展元数据）动态驱动生成，消除写死静态列表与新增期数脱节的问题（**阶段 2** 实施）。
+
+### 2.3 Observer 与 Timer 零泄漏
+- 任何 `ResizeObserver`、`IntersectionObserver`、`MutationObserver`、`setInterval`、`setTimeout` 与全局事件监听器，必须在以下时机严格清理（`disconnect()` / `clearInterval()` / `removeEventListener()`）：
+  1. 关联目标元素或 `iframe` 重新加载（`onLoad`）之前；
+  2. 当前展示期数、视图或路由状态切换时；
+  3. 组件卸载（`useEffect` cleanup）时。
+
+---
+
+## 3. DX 标准（可维护性与自动化门禁）
+
+### 3.1 代码模块化拆分
+- `src/App.tsx` 与 `src/styles.css` 须按领域与视图边界模块化拆分为独立组件、Hooks 与样式分片。
+- **单文件行数上限：`<= 350` 行**（重构拆分在**阶段 2** 执行，新文件即刻遵守）。
+
+### 3.2 自动化三道质量门禁
+本地开发提交前与 GitHub Actions PR/Main CI 均须完整通过 `npm run check`，依次执行三道门禁：
+
+1. **`npm run validate:topics`**：校验 `topics.json` 数据契约、字段字数红线、路径存在性以及所有期数 `demo.html` 的单文件自包含契约。
+2. **`npm test`**（`vitest run`）：运行核心格式化与解析单测，以及基于真实 `topics.json` 的全量解析回归测试。
+3. **`npm run build`**（`tsc -b && vite build`）：TypeScript 严格类型检查与生产构建打包校验。
+
+---
+
+## 4. AX 标准（无障碍与包容性体验）
+
+### 4.1 弹窗与抽屉焦点管理
+- 命令面板搜索弹窗与四维速览抽屉打开时，必须将焦点移入对话容器内部并实施**焦点陷阱（Focus Trap）**（`Tab` / `Shift+Tab` 循环在容器内）。
+- 关闭弹窗或抽屉（`Esc`、点击遮罩或关闭按钮）后，必须将焦点精确**归还**至触发打开的元素（**阶段 2/3** 全面补齐）。
+
+### 4.2 减弱动效尊重
+- 主站应用根节点须包裹 `<MotionConfig reducedMotion="user">`（**阶段 2** 落地），与 CSS `@media (prefers-reduced-motion: reduce)` 共同响应系统级减弱动效偏好。
+
+### 4.3 合法语义嵌套
+- 严禁出现非法嵌套交互元素（如在 `role="button"` 容器内部嵌套原生 `<button>` 或 `<a>`）。卡片点击区域与收藏等独立操作按钮应通过平级定位或覆盖层分离语义结构（**阶段 2** 改造）。
+
+---
+
+## 5. 单期 `demo.html` 自包含契约
+
+每一期位于 `issues/<id>-<slug>/demo.html` 的交互小样必须满足以下硬性契约：
+
+1. **单文件完全自包含**：
+   - 所有交互样式、控件皮肤与脚本内联在同一 `demo.html` 文件中，离线直接双击打开亦可完整运行。
+   - **禁止外链本地或第三方组件 CSS**（严禁引用 `demo-controls.css` 或外部 UI 框架样式表）；仅允许引入 Google Fonts 字体样式表（`fonts.googleapis.com`）。
+2. **嵌入与缩略图模式支持**：
+   - 支持 `?embed=1`：隐藏独立页顶栏、收敛外边距以适配画廊主展台与详情页无缝嵌入。
+   - 支持 `?thumb=1`：在 `embed` 基础上隐藏参数控制栏、铺满展示核心视觉区，作为画廊卡片实时缩略图。
+3. **深浅色主题联动**：
+   - 支持 URL 参数 `?theme=dark` 与 `localStorage`（`fvd-theme`）初始化暗色态。
+   - 监听 `window.addEventListener('message', ...)` 并响应 `{ type: 'fvd-theme', theme: 'light' | 'dark' }` 消息实时切换主题。
+4. **精致自定义控件**：
+   - 禁用浏览器默认丑陋的原生 `input[type="range"]` 与 `input[type="checkbox"]` 外观，须提供自定义轨道、滑块及 `:focus-visible` 焦点态。
+5. **减弱动效降级**：
+   - 必须包含 `@media (prefers-reduced-motion: reduce)` 样式或等效降级逻辑，关闭非必要过渡与持续动画。
+
+---
+
+## 6. `topics.json` 字段字数与格式规范
+
+`topics.json` 作为每日视觉画廊的唯一索引源，由 `scripts/validate-topics.mjs` 强制校验以下红线（所有已发布期数必须 100% 通过）：
+
+| 字段 | 类型与格式要求 | 硬性长度 / 数量限制 | 说明 |
+| --- | --- | --- | --- |
+| `id` | 字符串 `/^\d{3}$/`，全局唯一 | 固定 3 位数字 | 如 `"001"`、`"004"` |
+| `date` | 合法日期字符串 `YYYY-MM-DD` | 固定 10 字符 | 须为真实日历日期 |
+| `category` | 枚举值 | 4 选 1 | 仅限 `'视觉质感'`、`'微交互与动效'`、`'布局与结构'`、`'B端实战'` |
+| `title` | 非空中文/双语标题 | `2 ~ 12` 字符 | 卡片与详情页主标题 |
+| `term` | 非空核心英文/技术术语 | `1 ~ 22` 字符 | 如 `backdrop-filter`、`Layered Shadow` |
+| `summary` | 非空一句话价值提炼 | `1 ~ 36` 字符 | 严控单行/双行溢出 |
+| `principle` | 非空核心公式链（推荐 `A = B + C；切忌…`） | `20 ~ 96` 字符 | 配合 `parsePrinciple` 渲染公式胶囊与避坑提示 |
+| `notes.{ui,ux,dx,ax}` | 四个维度均必填；中文/英文分号分隔（忽略括号与反引号内分号） | **1 句金句（`<= 20` 字符）+ `1 ~ 2` 条要点（每条 `<= 36` 字符）**；单维总长 `<= 76` 字符 | 与 `parseDimensionStructured` 卡片/抽屉等高排布严格对齐 |
+| `usage.{good,avoid}` | 均必填；顿号/分号分隔 | 单项总长 `<= 48` 字符；分隔后 `2 ~ 5` 项 | 渲染为 DO / DON'T 胶囊 |
+| `tags` | 字符串数组 | `2 ~ 4` 项，不区分大小写去重，单标签 `<= 20` 字符 | 用于卡片标签与快捷检索 |
+| `promptRecipe` | 非空可直接复制给 AI 的实战指令 | `80 ~ 320` 字符 | 信息密实、含关键 CSS/无障碍约束 |
+| `demoPath` / `docPath` | 相对仓库根目录路径 | 文件必须真实存在 | `demoPath` 指向单期 `demo.html`，`docPath` 指向 `README.md` |
+
+---
+
+## 7. 三阶段优化路线图
+
+| 阶段 | 主题 | 核心目标 | 当前状态 |
+| --- | --- | --- | --- |
+| **阶段 1** | 标准文档入库 + 自动化质量门禁与单测 + 核心 Bug 修复 | 沉淀 `STANDARDS.md`；落地 `validate-topics.mjs`、`vitest` 单测与 `npm run check`；修复 `ResizeObserver` 泄漏与系统暗色偏好同步、清理 `public/demo-controls.css`；升级 GitHub Actions PR 校验门禁 | **进行中** |
+| **阶段 2** | 架构模块化拆分 + 图标统一 + 无障碍加固 | 按 `<= 350` 行拆分 `App.tsx` 与 `styles.css`；全站迁移至 `@phosphor-icons/react` 并移除 `lucide-react`；跑马灯数据驱动；补齐 `<MotionConfig reducedMotion="user">` 与消除非法嵌套交互元素 | **待执行** |
+| **阶段 3** | 画廊可视区按需挂载与体验精修 | 卡片缩略图 `iframe` 接入 `IntersectionObserver` 可视区按需挂载/回收；完善弹窗与抽屉焦点陷阱及焦点归还；性能与交互边界回归验收 | **待执行** |

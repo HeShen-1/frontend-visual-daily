@@ -127,6 +127,24 @@ const CardThumbnail: React.FC<{
   );
 };
 
+function getInitialTheme(): 'light' | 'dark' {
+  if (document.documentElement.getAttribute('data-theme') === 'dark') return 'dark';
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem('fvd-theme');
+  } catch {}
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    return 'dark';
+  }
+  if (saved === 'light') return 'light';
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    return 'dark';
+  }
+  return 'light';
+}
+
 export const App: React.FC = () => {
   const { scrollYProgress } = useScroll();
   const progressScaleX = useSpring(scrollYProgress, {
@@ -139,9 +157,7 @@ export const App: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
-  );
+  const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('bento');
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
@@ -180,6 +196,8 @@ export const App: React.FC = () => {
 
   const stageFrameRef = useRef<HTMLIFrameElement | null>(null);
   const subFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const heroResizeObserverRef = useRef<ResizeObserver | null>(null);
+  const subResizeObserverRef = useRef<ResizeObserver | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const dockWrapRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -230,6 +248,28 @@ export const App: React.FC = () => {
   const syncSubFrameHeight = useCallback(() => {
     setSubFrameHeight(measureEmbeddedHeight(subFrameRef.current, 486));
   }, []);
+
+  const disconnectHeroResizeObserver = useCallback(() => {
+    heroResizeObserverRef.current?.disconnect();
+    heroResizeObserverRef.current = null;
+  }, []);
+
+  const disconnectSubResizeObserver = useCallback(() => {
+    subResizeObserverRef.current?.disconnect();
+    subResizeObserverRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      disconnectHeroResizeObserver();
+    };
+  }, [featuredId, stageReloadKey, activeDemoId, disconnectHeroResizeObserver]);
+
+  useEffect(() => {
+    return () => {
+      disconnectSubResizeObserver();
+    };
+  }, [activeDemoId, subStageReloadKey, disconnectSubResizeObserver]);
 
   /* Drill down into In-App Demo Sub-Page (same tab, resets viewport to desktop full width) */
   const openDemoPage = useCallback(
@@ -793,11 +833,13 @@ export const App: React.FC = () => {
                       setSubStageLoaded(true);
                       subFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
                       syncSubFrameHeight();
+                      disconnectSubResizeObserver();
                       try {
                         const pageEl = subFrameRef.current?.contentDocument?.querySelector('.page');
                         if (pageEl && 'ResizeObserver' in window) {
                           const ro = new ResizeObserver(() => syncSubFrameHeight());
                           ro.observe(pageEl);
+                          subResizeObserverRef.current = ro;
                         }
                       } catch {}
                     }}
@@ -998,11 +1040,13 @@ export const App: React.FC = () => {
                           setStageLoaded(true);
                           stageFrameRef.current?.contentWindow?.postMessage({ type: 'fvd-theme', theme }, '*');
                           syncHeroFrameHeight();
+                          disconnectHeroResizeObserver();
                           try {
                             const pageEl = stageFrameRef.current?.contentDocument?.querySelector('.page');
                             if (pageEl && 'ResizeObserver' in window) {
                               const ro = new ResizeObserver(() => syncHeroFrameHeight());
                               ro.observe(pageEl);
+                              heroResizeObserverRef.current = ro;
                             }
                           } catch {}
                         }}
