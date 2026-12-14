@@ -1,19 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useScroll, useSpring } from 'motion/react';
 import {
-  Accessibility,
   ArrowLeft,
   ArrowRight,
   Bookmark,
   Check,
-  Code2,
   Copy,
   ExternalLink,
   LayoutGrid,
   List,
   Monitor,
-  MousePointerClick,
-  Palette,
   RotateCw,
   Search,
   Smartphone,
@@ -26,6 +22,7 @@ import { TopbarDock } from './components/TopbarDock';
 import { CraftMarquee } from './components/CraftMarquee';
 import { SiteFooter } from './components/SiteFooter';
 import { QuickDrawerBody } from './components/QuickDrawerBody';
+import { DemoDetailDocs } from './components/DemoDetailDocs';
 import type { CategoryFilter, TopicItem, TopicsPayload, ViewMode, ViewportMode } from './types';
 
 const CATEGORIES: { key: CategoryFilter; label: string }[] = [
@@ -46,6 +43,13 @@ function catClass(cat: string): string {
   if (cat === '布局与结构') return 'cat-pill cat-layout';
   return 'cat-pill cat-b2b';
 }
+
+const CategoryBadge: React.FC<{ category: string }> = ({ category }) => (
+  <span className={catClass(category)}>
+    <span className="cat-dot" aria-hidden="true" />
+    <span>{category}</span>
+  </span>
+);
 
 function getCountdownToNext9AM(): string {
   const now = new Date();
@@ -110,10 +114,11 @@ const CardThumbnail: React.FC<{
         type="button"
         className={`card-bookmark-fab ${saved ? 'saved' : ''}`}
         aria-label={saved ? '取消收藏' : '收藏本期'}
+        aria-pressed={saved}
         title={saved ? '取消收藏' : '收藏本期'}
         onClick={onToggleSave}
       >
-        <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} />
+        <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
       </button>
       <div className="thumb-overlay">
         <span className="thumb-badge">进入 Demo 详情 →</span>
@@ -666,24 +671,27 @@ export const App: React.FC = () => {
                   className={`stage-mini-icon-btn ${savedIds.includes(activeDemoItem.id) ? 'bookmarked' : ''}`}
                   title={savedIds.includes(activeDemoItem.id) ? '取消收藏' : '收藏本期'}
                   aria-label={savedIds.includes(activeDemoItem.id) ? '取消收藏' : '收藏本期'}
+                  aria-pressed={savedIds.includes(activeDemoItem.id)}
                   onClick={() => toggleSave(activeDemoItem.id)}
                 >
-                  <Bookmark size={14} fill={savedIds.includes(activeDemoItem.id) ? 'currentColor' : 'none'} />
+                  <Bookmark size={14} fill={savedIds.includes(activeDemoItem.id) ? 'currentColor' : 'none'} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* Sub-page Title & Primary Prompt CTA */}
+            {/* Slim Sub-page Title & Primary Prompt CTA */}
             <div className="subpage-head">
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <div className="subpage-head-main">
+                <div className="subpage-meta-row">
                   <span className="mono-id">
                     #{activeDemoItem.id} · {activeDemoItem.date}
                   </span>
-                  <span className={catClass(activeDemoItem.category)}>{activeDemoItem.category}</span>
+                  <CategoryBadge category={activeDemoItem.category} />
                 </div>
-                <h1 className="subpage-title">{activeDemoItem.title}</h1>
-                <div className="featured-term">{activeDemoItem.term}</div>
+                <div className="subpage-title-row">
+                  <h1 className="subpage-title">{activeDemoItem.title}</h1>
+                  <span className="term-pill term-pill-lg">{activeDemoItem.term}</span>
+                </div>
                 <p className="subpage-summary">{activeDemoItem.summary}</p>
               </div>
 
@@ -694,7 +702,11 @@ export const App: React.FC = () => {
                     type="button"
                     onClick={() => copyPrompt(activeDemoItem.promptRecipe, `sub-${activeDemoItem.id}`)}
                   >
-                    {copiedId === `sub-${activeDemoItem.id}` ? <Check size={15} /> : <Copy size={15} />}
+                    {copiedId === `sub-${activeDemoItem.id}` ? (
+                      <Check size={15} aria-hidden="true" />
+                    ) : (
+                      <Copy size={15} aria-hidden="true" />
+                    )}
                     <span>{copiedId === `sub-${activeDemoItem.id}` ? '已复制 AI Prompt' : '一键复制 AI Prompt'}</span>
                   </button>
                 </div>
@@ -706,7 +718,7 @@ export const App: React.FC = () => {
               <div className="featured-bar">
                 <div className="featured-meta">
                   <span className="mono-id">INTERACTIVE STAGE</span>
-                  <span className="featured-term">可直接拖动下方参数或切换视口宽度体验</span>
+                  <span className="featured-term">拖动参数或切换视口体验实时效果</span>
                 </div>
 
                 <div className="featured-controls">
@@ -794,110 +806,14 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Full 4D Breakdown + Usage Boundaries + AI Prompt Recipe inline on Sub-Page */}
-            <div className="subpage-docs">
-              <div className="subpage-panel">
-                {activeDemoItem.principle && (
-                  <div>
-                    <div className="drawer-label">核心原理一句话</div>
-                    <div className="principle-box">{activeDemoItem.principle}</div>
-                  </div>
-                )}
-
-                {activeDemoItem.notes && (
-                  <div className="subpage-dims-section">
-                    <div className="drawer-label">四维体验拆解 · UI / UX / DX / AX</div>
-                    <div className="dim-grid">
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <Palette size={13} /> UI · 视觉层次
-                        </span>
-                        <p className="dim-text">{activeDemoItem.notes.ui || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <MousePointerClick size={13} /> UX · 交互体验
-                        </span>
-                        <p className="dim-text">{activeDemoItem.notes.ux || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <Code2 size={13} /> DX · 实现与令牌
-                        </span>
-                        <p className="dim-text">{activeDemoItem.notes.dx || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge">
-                          <Accessibility size={13} /> AX · 无障碍与性能
-                        </span>
-                        <p className="dim-text">{activeDemoItem.notes.ax || '-'}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="subpage-panel">
-                {activeDemoItem.usage && (activeDemoItem.usage.good || activeDemoItem.usage.avoid) && (
-                  <div>
-                    <div className="drawer-label">适用场景与避坑边界</div>
-                    <div className="dim-grid">
-                      <div className="dim-card">
-                        <span className="dim-badge" style={{ color: 'var(--label-mint-ink)' }}>
-                          ✓ 适合场景
-                        </span>
-                        <p className="dim-text">{activeDemoItem.usage.good || '-'}</p>
-                      </div>
-                      <div className="dim-card">
-                        <span className="dim-badge" style={{ color: '#e11d48' }}>
-                          ✕ 避免滥用
-                        </span>
-                        <p className="dim-text">{activeDemoItem.usage.avoid || '-'}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeDemoItem.promptRecipe && (
-                  <div className="subpage-prompt-section">
-                    <div className="drawer-label">AI Prompt Recipe · 直接复制给开发 AI</div>
-                    <div className="prompt-box">
-                      <div className="prompt-head">
-                        <span className="prompt-head-meta">
-                          <span>prompt-recipe.txt</span>
-                          <span style={{ opacity: 0.55 }}>· {activeDemoItem.promptRecipe.length} chars</span>
-                        </span>
-                        <button
-                          className={`btn btn-surface btn-sm ${copiedId === `subbox-${activeDemoItem.id}` ? 'btn-copied' : ''}`}
-                          type="button"
-                          onClick={() => copyPrompt(activeDemoItem.promptRecipe, `subbox-${activeDemoItem.id}`)}
-                        >
-                          {copiedId === `subbox-${activeDemoItem.id}` ? <Check size={13} /> : <Copy size={13} />}
-                          <span>{copiedId === `subbox-${activeDemoItem.id}` ? '已复制' : '复制 Prompt'}</span>
-                        </button>
-                      </div>
-                      <p className="prompt-text">{activeDemoItem.promptRecipe}</p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="subpage-panel-footer">
-                  <button className="btn btn-chip btn-sm" type="button" onClick={closeDemoPage}>
-                    <ArrowLeft size={13} />
-                    <span>返回画廊列表</span>
-                  </button>
-                  <a
-                    className="btn btn-surface btn-sm"
-                    href={`${REPO_BLOB_BASE}${activeDemoItem.docPath}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>查看 GitHub Markdown 原文</span>
-                    <ExternalLink size={13} />
-                  </a>
-                </div>
-              </div>
-            </div>
+            {/* Redesigned Equal-Height 4D Breakdown + DO/DON'T Capsules + Collapsible Prompt */}
+            <DemoDetailDocs
+              item={activeDemoItem}
+              copied={copiedId === `subbox-${activeDemoItem.id}`}
+              onCopyPrompt={() => copyPrompt(activeDemoItem.promptRecipe, `subbox-${activeDemoItem.id}`)}
+              onBackToGallery={closeDemoPage}
+              docUrl={`${REPO_BLOB_BASE}${activeDemoItem.docPath}`}
+            />
           </motion.section>
         ) : (
           /* ================= MAIN GALLERY VIEW ================= */
@@ -915,14 +831,14 @@ export const App: React.FC = () => {
                     <br />
                     看懂质感，直接复用。
                   </h1>
-                  <p className="hero-sub">收录可交互视觉小样、四维体验拆解与 AI Prompt Recipe。点开即玩，复制即用。</p>
+                  <p className="hero-sub">交互小样、四维拆解与 AI Prompt，点开即玩，复制即用。</p>
                 </div>
 
                 {featuredItem && (
                   <div className="hero-actions">
                     <button className="btn btn-halo" type="button" onClick={() => openDemoPage(featuredItem)}>
                       <span>进入本期 Demo</span>
-                      <ArrowRight size={15} />
+                      <ArrowRight size={15} aria-hidden="true" />
                     </button>
                     {featuredItem.promptRecipe && (
                       <button
@@ -930,7 +846,11 @@ export const App: React.FC = () => {
                         type="button"
                         onClick={() => copyPrompt(featuredItem.promptRecipe, `hero-${featuredItem.id}`)}
                       >
-                        {copiedId === `hero-${featuredItem.id}` ? <Check size={15} /> : <Copy size={15} />}
+                        {copiedId === `hero-${featuredItem.id}` ? (
+                          <Check size={15} aria-hidden="true" />
+                        ) : (
+                          <Copy size={15} aria-hidden="true" />
+                        )}
                         <span>{copiedId === `hero-${featuredItem.id}` ? '已复制 Prompt' : '复制本期 AI Prompt'}</span>
                       </button>
                     )}
@@ -944,9 +864,10 @@ export const App: React.FC = () => {
                     {featuredItem ? (
                       <>
                         <span className="mono-id">#{featuredItem.id}</span>
+                        <CategoryBadge category={featuredItem.category} />
                         <span className="featured-title">{featuredItem.title}</span>
-                        <span className={catClass(featuredItem.category)}>{featuredItem.category}</span>
-                        <span className="featured-term">{featuredItem.term}</span>
+                        <span className="term-pill">{featuredItem.term}</span>
+                        <span className="featured-summary">{featuredItem.summary}</span>
                       </>
                     ) : (
                       <span className="skel" style={{ width: 200, height: 18, display: 'inline-block' }} />
@@ -1037,13 +958,14 @@ export const App: React.FC = () => {
                         className={`stage-mini-icon-btn ${savedIds.includes(featuredItem.id) ? 'bookmarked' : ''}`}
                         title={savedIds.includes(featuredItem.id) ? '取消收藏' : '收藏本期'}
                         aria-label={savedIds.includes(featuredItem.id) ? '取消收藏' : '收藏本期'}
+                        aria-pressed={savedIds.includes(featuredItem.id)}
                         onClick={() => toggleSave(featuredItem.id)}
                       >
-                        <Bookmark size={14} fill={savedIds.includes(featuredItem.id) ? 'currentColor' : 'none'} />
+                        <Bookmark size={14} fill={savedIds.includes(featuredItem.id) ? 'currentColor' : 'none'} aria-hidden="true" />
                       </button>
 
                       <button className="btn btn-surface btn-sm" type="button" onClick={() => openDrawer(featuredItem)}>
-                        <Sparkles size={14} />
+                        <Sparkles size={14} aria-hidden="true" />
                         <span>四维速览</span>
                       </button>
                     </div>
@@ -1255,21 +1177,23 @@ export const App: React.FC = () => {
                                   <span className="mono-id">
                                     #{item.id} · {item.date}
                                   </span>
-                                  <span className={catClass(item.category)}>{item.category}</span>
+                                  <CategoryBadge category={item.category} />
                                 </div>
 
-                                <h3 className="card-title">
-                                  <button className="card-title-btn" type="button" onClick={() => openDemoPage(item)}>
-                                    {item.title}
-                                  </button>
-                                </h3>
+                                <div className="card-title-row">
+                                  <h3 className="card-title">
+                                    <button className="card-title-btn" type="button" onClick={() => openDemoPage(item)}>
+                                      {item.title}
+                                    </button>
+                                  </h3>
+                                  <span className="term-pill">{item.term}</span>
+                                </div>
 
-                                <div className="card-term">{item.term}</div>
                                 <p className="card-summary">{item.summary}</p>
 
                                 {item.tags && item.tags.length > 0 && (
                                   <div className="tag-row">
-                                    {item.tags.slice(0, 4).map((tag) => (
+                                    {item.tags.slice(0, 3).map((tag) => (
                                       <button
                                         key={tag}
                                         type="button"
@@ -1279,7 +1203,7 @@ export const App: React.FC = () => {
                                           window.setTimeout(() => setSearchQuery(tag), 10);
                                         }}
                                       >
-                                        #{tag}
+                                        {tag}
                                       </button>
                                     ))}
                                   </div>
@@ -1299,7 +1223,7 @@ export const App: React.FC = () => {
                                       type="button"
                                       onClick={() => copyPrompt(item.promptRecipe, `card-${item.id}`)}
                                     >
-                                      {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                                      {isCopied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
                                       <span>{isCopied ? '已复制' : 'Prompt'}</span>
                                     </button>
                                   )}
@@ -1335,7 +1259,7 @@ export const App: React.FC = () => {
                                     onClick={() => openDemoPage(item)}
                                   >
                                     <span>Demo</span>
-                                    <ArrowRight size={12} />
+                                    <ArrowRight size={12} aria-hidden="true" />
                                   </button>
                                 </div>
                               </div>
@@ -1378,11 +1302,11 @@ export const App: React.FC = () => {
                             <span className="mono-id">
                               #{item.id} · {item.date}
                             </span>
-                            <span className={catClass(item.category)}>{item.category}</span>
+                            <CategoryBadge category={item.category} />
                             <button type="button" className="list-row-title" onClick={() => openDemoPage(item)}>
                               {item.title}
                             </button>
-                            <span className="featured-term">{item.term}</span>
+                            <span className="term-pill">{item.term}</span>
                           </div>
                           <div className="card-actions-left">
                             <button className="btn btn-chip btn-sm" type="button" onClick={() => openDrawer(item)}>
@@ -1492,10 +1416,11 @@ export const App: React.FC = () => {
                         <div className="search-item-title">
                           <span className="mono-id">#{item.id}</span>
                           <span>{item.title}</span>
+                          <span className="term-pill">{item.term}</span>
                         </div>
-                        <div className="search-item-sub">{item.term}</div>
+                        <div className="search-item-sub">{item.summary}</div>
                       </div>
-                      <span className={catClass(item.category)}>{item.category}</span>
+                      <CategoryBadge category={item.category} />
                     </button>
                   ))
                 )}
@@ -1540,30 +1465,33 @@ export const App: React.FC = () => {
               transition={{ type: 'spring', stiffness: 380, damping: 34 }}
             >
               <div className="drawer-header">
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <div className="drawer-header-main">
+                  <div className="subpage-meta-row">
                     <span className="mono-id">
                       #{drawerItem.id} · {drawerItem.date}
                     </span>
-                    <span className={catClass(drawerItem.category)}>{drawerItem.category}</span>
+                    <CategoryBadge category={drawerItem.category} />
                   </div>
-                  <h2 className="drawer-title" id="drawerTitle">
-                    {drawerItem.title}
-                  </h2>
-                  <div className="featured-term">{drawerItem.term}</div>
+                  <div className="drawer-title-row">
+                    <h2 className="drawer-title" id="drawerTitle">
+                      {drawerItem.title}
+                    </h2>
+                    <span className="term-pill">{drawerItem.term}</span>
+                  </div>
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <button
                     type="button"
                     className={`stage-mini-icon-btn ${savedIds.includes(drawerItem.id) ? 'bookmarked' : ''}`}
                     onClick={() => toggleSave(drawerItem.id)}
-                    aria-label="收藏本期"
-                    title="收藏本期"
+                    aria-label={savedIds.includes(drawerItem.id) ? '取消收藏' : '收藏本期'}
+                    aria-pressed={savedIds.includes(drawerItem.id)}
+                    title={savedIds.includes(drawerItem.id) ? '取消收藏' : '收藏本期'}
                   >
-                    <Bookmark size={15} fill={savedIds.includes(drawerItem.id) ? 'currentColor' : 'none'} />
+                    <Bookmark size={15} fill={savedIds.includes(drawerItem.id) ? 'currentColor' : 'none'} aria-hidden="true" />
                   </button>
                   <button className="btn btn-chip btn-sm" type="button" onClick={closeDrawer} aria-label="关闭抽屉">
-                    <X size={14} />
+                    <X size={14} aria-hidden="true" />
                     <span>ESC</span>
                   </button>
                 </div>

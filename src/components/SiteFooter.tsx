@@ -4,8 +4,8 @@ import {
   ArrowUpRight,
   Code,
   CursorClick,
-  Palette,
-  WheelchairMotion,
+  Layout,
+  ShieldCheck,
 } from '@phosphor-icons/react';
 import type { CategoryFilter } from '../types';
 import { ShortcutKeys, useIsMac } from './TopbarDock';
@@ -39,7 +39,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
               </div>
             </div>
             <p className="footer-mission">
-              每天早上 09:00 自动构建更新。围绕 UI、UX、DX、AX 四个维度拆解现代前端界面的光影质感、微交互动效与 B 端实战细节，沉淀可直接复用的交互小样与 AI Prompt Recipe。
+              每日 09:00 更新，围绕 UI / UX / DX / AX 拆解前端视觉质感与交互细节，沉淀可玩小样与 AI Prompt。
             </p>
             <div className="footer-status-pill">
               <span className="status-live-dot" aria-hidden="true" />
@@ -84,19 +84,27 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
             <h3 className="footer-col-title">四维评估体系</h3>
             <ul className="footer-list footer-dim-list">
               <li>
-                <Palette size={15} weight="duotone" className="footer-dim-icon" />
+                <span className="dim-icon-box dim-icon-xs dim-ui" aria-hidden="true">
+                  <Layout size={13} weight="duotone" aria-hidden="true" />
+                </span>
                 <span><strong>UI</strong> · 视觉层级与光影材质</span>
               </li>
               <li>
-                <CursorClick size={15} weight="duotone" className="footer-dim-icon" />
+                <span className="dim-icon-box dim-icon-xs dim-ux" aria-hidden="true">
+                  <CursorClick size={13} weight="duotone" aria-hidden="true" />
+                </span>
                 <span><strong>UX</strong> · 状态闭环与防呆反馈</span>
               </li>
               <li>
-                <Code size={15} weight="duotone" className="footer-dim-icon" />
+                <span className="dim-icon-box dim-icon-xs dim-dx" aria-hidden="true">
+                  <Code size={13} weight="duotone" aria-hidden="true" />
+                </span>
                 <span><strong>DX</strong> · Design Tokens 与可维护性</span>
               </li>
               <li>
-                <WheelchairMotion size={15} weight="duotone" className="footer-dim-icon" />
+                <span className="dim-icon-box dim-icon-xs dim-ax" aria-hidden="true">
+                  <ShieldCheck size={13} weight="duotone" aria-hidden="true" />
+                </span>
                 <span><strong>AX</strong> · WCAG 无障碍与键盘可达</span>
               </li>
             </ul>
