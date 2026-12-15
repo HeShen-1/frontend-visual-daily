@@ -93,6 +93,29 @@
       "tags": ["Negative Spread", "color-mix()", "Elevation"],
       "demoPath": "issues/004-layered-shadows/demo.html",
       "docPath": "issues/004-layered-shadows/README.md"
+    },
+    {
+      "id": "005",
+      "date": "2026-12-15",
+      "title": "表格固定列与滚动影",
+      "term": "position: sticky",
+      "category": "B端实战",
+      "summary": "用粘性固定列、动态滚动边界影与等宽数字右对齐，让宽表格横滚不迷路。",
+      "principle": "专业宽表 = `sticky` 锁首尾列 + 动态滚动边界影 + `tabular-nums` 右对齐；切忌横滚丢主键、常驻黑影或数字左对齐。",
+      "notes": {
+        "ui": "数值等宽右对齐配柔渐变影；配 `tabular-nums` 消除数字错位；固定列用渐隐软影替代死板黑线",
+        "ux": "横滚锁住主键并动态暗示余量；滚离起点才浮现左影，到底隐去右影；整行悬停跨固定区同步高亮防看串行",
+        "dx": "原生粘性定位驱动分层滚动；`position: sticky` 锁首尾列；用 `scrollLeft` 切换边界阴影状态",
+        "ax": "保留原生表格语义与键盘横滚；滚区加 `tabindex=\"0\"` 支持方向键；配 `scope=\"col\"` 与减弱动效降级"
+      },
+      "usage": {
+        "good": "财务对账宽表、订单履约列表、审批台账明细、多指标对比矩阵",
+        "avoid": "五列以内简表、固定列占超半屏、表格嵌套子表、纯展示卡片列表"
+      },
+      "promptRecipe": "请优化该 B 端宽表：① 用 position: sticky 锁首列主键与尾列操作区（分层 z-index + 不透明底色防透字，祖先用 overflow: clip 替 hidden）；② 按 scrollLeft 切换 data-scroll-left/right，仅在有隐藏列时于固定列边显柔和渐隐影；③ 金额与占比右对齐并配 font-variant-numeric: tabular-nums；④ tr:hover 跨固定区同步高亮，滚区补 tabindex=\"0\" 支键盘横滚，减弱动效关过渡。",
+      "tags": ["tabular-nums", "Scroll Shadow", "Data Table"],
+      "demoPath": "issues/005-sticky-table-columns/demo.html",
+      "docPath": "issues/005-sticky-table-columns/README.md"
     }
   ]
 }

@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>005 · 表格固定列与滚动影 Sticky Table Columns · Frontend Visual Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #f1f2f5;
+      --stage-dot: rgba(21, 21, 23, 0.06);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-head: #f6f7f9;
+      --surface-row-hover: #f3f5ff;
+      --surface-row-checked: #eefcf5;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #646670;
+      --chip-fill: #efeff2;
+      --b2b-dot: #52525b;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --note-pill-bg: rgba(21, 21, 23, 0.055);
+
+      --status-paid-bg: #ecfdf5;
+      --status-paid-ink: #047857;
+      --status-review-bg: #fffbeb;
+      --status-review-ink: #b45309;
+      --status-pending-bg: #f3f4f6;
+      --status-pending-ink: #4b5563;
+      --delta-up: #047857;
+      --delta-down: #be123c;
+
+      --edge-shadow-rgb: 15, 23, 42;
+      --edge-shadow-alpha: 0.11;
+      --edge-shadow-mid: 0.04;
+      --edge-hairline: rgba(15, 23, 42, 0.08);
+      --shadow-depth: 1;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --row-h: 44px;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-head: #1d2230;
+      --surface-row-hover: #21283b;
+      --surface-row-checked: #152b24;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.18);
+      --accent-ink: #c7d2fe;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --chip-fill: #252a36;
+      --b2b-dot: #a1a1aa;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --note-pill-bg: rgba(255, 255, 255, 0.07);
+
+      --status-paid-bg: rgba(16, 185, 129, 0.16);
+      --status-paid-ink: #6ee7b7;
+      --status-review-bg: rgba(245, 158, 11, 0.16);
+      --status-review-ink: #fcd34d;
+      --status-pending-bg: rgba(148, 163, 184, 0.16);
+      --status-pending-ink: #cbd5e1;
+      --delta-up: #6ee7b7;
+      --delta-down: #fda4af;
+
+      --edge-shadow-rgb: 0, 0, 0;
+      --edge-shadow-alpha: 0.42;
+      --edge-shadow-mid: 0.16;
+      --edge-hairline: rgba(255, 255, 255, 0.12);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #60a5fa 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.28);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--chip-fill);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--b2b-dot);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .jump-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .jump-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .jump-btn:hover { color: var(--ink); background: var(--tray-bg); }
+    .jump-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .jump-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Comparison Arena */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9.5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .badge-craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .diagnostic-tag {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--note-pill-bg);
+      color: var(--ink-soft);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .diagnostic-tag.warn {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .diagnostic-tag.ok {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    /* Table Card Shell */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: clip;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 20px -14px rgba(0, 0, 0, 0.14);
+    }
+
+    .table-scroll {
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--keycap-line) transparent;
+    }
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: transparent; }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: var(--keycap-line);
+      border-radius: 999px;
+    }
+
+    table.ledger {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    table.ledger th,
+    table.ledger td {
+      height: var(--row-h);
+      padding: 0 12px;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--hairline-soft);
+      background: var(--surface);
+      transition: background-color 120ms ease;
+      vertical-align: middle;
+    }
+
+    table.ledger thead th {
+      height: 36px;
+      background: var(--surface-head);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    table.ledger tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Project Cell */
+    .proj-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.25;
+      gap: 1px;
+    }
+    .proj-name {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .proj-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Status Pill */
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .st-paid { background: var(--status-paid-bg); color: var(--status-paid-ink); }
+    .st-review { background: var(--status-review-bg); color: var(--status-review-ink); }
+    .st-pending { background: var(--status-pending-bg); color: var(--status-pending-ink); }
+
+    .delta-up { color: var(--delta-up); font-weight: 600; }
+    .delta-down { color: var(--delta-down); font-weight: 600; }
+
+    /* Progress Bar inside table */
+    .mini-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .mini-bar {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mini-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    /* Action Button inside table */
+    .row-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 100ms ease;
+    }
+    .row-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .row-btn:active { transform: scale(0.96); }
+    .row-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .row-btn.checked {
+      background: var(--status-paid-bg);
+      border-color: transparent;
+      color: var(--status-paid-ink);
+    }
+
+    /* ==================== NAIVE TABLE ==================== */
+    .naive-table th,
+    .naive-table td {
+      text-align: left;
+      font-variant-numeric: proportional-nums;
+    }
+    .naive-table .num-cell {
+      text-align: left;
+      font-family: var(--font-sans);
+      font-variant-numeric: proportional-nums;
+    }
+    .naive-table tbody tr:hover td {
+      background: var(--surface-sub);
+    }
+
+    /* ==================== CRAFTED TABLE ==================== */
+    .craft-table .sticky-left {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      min-width: 138px;
+      max-width: 138px;
+      border-right: 1px solid transparent;
+    }
+    .craft-table thead th.sticky-left {
+      z-index: 5;
+      background: var(--surface-head);
+    }
+
+    .craft-table .sticky-right {
+      position: sticky;
+      right: 0;
+      z-index: 3;
+      min-width: 72px;
+      text-align: center;
+      border-left: 1px solid transparent;
+    }
+    .craft-table thead th.sticky-right {
+      z-index: 5;
+      text-align: center;
+      background: var(--surface-head);
+    }
+
+    /* Dynamic Scroll-Driven Edge Shadows via pseudo-elements */
+    .craft-table .sticky-left::after,
+    .craft-table .sticky-right::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: -1px;
+      width: 18px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .craft-table .sticky-left::after {
+      right: -18px;
+      background: linear-gradient(
+        90deg,
+        rgba(var(--edge-shadow-rgb), calc(var(--edge-shadow-alpha) * var(--shadow-depth))) 0%,
+        rgba(var(--edge-shadow-rgb), calc(var(--edge-shadow-mid) * var(--shadow-depth))) 42%,
+        rgba(var(--edge-shadow-rgb), 0) 100%
+      );
+    }
+
+    .craft-table .sticky-right::before {
+      left: -18px;
+      background: linear-gradient(
+        270deg,
+        rgba(var(--edge-shadow-rgb), calc(var(--edge-shadow-alpha) * var(--shadow-depth))) 0%,
+        rgba(var(--edge-shadow-rgb), calc(var(--edge-shadow-mid) * var(--shadow-depth))) 42%,
+        rgba(var(--edge-shadow-rgb), 0) 100%
+      );
+    }
+
+    .table-scroll[data-shadows="true"][data-scroll-left="true"] .craft-table .sticky-left {
+      border-right-color: var(--edge-hairline);
+    }
+    .table-scroll[data-shadows="true"][data-scroll-left="true"] .craft-table .sticky-left::after {
+      opacity: 1;
+    }
+
+    .table-scroll[data-shadows="true"][data-scroll-right="true"] .craft-table .sticky-right {
+      border-left-color: var(--edge-hairline);
+    }
+    .table-scroll[data-shadows="true"][data-scroll-right="true"] .craft-table .sticky-right::before {
+      opacity: 1;
+    }
+
+    /* Tabular Numeric Right Alignment (toggleable via data-tabular) */
+    .table-scroll[data-tabular="true"] .craft-table th.num-col,
+    .table-scroll[data-tabular="true"] .craft-table td.num-cell {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+    .table-scroll[data-tabular="true"] .craft-table td.num-cell {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: -0.02em;
+    }
+    .table-scroll[data-tabular="false"] .craft-table th.num-col,
+    .table-scroll[data-tabular="false"] .craft-table td.num-cell {
+      text-align: left;
+      font-family: var(--font-sans);
+      font-variant-numeric: proportional-nums;
+    }
+
+    /* Full-row synchronized hover across sticky & scrollable cells */
+    .craft-table tbody tr:hover td,
+    .craft-table tbody tr:hover td.sticky-left,
+    .craft-table tbody tr:hover td.sticky-right {
+      background: var(--surface-row-hover);
+    }
+    .craft-table tbody tr.is-checked td,
+    .craft-table tbody tr.is-checked td.sticky-left,
+    .craft-table tbody tr.is-checked td.sticky-right {
+      background: var(--surface-row-checked);
+    }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+    .flaw-note strong { color: var(--ink); font-weight: 600; }
+
+    /* X-Ray Telemetry Strip */
+    .xray-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px dashed var(--keycap-line);
+    }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .xray-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .xray-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .state-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .state-pill .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--keycap-line);
+    }
+    .state-pill.on {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+      font-weight: 600;
+    }
+    .state-pill.on .s-dot { background: currentColor; }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 8px 11px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Studio Controls Panel */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 999px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+    }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switches-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 42%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 18px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 18px 20px;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; gap: 16px; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+      .stage { padding: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          if (saved === 'dark') initDark = true;
+          else if (saved === 'light') initDark = false;
+          else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) initDark = true;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#005 · 2026-12-15</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span><span>B端实战</span></span>
+        </div>
+        <h1>表格固定列与滚动影（Sticky Table Columns）</h1>
+        <p class="sub">拖动横滚滑块或直接横向滑动任意一侧表格，直观对比「普通宽表」与「粘性固定列 + 动态边界影 + 等宽右对齐数字」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-xray="true" aria-label="B端宽表固定列与动态滚动阴影对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="stageReadout">横向滚动 42% · 左固定影显示 · 右固定影显示</span>
+          </span>
+
+          <div class="jump-bar" role="group" aria-label="快速跳转到横向滚动位置">
+            <button class="jump-btn" type="button" data-pct="0">起点 0%</button>
+            <button class="jump-btn active" type="button" data-pct="42">中段 42%</button>
+            <button class="jump-btn" type="button" data-pct="100">末列 100%</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive Wide Table -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-naive">普通做法 · 原生宽表无锁定</span>
+              <span class="diagnostic-tag warn" id="naiveTag">主键已滑出视野 · 找不到对应行</span>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll" id="naiveScroll" tabindex="0" role="region" aria-label="普通宽表对比区域">
+                <table class="ledger naive-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">结算项目</th>
+                      <th scope="col">结算金额 (¥)</th>
+                      <th scope="col">环比波动</th>
+                      <th scope="col">预算执行</th>
+                      <th scope="col">账期状态</th>
+                      <th scope="col">负责人</th>
+                      <th scope="col">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="naiveBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flaw-note" id="naiveNote">
+              <strong>痛点：</strong>向右一滚，项目名称瞬间消失；金额用比例字体左对齐，小数点参差错位；底部也无任何「可继续横滚」的视觉提示。
+            </div>
+          </div>
+
+          <!-- Right: Crafted Sticky Columns + Dynamic Scroll Shadow + Tabular Nums -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-craft">推荐做法 · Sticky 锁列 + 动态边界影</span>
+              <span class="diagnostic-tag ok" id="craftTag">左右影按滚动动态浮现 · 数值严丝对齐</span>
+            </div>
+
+            <div class="table-card">
+              <div
+                class="table-scroll"
+                id="craftScroll"
+                tabindex="0"
+                role="region"
+                aria-label="推荐宽表区域，支持左右方向键横向滚动"
+                data-tabular="true"
+                data-shadows="true"
+                data-scroll-left="false"
+                data-scroll-right="true"
+              >
+                <table class="ledger craft-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="sticky-left">结算项目</th>
+                      <th scope="col" class="num-col">结算金额 (¥)</th>
+                      <th scope="col" class="num-col">环比波动</th>
+                      <th scope="col">预算执行</th>
+                      <th scope="col">账期状态</th>
+                      <th scope="col">负责人</th>
+                      <th scope="col" class="sticky-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="craftBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flaw-note" id="craftNote">
+              <strong>解法：</strong><code>position: sticky</code> 锁定首尾列，靠 <code>scrollLeft</code> 仅在有隐藏内容时浮现柔和边界影，数值用 <code>tabular-nums</code> 右对齐。
+            </div>
+          </div>
+        </div>
+
+        <!-- Live X-Ray Telemetry Strip -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-top">
+            <span class="xray-title">滚动状态遥测（横向滑动表格或拖动下方滑块，观察边缘阴影只在有隐藏列时浮现）</span>
+            <div class="state-pills">
+              <span class="state-pill on" id="pillLeft"><span class="s-dot" aria-hidden="true"></span><span>左固定影 ON</span></span>
+              <span class="state-pill on" id="pillRight"><span class="s-dot" aria-hidden="true"></span><span>右固定影 ON</span></span>
+              <span class="state-pill on" id="pillTabular"><span class="s-dot" aria-hidden="true"></span><span>tabular-nums ON</span></span>
+            </div>
+          </div>
+          <div class="css-readout" id="cssReadout"></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="宽表横滚、行密度与样式开关控制台">
+        <div class="controls-top">
+          <div class="segmented" id="densityGroup" role="tablist" aria-label="表格行高密度预设">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="0" data-h="36">紧凑 36px</button>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="1" data-h="44">标准 44px</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-h="52">宽松 52px</button>
+          </div>
+
+          <div class="controls-right">
+            <button class="pill-action" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="xrayToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>状态遥测条</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>横向滚动同步进度 Scroll X</span><strong class="slider-val" id="scrollVal">42%</strong></span>
+            <input class="studio-range" type="range" id="scrollRange" min="0" max="100" step="1" value="42" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>边界滚动影深度 Shadow Depth</span><strong class="slider-val" id="depthVal">1.0×</strong></span>
+            <input class="studio-range" type="range" id="depthRange" min="50" max="160" step="10" value="100" />
+          </label>
+        </div>
+
+        <div class="switches-row">
+          <label class="switch-label">
+            <input class="switch-input" type="checkbox" id="tabularToggle" role="switch" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            <span>等宽数字右对齐（tabular-nums）</span>
+          </label>
+          <label class="switch-label">
+            <input class="switch-input" type="checkbox" id="shadowToggle" role="switch" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            <span>动态滚动边界影（Scroll Shadow）</span>
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="sr-only" id="liveAnnounce" aria-live="polite"></div>
+
+  <script>
+    const ROWS = [
+      { id: 'INV-2601', name: '华东云集群续费', amount: '1,111.08', delta: '+12.4%', up: true, pct: 86, status: '已结算', stClass: 'st-paid', owner: '林致远' },
+      { id: 'INV-2602', name: '企业数据中台', amount: '88,880.95', delta: '-3.8%', up: false, pct: 64, status: '复核中', stClass: 'st-review', owner: '周清禾' },
+      { id: 'INV-2603', name: '海外 CDN 流量包', amount: '998.40', delta: '+24.1%', up: true, pct: 92, status: '已结算', stClass: 'st-paid', owner: '陈景行' },
+      { id: 'INV-2604', name: '安全审计合规包', amount: '42,068.50', delta: '+6.0%', up: true, pct: 51, status: '待核销', stClass: 'st-pending', owner: '沈明微' },
+      { id: 'INV-2605', name: '智能坐席增购', amount: '11,105.00', delta: '-1.2%', up: false, pct: 74, status: '复核中', stClass: 'st-review', owner: '顾北辰' }
+    ];
+
+    const stage = document.getElementById('stage');
+    const naiveBody = document.getElementById('naiveBody');
+    const craftBody = document.getElementById('craftBody');
+    const naiveScroll = document.getElementById('naiveScroll');
+    const craftScroll = document.getElementById('craftScroll');
+    const scrollRange = document.getElementById('scrollRange');
+    const depthRange = document.getElementById('depthRange');
+    const scrollVal = document.getElementById('scrollVal');
+    const depthVal = document.getElementById('depthVal');
+    const tabularToggle = document.getElementById('tabularToggle');
+    const shadowToggle = document.getElementById('shadowToggle');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const densityGroup = document.getElementById('densityGroup');
+    const segThumb = document.getElementById('segThumb');
+    const resetBtn = document.getElementById('resetBtn');
+    const stageReadout = document.getElementById('stageReadout');
+    const naiveTag = document.getElementById('naiveTag');
+    const craftTag = document.getElementById('craftTag');
+    const pillLeft = document.getElementById('pillLeft');
+    const pillRight = document.getElementById('pillRight');
+    const pillTabular = document.getElementById('pillTabular');
+    const cssReadout = document.getElementById('cssReadout');
+    const liveAnnounce = document.getElementById('liveAnnounce');
+
+    const checkedIds = new Set(['INV-2601']);
+    const DEFAULTS = { pct: 42, depth: 100, densityIdx: 1, tabular: true, shadows: true, xray: true };
+    let currentDensityIdx = DEFAULTS.densityIdx;
+    let syncingScroll = false;
+
+    const isThumb = document.body.classList.contains('thumb');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function renderRows() {
+      const buildRowHtml = (r, isCraft) => {
+        const checked = checkedIds.has(r.id);
+        const btnLabel = checked ? '已核 ✓' : '核对';
+        const btnCls = checked ? 'row-btn checked' : 'row-btn';
+        const trCls = isCraft && checked ? ' class="is-checked"' : '';
+        return `<tr data-id="${r.id}"${trCls}>
+          <td${isCraft ? ' class="sticky-left"' : ''}>
+            <div class="proj-cell">
+              <span class="proj-name">${r.name}</span>
+              <span class="proj-code">${r.id}</span>
+            </div>
+          </td>
+          <td class="num-cell">¥${r.amount}</td>
+          <td class="num-cell"><span class="${r.up ? 'delta-up' : 'delta-down'}">${r.delta}</span></td>
+          <td>
+            <span class="mini-bar-wrap">
+              <span class="mini-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></span>
+              <span style="font-variant-numeric:tabular-nums">${r.pct}%</span>
+            </span>
+          </td>
+          <td><span class="st-pill ${r.stClass}">${r.status}</span></td>
+          <td>${r.owner}</td>
+          <td${isCraft ? ' class="sticky-right"' : ''}>
+            <button class="${btnCls}" type="button" data-action-id="${r.id}" aria-pressed="${checked ? 'true' : 'false'}">${btnLabel}</button>
+          </td>
+        </tr>`;
+      };
+
+      naiveBody.innerHTML = ROWS.map((r) => buildRowHtml(r, false)).join('');
+      craftBody.innerHTML = ROWS.map((r) => buildRowHtml(r, true)).join('');
+    }
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+    }
+
+    function getMaxScroll(el) {
+      return Math.max(0, el.scrollWidth - el.clientWidth);
+    }
+
+    function setScrollByPct(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      syncingScroll = true;
+      const maxCraft = getMaxScroll(craftScroll);
+      const maxNaive = getMaxScroll(naiveScroll);
+      craftScroll.scrollLeft = Math.round((clamped / 100) * maxCraft);
+      naiveScroll.scrollLeft = Math.round((clamped / 100) * maxNaive);
+      scrollRange.value = String(Math.round(clamped));
+      updateRangeFill(scrollRange);
+      updateScrollTelemetry();
+      window.requestAnimationFrame(() => { syncingScroll = false; });
+    }
+
+    function updateScrollTelemetry() {
+      const maxCraft = getMaxScroll(craftScroll);
+      const curLeft = craftScroll.scrollLeft;
+      const pct = maxCraft > 0 ? Math.round((curLeft / maxCraft) * 100) : 0;
+
+      const hasLeft = curLeft > 2;
+      const hasRight = maxCraft > 2 && curLeft < maxCraft - 2;
+      const shadowsOn = shadowToggle.checked;
+      const tabularOn = tabularToggle.checked;
+      const depthFactor = Number(depthRange.value) / 100;
+
+      craftScroll.dataset.scrollLeft = hasLeft ? 'true' : 'false';
+      craftScroll.dataset.scrollRight = hasRight ? 'true' : 'false';
+      craftScroll.dataset.shadows = shadowsOn ? 'true' : 'false';
+      craftScroll.dataset.tabular = tabularOn ? 'true' : 'false';
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+      document.documentElement.style.setProperty('--shadow-depth', depthFactor.toFixed(2));
+
+      scrollVal.textContent = `${pct}%`;
+      depthVal.textContent = `${depthFactor.toFixed(1)}×`;
+      updateRangeFill(scrollRange);
+      updateRangeFill(depthRange);
+
+      // Update jump buttons active state
+      document.querySelectorAll('.jump-btn').forEach((btn) => {
+        const target = Number(btn.dataset.pct);
+        const match = (target === 0 && pct <= 4) || (target === 100 && pct >= 96) || (target === 42 && pct > 4 && pct < 96);
+        btn.classList.toggle('active', match);
+      });
+
+      const leftText = shadowsOn ? (hasLeft ? '显示' : '自动隐去') : '已关';
+      const rightText = shadowsOn ? (hasRight ? '显示' : '自动隐去') : '已关';
+      stageReadout.textContent = `横向滚动 ${pct}% · 左固定影${leftText} · 右固定影${rightText}`;
+
+      if (hasLeft) {
+        naiveTag.textContent = '主键已滑出视野 · 找不到对应行';
+        naiveTag.classList.add('warn');
+      } else {
+        naiveTag.textContent = '数字左对齐错位 · 无右侧余量提示';
+        naiveTag.classList.add('warn');
+      }
+
+      if (!shadowsOn) {
+        craftTag.textContent = '边界影已关闭 · 固定列与中段层级发平';
+        craftTag.classList.remove('ok');
+      } else if (!hasLeft && hasRight) {
+        craftTag.textContent = '起点态：左影自动隐去 · 右影提示可横滚';
+        craftTag.classList.add('ok');
+      } else if (hasLeft && !hasRight) {
+        craftTag.textContent = '末列态：左影锚定主键 · 右影触底隐去';
+        craftTag.classList.add('ok');
+      } else {
+        craftTag.textContent = `双侧动态影生效 · ${tabularOn ? '数值等宽右对齐' : '已切比例左对齐'}`;
+        craftTag.classList.add('ok');
+      }
+
+      pillLeft.classList.toggle('on', shadowsOn && hasLeft);
+      pillLeft.lastElementChild.textContent = `左固定影 ${shadowsOn && hasLeft ? 'ON' : 'OFF'}`;
+
+      pillRight.classList.toggle('on', shadowsOn && hasRight);
+      pillRight.lastElementChild.textContent = `右固定影 ${shadowsOn && hasRight ? 'ON' : 'OFF'}`;
+
+      pillTabular.classList.toggle('on', tabularOn);
+      pillTabular.lastElementChild.textContent = `tabular-nums ${tabularOn ? 'ON' : 'OFF'}`;
+
+      cssReadout.textContent =
+        `/* 实时滚动状态 */ scrollLeft: ${Math.round(curLeft)}px / ${Math.round(maxCraft)}px (${pct}%)\n` +
+        `/* 动态属性触发 */ data-scroll-left="${hasLeft}"  data-scroll-right="${hasRight}"\n` +
+        `/* 核心 CSS 配方 */ .sticky-left { position: sticky; left: 0; z-index: 3; }  td.num { text-align: ${tabularOn ? 'right' : 'left'}; font-variant-numeric: ${tabularOn ? 'tabular-nums' : 'proportional-nums'}; }`;
+
+      const modified =
+        Math.abs(pct - DEFAULTS.pct) > 2 ||
+        Number(depthRange.value) !== DEFAULTS.depth ||
+        currentDensityIdx !== DEFAULTS.densityIdx ||
+        tabularToggle.checked !== DEFAULTS.tabular ||
+        shadowToggle.checked !== DEFAULTS.shadows ||
+        xrayToggle.checked !== DEFAULTS.xray;
+      resetBtn.hidden = !modified;
+    }
+
+    function applyDensity(idx) {
+      currentDensityIdx = idx;
+      const btns = densityGroup.querySelectorAll('.seg-btn');
+      btns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          document.documentElement.style.setProperty('--row-h', `${b.dataset.h}px`);
+        }
+      });
+      segThumb.style.transform = `translateX(${idx * 100}%)`;
+      updateScrollTelemetry();
+    }
+
+    function handleNativeScroll(source, peer) {
+      if (syncingScroll) return;
+      syncingScroll = true;
+      const maxSource = getMaxScroll(source);
+      const ratio = maxSource > 0 ? source.scrollLeft / maxSource : 0;
+      const maxPeer = getMaxScroll(peer);
+      peer.scrollLeft = Math.round(ratio * maxPeer);
+      scrollRange.value = String(Math.round(ratio * 100));
+      updateScrollTelemetry();
+      window.requestAnimationFrame(() => { syncingScroll = false; });
+    }
+
+    naiveScroll.addEventListener('scroll', () => handleNativeScroll(naiveScroll, craftScroll), { passive: true });
+    craftScroll.addEventListener('scroll', () => handleNativeScroll(craftScroll, naiveScroll), { passive: true });
+
+    scrollRange.addEventListener('input', () => setScrollByPct(Number(scrollRange.value)));
+    depthRange.addEventListener('input', updateScrollTelemetry);
+    tabularToggle.addEventListener('change', updateScrollTelemetry);
+    shadowToggle.addEventListener('change', updateScrollTelemetry);
+    xrayToggle.addEventListener('change', updateScrollTelemetry);
+
+    document.querySelectorAll('.jump-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setScrollByPct(Number(btn.dataset.pct)));
+    });
+
+    densityGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      applyDensity(Number(btn.dataset.idx));
+    });
+
+    densityGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(densityGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight'
+        ? (cur + 1) % btns.length
+        : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      applyDensity(next);
+    });
+
+    // Interactive check button in both tables (synced by row id)
+    stage.addEventListener('click', (e) => {
+      const btn = e.target.closest('.row-btn');
+      if (!btn) return;
+      const id = btn.dataset.actionId;
+      if (checkedIds.has(id)) {
+        checkedIds.delete(id);
+        liveAnnounce.textContent = `已取消 ${id} 核对状态`;
+      } else {
+        checkedIds.add(id);
+        liveAnnounce.textContent = `已完成 ${id} 核对标记`;
+      }
+      const prevLeft = craftScroll.scrollLeft;
+      const prevNaive = naiveScroll.scrollLeft;
+      renderRows();
+      craftScroll.scrollLeft = prevLeft;
+      naiveScroll.scrollLeft = prevNaive;
+      updateScrollTelemetry();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      depthRange.value = String(DEFAULTS.depth);
+      tabularToggle.checked = DEFAULTS.tabular;
+      shadowToggle.checked = DEFAULTS.shadows;
+      xrayToggle.checked = DEFAULTS.xray;
+      applyDensity(DEFAULTS.densityIdx);
+      setScrollByPct(DEFAULTS.pct);
+    });
+
+    renderRows();
+    applyDensity(DEFAULTS.densityIdx);
+    // Defer initial scroll positioning until layout is measured
+    window.requestAnimationFrame(() => setScrollByPct(DEFAULTS.pct));
+    window.addEventListener('resize', () => updateScrollTelemetry());
+
+    // Gentle thumbnail auto-scrub when ?thumb=1
+    if (isThumb && !reduceMotionQuery.matches) {
+      const thumbSeq = [42, 100, 0];
+      let idx = 0;
+      window.setInterval(() => {
+        idx = (idx + 1) % thumbSeq.length;
+        setScrollByPct(thumbSeq[idx]);
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
