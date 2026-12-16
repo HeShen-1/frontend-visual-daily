@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>006 · 平滑网格折叠 Smooth Grid Accordion · Frontend Visual Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #f1f2f5;
+      --stage-dot: rgba(21, 21, 23, 0.06);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f4f5f8;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --accent: #059669;
+      --accent-soft: #d1fae5;
+      --accent-ink: #065f46;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #646670;
+      --chip-fill: #efeff2;
+      --motion-dot: #059669;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --warn-amber-bg: rgba(217, 119, 6, 0.12);
+      --warn-amber-ink: #b45309;
+      --note-pill-bg: rgba(21, 21, 23, 0.055);
+
+      --meter-real: #10b981;
+      --meter-waste: #f59e0b;
+      --meter-clip: #ef4444;
+      --meter-track: #e6e8ee;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --dur: 320ms;
+      --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
+      --naive-max-h: 480px;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --accent: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.2);
+      --accent-ink: #a7f3d0;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --chip-fill: #252a36;
+      --motion-dot: #34d399;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --warn-amber-bg: rgba(251, 191, 36, 0.16);
+      --warn-amber-ink: #fde68a;
+      --note-pill-bg: rgba(255, 255, 255, 0.07);
+
+      --meter-real: #34d399;
+      --meter-waste: #fbbf24;
+      --meter-clip: #f87171;
+      --meter-track: #252b38;
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #34d399 0%, #60a5fa 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(52, 211, 153, 0.28);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      border: 1px solid transparent;
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--motion-dot);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+    .action-btn:hover { color: var(--ink); background: var(--tray-bg); }
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .action-btn.primary:hover { opacity: 0.9; background: var(--primary); color: var(--on-primary); }
+    .action-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Comparison Arena */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .badge-naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .badge-craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .diagnostic-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: var(--note-pill-bg);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .diagnostic-tag.warn {
+      background: var(--warn-amber-bg);
+      color: var(--warn-amber-ink);
+    }
+    .diagnostic-tag.danger {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+      font-weight: 600;
+    }
+    .diagnostic-tag.ok {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    /* Accordion Card Stack */
+    .acc-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 20px -14px rgba(0, 0, 0, 0.1);
+    }
+
+    .acc-item + .acc-item {
+      border-top: 1px solid var(--hairline-soft);
+    }
+
+    .acc-trigger {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+    .acc-trigger:hover {
+      background: var(--surface-hover);
+    }
+    .acc-trigger:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 4px;
+    }
+
+    .acc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .acc-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--chip-fill);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .acc-item[data-open="true"] .acc-index {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+    .naive-card .acc-item[data-open="true"] .acc-index {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+
+    .acc-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-chevron {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Naive: crude snap or linear max-height */
+    .naive-card .acc-chevron svg {
+      transition: transform 120ms linear;
+    }
+    .naive-card .acc-item[data-open="true"] .acc-chevron svg {
+      transform: rotate(180deg);
+      color: var(--naive-badge-ink);
+    }
+
+    .naive-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height var(--dur) linear;
+    }
+    .naive-card .acc-item[data-open="true"] .naive-panel {
+      max-height: var(--naive-max-h);
+    }
+
+    /* Crafted: CSS Grid 0fr -> 1fr + min-height: 0 + opacity/Y micro-stagger */
+    .craft-card .acc-chevron svg {
+      transition: transform var(--dur) var(--ease-craft), color 160ms ease;
+    }
+    .craft-card .acc-item[data-open="true"] .acc-chevron svg {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .grid-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--dur) var(--ease-craft);
+    }
+    .craft-card .acc-item[data-open="true"] .grid-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .grid-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .acc-body {
+      padding: 2px 15px 14px 44px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    .stage[data-stagger="true"] .craft-card .acc-body {
+      opacity: 0;
+      transform: translateY(-5px);
+      transition:
+        opacity calc(var(--dur) * 0.72) ease,
+        transform var(--dur) var(--ease-craft);
+    }
+    .stage[data-stagger="true"] .craft-card .acc-item[data-open="true"] .acc-body {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: calc(var(--dur) * 0.12);
+    }
+
+    .acc-body p {
+      margin: 0 0 8px;
+    }
+    .acc-body p:last-of-type {
+      margin-bottom: 10px;
+    }
+
+    .body-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .body-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .inline-action:hover {
+      border-color: var(--keycap-line);
+      background: var(--tray-bg);
+    }
+    .inline-action:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Naive clip warning strip when content exceeds max-height */
+    .clip-ribbon {
+      display: none;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--naive-badge-ink);
+      background: var(--naive-badge-bg);
+      border-top: 1px dashed rgba(239, 68, 68, 0.35);
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .naive-card .acc-item[data-clipped="true"][data-open="true"] .clip-ribbon {
+      display: flex;
+    }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+    .flaw-note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Live X-Ray Telemetry Strip */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .xray-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .xray-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .state-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .state-pill .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--keycap-line);
+    }
+    .state-pill.on {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+      font-weight: 600;
+    }
+    .state-pill.on .s-dot { background: currentColor; }
+    .state-pill.warn {
+      background: var(--warn-amber-bg);
+      color: var(--warn-amber-ink);
+      font-weight: 600;
+    }
+    .state-pill.warn .s-dot { background: currentColor; }
+    .state-pill.danger {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+      font-weight: 600;
+    }
+    .state-pill.danger .s-dot { background: currentColor; }
+
+    /* Visual Budget Meter */
+    .meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      gap: 8px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .meter-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--meter-track);
+      overflow: hidden;
+      display: flex;
+    }
+    .meter-seg-real {
+      background: var(--meter-real);
+      transition: width 220ms var(--ease-craft);
+    }
+    .meter-seg-waste {
+      background: var(--meter-waste);
+      opacity: 0.72;
+      transition: width 220ms var(--ease-craft);
+    }
+    .meter-seg-clip {
+      background: var(--meter-clip);
+      transition: width 220ms var(--ease-craft);
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 8px 11px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Studio Controls Panel */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 999px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      transition: transform 260ms var(--ease-craft);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+    }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switches-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms var(--ease-craft), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 18px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note,
+    body.thumb .acc-item[data-idx="2"] { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 18px 20px;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; gap: 16px; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+      .stage { padding: 12px; }
+      .acc-body { padding-left: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          if (saved === 'dark') initDark = true;
+          else if (saved === 'light') initDark = false;
+          else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) initDark = true;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#006 · 2026-12-16</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span><span>微交互与动效</span></span>
+        </div>
+        <h1>平滑网格折叠（Smooth Grid Accordion）</h1>
+        <p class="sub">点击任意一行折叠面板，同步对比「硬编码 <code>max-height</code> 收起空转 / 长文截断」与「CSS Grid <code>0fr → 1fr</code> 零延迟贴合」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-xray="true" data-stagger="true" aria-label="平滑网格折叠对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="stageReadout">已展开 1/3 · max-height 空转浪费 76% · Grid 0ms 瞬时响应</span>
+          </span>
+
+          <div class="action-bar" role="group" aria-label="批量展开收起控制">
+            <button class="action-btn primary" type="button" id="toggleFirstBtn">同步切换第 1 项</button>
+            <button class="action-btn" type="button" id="expandAllBtn">全部展开</button>
+            <button class="action-btn" type="button" id="collapseAllBtn">全部收起</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive max-height accordion -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-naive">普通做法 · max-height 估算</span>
+              <span class="diagnostic-tag warn" id="naiveTag">收起前需空等 242ms 死区</span>
+            </div>
+
+            <div class="acc-card naive-card" id="naiveList"></div>
+
+            <div class="flaw-note" id="naiveNote">
+              <strong>痛点：</strong>必须猜一个 <code>max-height</code> 上限——写大了收起时先在空气里「空转」半天才动；写小了长文案底部直接被无情截断。
+            </div>
+          </div>
+
+          <!-- Right: Crafted Grid 0fr -> 1fr accordion -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-craft">推荐做法 · Grid 0fr → 1fr + inert</span>
+              <span class="diagnostic-tag ok" id="craftTag">紧贴真实内容高度 · 0ms 启动延迟</span>
+            </div>
+
+            <div class="acc-card craft-card" id="craftList"></div>
+
+            <div class="flaw-note" id="craftNote">
+              <strong>解法：</strong>外层 <code>grid-template-rows: 0fr → 1fr</code> 自动追踪真实高度，内层设 <code>min-height: 0</code> 与收起态 <code>inert</code> 防 Tab 误聚焦。
+            </div>
+          </div>
+        </div>
+
+        <!-- Live X-Ray Telemetry Strip -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-top">
+            <span class="xray-title">高度预算遥测（切换下方文案长度或拖动 max-height 滑块，实时对比空转死区与截断风险）</span>
+            <div class="state-pills">
+              <span class="state-pill on" id="pillGrid"><span class="s-dot" aria-hidden="true"></span><span>0fr → 1fr 精确追踪</span></span>
+              <span class="state-pill warn" id="pillWaste"><span class="s-dot" aria-hidden="true"></span><span>空转死区 76%</span></span>
+              <span class="state-pill on" id="pillInert"><span class="s-dot" aria-hidden="true"></span><span>收起态 inert ON</span></span>
+            </div>
+          </div>
+
+          <div class="meter-wrap">
+            <div class="meter-head">
+              <span id="meterLabel">真实内容高度 116px vs 普通版 max-height 上限 480px</span>
+              <span id="meterStat">收起空等 ≈ 242ms</span>
+            </div>
+            <div class="meter-bar" aria-hidden="true">
+              <div class="meter-seg-real" id="meterReal" style="width: 24%"></div>
+              <div class="meter-seg-waste" id="meterWaste" style="width: 76%"></div>
+              <div class="meter-seg-clip" id="meterClip" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="css-readout" id="cssReadout"></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="内容长度、动效时长与样式开关控制台">
+        <div class="controls-top">
+          <div class="segmented" id="lengthGroup" role="tablist" aria-label="面板内容长度预设">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="0" data-len="short">短文案</button>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="1" data-len="medium">标准文案</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-len="long">长文案</button>
+          </div>
+
+          <div class="controls-right">
+            <button class="pill-action" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="xrayToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>高度遥测条</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>折叠动效时长 Duration</span><strong class="slider-val" id="durVal">320ms</strong></span>
+            <input class="studio-range" type="range" id="durRange" min="180" max="700" step="20" value="320" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>普通版 max-height 估算上限</span><strong class="slider-val" id="maxHVal">480px</strong></span>
+            <input class="studio-range" type="range" id="maxHRange" min="80" max="680" step="20" value="480" />
+          </label>
+        </div>
+
+        <div class="switches-row">
+          <label class="switch-label">
+            <input class="switch-input" type="checkbox" id="staggerToggle" role="switch" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            <span>内容微位移淡入（Opacity + Y Stagger）</span>
+          </label>
+          <label class="switch-label">
+            <input class="switch-input" type="checkbox" id="syncToggle" role="switch" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            <span>双侧点击同步对比（Sync Click）</span>
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="sr-only" id="liveAnnounce" aria-live="polite"></div>
+
+  <script>
+    const ITEMS = [
+      {
+        num: '01',
+        title: '审批节点超期如何自动升级提醒？',
+        action: '查看超时策略',
+        meta: '规则 #R-104',
+        copy: {
+          short: [
+            '单节点停留超 24 小时后，系统自动向当前审批人及直属主管发送企业微信提醒。'
+          ],
+          medium: [
+            '单节点停留超过 24 小时后，系统自动推送企微加急卡片；超过 48 小时将同步抄送部门主管并高亮风险标签。',
+            '可在「流程设置 → 超期升级」中按金额区间单独配置豁免时段。'
+          ],
+          long: [
+            '单节点停留超过 24 小时后，系统自动推送企微加急卡片；超过 48 小时将同步抄送部门主管并在待办看板置顶标红。',
+            '若涉及跨财务周期的对账审批，系统会额外校验月末关账窗口（每月最后两个工作日自动缩短为 8 小时提醒）。',
+            '所有升级记录会完整写入审计日志，支持按部门、单据类型与审批人维度导出 SLA 达标率报表。'
+          ]
+        }
+      },
+      {
+        num: '02',
+        title: 'AI 思考过程抽屉为何不能写死 max-height？',
+        action: '复制 CSS 配方',
+        meta: 'Token 动态流',
+        copy: {
+          short: [
+            '流式输出时高度持续增长，写死上限会导致新推理步骤直接被裁切消失。'
+          ],
+          medium: [
+            'AI 推理步骤长度从 2 行到 30 行不等：写小了会截断末尾结论，写大了点收起时会出现明显的「假死」延迟。',
+            '改用 grid-template-rows: 0fr → 1fr 后，流式撑高与一键收起都能贴合真实内容高度。'
+          ],
+          long: [
+            'AI 推理步骤长度从 2 行到 30 行不等：写小了会截断末尾结论，写大了点收起时浏览器必须先从 600px 递减到真实高度，造成长达数百毫秒的「假死」延迟。',
+            '使用 CSS Grid 0fr 到 1fr 过渡无需 JS 读取 scrollHeight，即便在展开状态下有新的流式 Token 追加，容器也能自然顺滑撑开。',
+            '收起时配合原生 inert 属性，可立刻阻止键盘 Tab 焦点误入折叠区域内的复制按钮与引用链接。'
+          ]
+        }
+      },
+      {
+        num: '03',
+        title: '为什么内层包裹必须设 min-height: 0？',
+        action: '检查 DOM 结构',
+        meta: 'CSS Grid 铁律',
+        copy: {
+          short: [
+            'Grid 子项默认 min-height: auto，不显式清零会导致 0fr 无法把高度压缩到 0。'
+          ],
+          medium: [
+            'Grid 轨道默认受子元素最小固有高度约束（min-height: auto），导致设成 0fr 后内容依然把容器撑开。',
+            '给直接子包裹层加上 min-height: 0; overflow: hidden;，并将 padding 移入更内一层即可彻底闭合。'
+          ],
+          long: [
+            'Grid 轨道默认受子元素最小固有高度约束（min-height: auto），导致设成 0fr 后内容依然把容器撑开，完全看不到折叠效果。',
+            '正确结构是三层语义清晰分工：外层负责 display: grid 与 0fr/1fr 过渡，中层仅设 min-height: 0; overflow: hidden（切勿加 padding），内层承接文案与内边距。',
+            '这样做不仅收起时严丝合缝零露边，也避免动画过程中 padding 被生硬挤压变形。'
+          ]
+        }
+      }
+    ];
+
+    const CHEVRON_SVG = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    const stage = document.getElementById('stage');
+    const naiveList = document.getElementById('naiveList');
+    const craftList = document.getElementById('craftList');
+    const durRange = document.getElementById('durRange');
+    const maxHRange = document.getElementById('maxHRange');
+    const durVal = document.getElementById('durVal');
+    const maxHVal = document.getElementById('maxHVal');
+    const staggerToggle = document.getElementById('staggerToggle');
+    const syncToggle = document.getElementById('syncToggle');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const lengthGroup = document.getElementById('lengthGroup');
+    const segThumb = document.getElementById('segThumb');
+    const resetBtn = document.getElementById('resetBtn');
+    const stageReadout = document.getElementById('stageReadout');
+    const naiveTag = document.getElementById('naiveTag');
+    const craftTag = document.getElementById('craftTag');
+    const pillGrid = document.getElementById('pillGrid');
+    const pillWaste = document.getElementById('pillWaste');
+    const pillInert = document.getElementById('pillInert');
+    const meterLabel = document.getElementById('meterLabel');
+    const meterStat = document.getElementById('meterStat');
+    const meterReal = document.getElementById('meterReal');
+    const meterWaste = document.getElementById('meterWaste');
+    const meterClip = document.getElementById('meterClip');
+    const cssReadout = document.getElementById('cssReadout');
+    const liveAnnounce = document.getElementById('liveAnnounce');
+
+    const DEFAULTS = { lenIdx: 1, lenKey: 'medium', dur: 320, maxH: 480, stagger: true, sync: true, xray: true };
+    let currentLenIdx = DEFAULTS.lenIdx;
+    let currentLenKey = DEFAULTS.lenKey;
+
+    const naiveOpen = new Set([0]);
+    const craftOpen = new Set([0]);
+
+    const isThumb = document.body.classList.contains('thumb');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+    }
+
+    function buildBodyHtml(item, side, idx) {
+      const paragraphs = item.copy[currentLenKey].map((text) => `<p>${text}</p>`).join('');
+      return `
+        <div class="acc-body">
+          ${paragraphs}
+          <div class="body-footer">
+            <span class="body-meta">${item.meta}</span>
+            <button class="inline-action" type="button" data-action-item="${idx}" data-side="${side}">${item.action}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLists() {
+      naiveList.innerHTML = ITEMS.map((item, idx) => {
+        const open = naiveOpen.has(idx);
+        const panelId = `naive-panel-${idx}`;
+        return `
+          <div class="acc-item" data-idx="${idx}" data-open="${open}">
+            <button class="acc-trigger" type="button" data-side="naive" data-idx="${idx}" aria-expanded="${open}" aria-controls="${panelId}">
+              <span class="acc-title-wrap">
+                <span class="acc-index">${item.num}</span>
+                <span class="acc-title">${item.title}</span>
+              </span>
+              <span class="acc-chevron">${CHEVRON_SVG}</span>
+            </button>
+            <div class="naive-panel" id="${panelId}">
+              ${buildBodyHtml(item, 'naive', idx)}
+            </div>
+            <div class="clip-ribbon" aria-hidden="true">
+              <span>⚠ 内容超出 max-height 上限，底部已被裁切</span>
+              <span class="clip-px"></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      craftList.innerHTML = ITEMS.map((item, idx) => {
+        const open = craftOpen.has(idx);
+        const panelId = `craft-panel-${idx}`;
+        return `
+          <div class="acc-item" data-idx="${idx}" data-open="${open}">
+            <button class="acc-trigger" type="button" data-side="craft" data-idx="${idx}" aria-expanded="${open}" aria-controls="${panelId}">
+              <span class="acc-title-wrap">
+                <span class="acc-index">${item.num}</span>
+                <span class="acc-title">${item.title}</span>
+              </span>
+              <span class="acc-chevron">${CHEVRON_SVG}</span>
+            </button>
+            <div class="grid-panel" id="${panelId}" aria-hidden="${!open}">
+              <div class="grid-inner" ${open ? '' : 'inert'}>
+                ${buildBodyHtml(item, 'craft', idx)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      window.requestAnimationFrame(measureAndUpdateTelemetry);
+    }
+
+    function syncOpenDom() {
+      naiveList.querySelectorAll('.acc-item').forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        const open = naiveOpen.has(idx);
+        el.dataset.open = String(open);
+        const btn = el.querySelector('.acc-trigger');
+        if (btn) btn.setAttribute('aria-expanded', String(open));
+      });
+
+      craftList.querySelectorAll('.acc-item').forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        const open = craftOpen.has(idx);
+        el.dataset.open = String(open);
+        const btn = el.querySelector('.acc-trigger');
+        const panel = el.querySelector('.grid-panel');
+        const inner = el.querySelector('.grid-inner');
+        if (btn) btn.setAttribute('aria-expanded', String(open));
+        if (panel) panel.setAttribute('aria-hidden', String(!open));
+        if (inner) {
+          if (open) inner.removeAttribute('inert');
+          else inner.setAttribute('inert', '');
+        }
+      });
+
+      window.requestAnimationFrame(measureAndUpdateTelemetry);
+    }
+
+    function measureAndUpdateTelemetry() {
+      const dur = Number(durRange.value);
+      const maxH = Number(maxHRange.value);
+      document.documentElement.style.setProperty('--dur', `${dur}ms`);
+      document.documentElement.style.setProperty('--naive-max-h', `${maxH}px`);
+      stage.dataset.stagger = staggerToggle.checked ? 'true' : 'false';
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+
+      durVal.textContent = `${dur}ms`;
+      maxHVal.textContent = `${maxH}px`;
+      updateRangeFill(durRange);
+      updateRangeFill(maxHRange);
+
+      // Measure first item's true body height for accurate telemetry
+      let refIdx = craftOpen.size > 0 ? Array.from(craftOpen)[0] : 0;
+      const craftBodyEl = craftList.querySelector(`.acc-item[data-idx="${refIdx}"] .acc-body`);
+      const realH = craftBodyEl ? Math.round(craftBodyEl.scrollHeight) : 116;
+
+      // Mark clipped naive items
+      let anyClipped = false;
+      naiveList.querySelectorAll('.acc-item').forEach((el) => {
+        const body = el.querySelector('.acc-body');
+        const bodyH = body ? Math.round(body.scrollHeight) : 0;
+        const overflow = Math.max(0, bodyH - maxH);
+        const isClipped = overflow > 2;
+        el.dataset.clipped = String(isClipped);
+        const pxLabel = el.querySelector('.clip-px');
+        if (pxLabel) pxLabel.textContent = isClipped ? `少显示 ${overflow}px` : '';
+        if (isClipped && el.dataset.open === 'true') anyClipped = true;
+      });
+
+      const isClippedRef = realH > maxH + 2;
+      const wasteRatio = isClippedRef ? 0 : Math.max(0, (maxH - realH) / maxH);
+      const wastePct = Math.round(wasteRatio * 100);
+      const deadMs = Math.round(dur * wasteRatio);
+      const hiddenCount = ITEMS.length - craftOpen.size;
+
+      if (isClippedRef) {
+        const clipPx = realH - maxH;
+        const visiblePct = Math.max(8, Math.round((maxH / realH) * 100));
+        meterReal.style.width = `${visiblePct}%`;
+        meterWaste.style.width = '0%';
+        meterClip.style.width = `${100 - visiblePct}%`;
+        meterLabel.textContent = `真实内容高度 ${realH}px > max-height 上限 ${maxH}px（溢出截断）`;
+        meterStat.textContent = `底部被截断 ${clipPx}px`;
+
+        naiveTag.textContent = `内容超上限 · 底部被截断 ${clipPx}px`;
+        naiveTag.className = 'diagnostic-tag danger';
+
+        pillWaste.className = 'state-pill danger';
+        pillWaste.lastElementChild.textContent = `内容截断 -${clipPx}px`;
+
+        stageReadout.textContent = `已展开 ${craftOpen.size}/3 · 普通版截断 ${clipPx}px · Grid 完整贴合 ${realH}px`;
+      } else {
+        const realPct = Math.min(100, Math.max(6, Math.round((realH / maxH) * 100)));
+        meterReal.style.width = `${realPct}%`;
+        meterWaste.style.width = `${100 - realPct}%`;
+        meterClip.style.width = '0%';
+        meterLabel.textContent = `真实内容高度 ${realH}px vs 普通版 max-height 上限 ${maxH}px`;
+        meterStat.textContent = deadMs > 18 ? `收起空等 ≈ ${deadMs}ms（浪费 ${wastePct}%）` : '高度接近，但仍依赖人工估算';
+
+        naiveTag.textContent = deadMs > 18 ? `收起前空等 ${deadMs}ms（浪费 ${wastePct}%）` : '碰巧接近预算，换文案即失效';
+        naiveTag.className = 'diagnostic-tag warn';
+
+        pillWaste.className = deadMs > 18 ? 'state-pill warn' : 'state-pill';
+        pillWaste.lastElementChild.textContent = `空转死区 ${wastePct}%`;
+
+        stageReadout.textContent = `已展开 ${craftOpen.size}/3 · 普通版空转 ${wastePct}%（${deadMs}ms）· Grid 0ms 瞬时响应`;
+      }
+
+      craftTag.textContent = craftOpen.size > 0
+        ? `自动贴合 ${realH}px · ${staggerToggle.checked ? '微位移淡入 ON' : '纯网格过渡'}`
+        : `全部收起（0fr）· ${hiddenCount} 项已锁 inert`;
+
+      pillGrid.classList.toggle('on', true);
+      pillGrid.lastElementChild.textContent = craftOpen.size > 0 ? `grid-rows: 1fr (${realH}px)` : 'grid-rows: 0fr (0px)';
+
+      pillInert.classList.toggle('on', hiddenCount > 0);
+      pillInert.lastElementChild.textContent = hiddenCount > 0 ? `收起态 inert (${hiddenCount} 项)` : '全部展开中';
+
+      cssReadout.textContent =
+        `/* 推荐配方 */ .grid-panel { display: grid; grid-template-rows: ${craftOpen.size > 0 ? '1fr' : '0fr'}; transition: grid-template-rows ${dur}ms cubic-bezier(0.22, 1, 0.36, 1); }\n` +
+        `/* 闭合关键 */ .grid-inner { min-height: 0; overflow: hidden; } /* 收起态附带 inert 阻断 Tab 聚焦 */\n` +
+        `/* 普通对比 */ .naive-panel { max-height: ${maxH}px; } /* 真实高度 ${realH}px → ${isClippedRef ? `溢出截断 ${realH - maxH}px` : `收起空转 ${deadMs}ms (${wastePct}%)`} */`;
+
+      const modified =
+        currentLenIdx !== DEFAULTS.lenIdx ||
+        dur !== DEFAULTS.dur ||
+        maxH !== DEFAULTS.maxH ||
+        staggerToggle.checked !== DEFAULTS.stagger ||
+        syncToggle.checked !== DEFAULTS.sync ||
+        xrayToggle.checked !== DEFAULTS.xray;
+      resetBtn.hidden = !modified;
+    }
+
+    function toggleItem(side, idx) {
+      const sync = syncToggle.checked;
+      if (sync) {
+        const targetOpen = side === 'naive' ? !naiveOpen.has(idx) : !craftOpen.has(idx);
+        if (targetOpen) {
+          naiveOpen.add(idx);
+          craftOpen.add(idx);
+        } else {
+          naiveOpen.delete(idx);
+          craftOpen.delete(idx);
+        }
+        liveAnnounce.textContent = `已${targetOpen ? '展开' : '收起'}第 ${idx + 1} 项：${ITEMS[idx].title}`;
+      } else {
+        const set = side === 'naive' ? naiveOpen : craftOpen;
+        const targetOpen = !set.has(idx);
+        if (targetOpen) set.add(idx);
+        else set.delete(idx);
+        liveAnnounce.textContent = `${side === 'craft' ? '推荐版' : '普通版'}已${targetOpen ? '展开' : '收起'}第 ${idx + 1} 项`;
+      }
+      syncOpenDom();
+    }
+
+    function applyLengthPreset(idx) {
+      currentLenIdx = idx;
+      const btns = lengthGroup.querySelectorAll('.seg-btn');
+      btns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+        if (active) currentLenKey = b.dataset.len;
+      });
+      segThumb.style.transform = `translateX(${idx * 100}%)`;
+      renderLists();
+    }
+
+    stage.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.acc-trigger');
+      if (trigger) {
+        toggleItem(trigger.dataset.side, Number(trigger.dataset.idx));
+        return;
+      }
+      const actionBtn = e.target.closest('.inline-action');
+      if (actionBtn) {
+        const idx = Number(actionBtn.dataset.actionItem);
+        const orig = ITEMS[idx].action;
+        actionBtn.textContent = '已触发 ✓';
+        liveAnnounce.textContent = `已点击展开面板内操作：${orig}`;
+        window.setTimeout(() => { actionBtn.textContent = orig; }, 1100);
+      }
+    });
+
+    document.getElementById('toggleFirstBtn').addEventListener('click', () => {
+      const next = !craftOpen.has(0);
+      if (next) { naiveOpen.add(0); craftOpen.add(0); }
+      else { naiveOpen.delete(0); craftOpen.delete(0); }
+      syncOpenDom();
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      ITEMS.forEach((_, i) => { naiveOpen.add(i); craftOpen.add(i); });
+      syncOpenDom();
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      naiveOpen.clear();
+      craftOpen.clear();
+      syncOpenDom();
+    });
+
+    durRange.addEventListener('input', measureAndUpdateTelemetry);
+    maxHRange.addEventListener('input', measureAndUpdateTelemetry);
+    staggerToggle.addEventListener('change', measureAndUpdateTelemetry);
+    syncToggle.addEventListener('change', measureAndUpdateTelemetry);
+    xrayToggle.addEventListener('change', measureAndUpdateTelemetry);
+
+    lengthGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      applyLengthPreset(Number(btn.dataset.idx));
+    });
+
+    lengthGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(lengthGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight'
+        ? (cur + 1) % btns.length
+        : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      applyLengthPreset(next);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      durRange.value = String(DEFAULTS.dur);
+      maxHRange.value = String(DEFAULTS.maxH);
+      staggerToggle.checked = DEFAULTS.stagger;
+      syncToggle.checked = DEFAULTS.sync;
+      xrayToggle.checked = DEFAULTS.xray;
+      naiveOpen.clear(); naiveOpen.add(0);
+      craftOpen.clear(); craftOpen.add(0);
+      applyLengthPreset(DEFAULTS.lenIdx);
+    });
+
+    applyLengthPreset(DEFAULTS.lenIdx);
+    window.addEventListener('resize', () => measureAndUpdateTelemetry());
+
+    // Gentle thumbnail auto-cycle when ?thumb=1
+    if (isThumb && !reduceMotionQuery.matches) {
+      let step = 0;
+      window.setInterval(() => {
+        step = (step + 1) % 3;
+        naiveOpen.clear();
+        craftOpen.clear();
+        if (step === 0) { naiveOpen.add(0); craftOpen.add(0); }
+        else if (step === 1) { naiveOpen.add(1); craftOpen.add(1); }
+        syncOpenDom();
+      }, 2400);
+    }
+  </script>
+</body>
+</html>

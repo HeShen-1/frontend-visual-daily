@@ -116,6 +116,29 @@
       "tags": ["tabular-nums", "Scroll Shadow", "Data Table"],
       "demoPath": "issues/005-sticky-table-columns/demo.html",
       "docPath": "issues/005-sticky-table-columns/README.md"
+    },
+    {
+      "id": "006",
+      "date": "2026-12-16",
+      "title": "平滑网格折叠",
+      "term": "grid-template-rows",
+      "category": "微交互与动效",
+      "summary": "用 0fr 到 1fr 网格过渡，实现零延迟、不截断的自适应折叠。",
+      "principle": "平滑折叠 = 轨道 `0fr→1fr` + 内层 `min-height: 0` + 微位移淡入；切忌写死 `max-height` 致延迟或截断。",
+      "notes": {
+        "ui": "高度与透明度同步渐入无跳变；箭头 `rotate(180deg)` 联动旋转；展开叠加 `opacity` 与微位移更柔和",
+        "ux": "零空转延迟且永不截断长文；告别 `max-height` 空转与截断；动态内容增删也能自动贴合真实高度",
+        "dx": "纯 CSS 过渡无需测高度；外层过渡 `0fr` 到 `1fr` 零估算；内层加 `min-height:0` 防撑开",
+        "ax": "收起锁焦点并尊重减弱动效；收起加 `inert` 防隐藏区被聚焦；配 `aria-expanded` 与减弱动效"
+      },
+      "usage": {
+        "good": "FAQ 帮助折叠面板、侧栏二级菜单、AI 思考过程抽屉、高级筛选折叠区",
+        "avoid": "整页视图切换、百条以上长列表、高频实时变高区、关键报错提示条"
+      },
+      "promptRecipe": "请用 CSS Grid 实现平滑折叠（禁 max-height 与 display:none）：外层 display:grid; grid-template-rows:0fr 过渡 280ms cubic-bezier(0.22,1,0.36,1)，展开切 1fr；中层设 min-height:0; overflow:hidden，padding 放内层防露边；联动箭头旋转与淡入；按钮配 aria-expanded/controls，收起加 inert 阻 Tab，减弱动效关过渡。",
+      "tags": ["Accordion", "0fr → 1fr", "inert"],
+      "demoPath": "issues/006-smooth-grid-accordion/demo.html",
+      "docPath": "issues/006-smooth-grid-accordion/README.md"
     }
   ]
 }
