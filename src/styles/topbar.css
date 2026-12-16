@@ -231,7 +231,7 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: fvd-marquee 38s linear infinite;
+  animation: fvd-marquee 96s linear infinite;
 }
 
 .marquee-bar:hover .marquee-track,
