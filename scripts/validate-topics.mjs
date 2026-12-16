@@ -369,6 +369,13 @@ function validate() {
         const docAbs = path.resolve(ROOT_DIR, item.docPath);
         if (!fs.existsSync(docAbs) || !fs.statSync(docAbs).isFile()) {
           errors.push(`${prefix} docPath 对应文件不存在：${item.docPath}`);
+        } else {
+          const docContent = fs.readFileSync(docAbs, 'utf8');
+          if (/heshen-1\.github\.io\/frontend-visual-daily/i.test(docContent)) {
+            errors.push(
+              `${prefix} docPath (${item.docPath}) 包含旧 GitHub Pages 链接，请将在线 Demo 主链接指向 https://visual.riverkits.com/`
+            );
+          }
         }
       }
     });

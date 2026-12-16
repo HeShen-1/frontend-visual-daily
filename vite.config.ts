@@ -48,7 +48,7 @@ function rootArchiveAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
-  base: './',
+  base: process.env.VITE_BASE || './',
   plugins: [react(), rootArchiveAssetsPlugin()],
   build: {
     rollupOptions: {

@@ -1,6 +1,6 @@
 # #002 共享滑动胶囊（Shared Sliding Pill）
 
-- **在线交互 Demo**：https://heshen-1.github.io/frontend-visual-daily/issues/002-sliding-pill/demo.html
+- **在线交互 Demo**：https://visual.riverkits.com/issues/002-sliding-pill/demo.html
 - **分类**：微交互与动效
 - **日期**：2026-12-12
 

@@ -1,6 +1,6 @@
 # #006 平滑网格折叠（Smooth Grid Accordion）
 
-- **在线交互 Demo**：https://heshen-1.github.io/frontend-visual-daily/issues/006-smooth-grid-accordion/demo.html
+- **在线交互 Demo**：https://visual.riverkits.com/issues/006-smooth-grid-accordion/demo.html
 - **分类**：微交互与动效
 - **日期**：2026-12-16
 

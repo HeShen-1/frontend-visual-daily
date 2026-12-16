@@ -1,6 +1,6 @@
 # #005 表格固定列与滚动影（Sticky Columns & Tabular Nums）
 
-- **在线交互 Demo**：https://heshen-1.github.io/frontend-visual-daily/issues/005-sticky-table-columns/demo.html
+- **在线交互 Demo**：https://visual.riverkits.com/issues/005-sticky-table-columns/demo.html
 - **分类**：B端实战
 - **日期**：2026-12-15
 
