@@ -1,6 +1,6 @@
 # #003 容器查询自适应（Container Queries）
 
-- **在线交互 Demo**：https://heshen-1.github.io/frontend-visual-daily/issues/003-container-queries/demo.html
+- **在线交互 Demo**：https://visual.riverkits.com/issues/003-container-queries/demo.html
 - **分类**：布局与结构
 - **日期**：2026-12-13
 

@@ -1,6 +1,6 @@
 # #001 玻璃拟态（Glassmorphism）
 
-- **在线交互 Demo**：https://heshen-1.github.io/frontend-visual-daily/issues/001-glassmorphism/demo.html
+- **在线交互 Demo**：https://visual.riverkits.com/issues/001-glassmorphism/demo.html
 - **分类**：视觉质感
 - **日期**：2026-12-11
 

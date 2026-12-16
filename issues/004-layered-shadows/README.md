@@ -1,6 +1,6 @@
 # #004 多层拟真阴影（Layered & Tinted Shadows）
 
-- **在线交互 Demo**：https://heshen-1.github.io/frontend-visual-daily/issues/004-layered-shadows/demo.html
+- **在线交互 Demo**：https://visual.riverkits.com/issues/004-layered-shadows/demo.html
 - **分类**：视觉质感
 - **日期**：2026-12-14
 
