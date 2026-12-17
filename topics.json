@@ -139,6 +139,29 @@
       "tags": ["Accordion", "0fr → 1fr", "inert"],
       "demoPath": "issues/006-smooth-grid-accordion/demo.html",
       "docPath": "issues/006-smooth-grid-accordion/README.md"
+    },
+    {
+      "id": "007",
+      "date": "2026-12-17",
+      "title": "乐观更新与失败回滚",
+      "term": "Optimistic UI",
+      "category": "B端实战",
+      "summary": "点击零毫秒先行反馈并静默同步，失败自动原地回滚，告别全屏转圈卡顿。",
+      "principle": "零感交互 = `0ms` 先行切换 + 后台静默同步 + 失败原地回滚；切忌每点一次就全屏遮罩转圈，或回滚静默无交代。",
+      "notes": {
+        "ui": "即时切换态配微弱同步指示；状态立刻落位，仅在行尾亮柔光呼吸点；失败用浅红轻震与「重试」胶囊交代",
+        "ux": "把网络等待折叠进后台队列；消除高频开关、审批与星标的阻塞感；保留快照状态，失败回滚并支持一键重试",
+        "dx": "快照回滚配版本号防竞态；先留快照，配 `useOptimistic`；校验 `seq` 版本号丢弃过期旧响应",
+        "ax": "异步同步与回滚须礼貌播报；用 `aria-live` 播报同步与失败回滚；同步 `aria-busy`，减弱动效关震动"
+      },
+      "usage": {
+        "good": "后台开关启停、表格快捷审批、任务星标置顶、批量标记已读",
+        "avoid": "资金扣款转账、不可逆删除操作、强库存锁单、合规签署提交"
+      },
+      "promptRecipe": "请为该 B 端操作列表实现乐观更新（Optimistic UI）：① 点击开关/审批时 0ms 立即切态并存旧值快照，禁止整行置灰转圈阻塞连点；② 行尾仅显轻柔同步呼吸点，后台递增 seq 序号防快速连点乱序覆盖；③ 接口失败自动回滚快照并触发 260ms 轻水平震动，行内出非阻塞「同步失败 · 重试」胶囊；④ 保留 role=\"switch\"/aria-checked，aria-live=\"polite\" 播报回滚，prefers-reduced-motion 关震动。",
+      "tags": ["Rollback", "Perceived Latency", "状态反馈"],
+      "demoPath": "issues/007-optimistic-ui/demo.html",
+      "docPath": "issues/007-optimistic-ui/README.md"
     }
   ]
 }

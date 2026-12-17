@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>007 · 乐观更新与失败回滚 Optimistic UI · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #f1f2f5;
+      --stage-dot: rgba(21, 21, 23, 0.06);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f4f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #646670;
+      --chip-fill: #efeff2;
+      --b2b-dot: #4f46e5;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --warn-amber-bg: rgba(217, 119, 6, 0.12);
+      --warn-amber-ink: #b45309;
+      --sync-dot: #d97706;
+      --sync-halo: rgba(217, 119, 6, 0.24);
+      --ok-dot: #059669;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-ink: #b91c1c;
+      --star-on: #d97706;
+      --star-off: #c8ccd6;
+
+      --meter-track: #e6e8ee;
+      --meter-naive: #ef4444;
+      --meter-craft: #10b981;
+      --meter-bg-queue: #f59e0b;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+      --rule-on: #4f46e5;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2432;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.22);
+      --accent-ink: #c7d2fe;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --chip-fill: #252a36;
+      --b2b-dot: #818cf8;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --warn-amber-bg: rgba(251, 191, 36, 0.16);
+      --warn-amber-ink: #fde68a;
+      --sync-dot: #fbbf24;
+      --sync-halo: rgba(251, 191, 36, 0.28);
+      --ok-dot: #34d399;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-border: rgba(248, 113, 113, 0.34);
+      --err-ink: #fca5a5;
+      --star-on: #fbbf24;
+      --star-off: #485064;
+
+      --meter-track: #252b38;
+      --meter-naive: #f87171;
+      --meter-craft: #34d399;
+      --meter-bg-queue: #fbbf24;
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #60a5fa 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.28);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+      --rule-on: #6366f1;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--b2b-dot);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok-dot);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+    .pulse-dot.syncing {
+      background: var(--sync-dot);
+      box-shadow: 0 0 0 3px var(--sync-halo);
+      animation: breathe 1.1s ease-in-out infinite;
+    }
+
+    .action-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+    .action-btn:hover { color: var(--ink); background: var(--tray-bg); }
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .action-btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .action-btn.primary:hover { opacity: 0.9; background: var(--primary); color: var(--on-primary); }
+    .action-btn.warn {
+      color: var(--err-ink);
+    }
+    .action-btn.warn:hover {
+      background: var(--err-bg);
+      color: var(--err-ink);
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel-col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .badge.naive { background: var(--naive-badge-bg); color: var(--naive-badge-ink); }
+    .badge.craft { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+
+    .diag-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink-muted);
+    }
+    .diag-pill.danger {
+      background: var(--naive-badge-bg);
+      border-color: transparent;
+      color: var(--naive-badge-ink);
+    }
+    .diag-pill.good {
+      background: var(--craft-badge-bg);
+      border-color: transparent;
+      color: var(--craft-badge-ink);
+    }
+    .diag-pill.warn {
+      background: var(--warn-amber-bg);
+      border-color: transparent;
+      color: var(--warn-amber-ink);
+    }
+
+    /* Rule Card List */
+    .console-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--surface-sub);
+      border-bottom: 1px solid var(--hairline-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .console-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rule-row {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--hairline-soft);
+      transition: background-color 160ms ease, opacity 160ms ease;
+    }
+    .rule-row:last-child { border-bottom: 0; }
+    .rule-row:hover { background: var(--surface-hover); }
+
+    .rule-main {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+    }
+
+    /* Naive Blocking Row State */
+    .rule-row.is-blocking {
+      opacity: 0.56;
+      background: var(--surface-sub);
+    }
+    .rule-row.is-blocking .star-btn,
+    .rule-row.is-blocking .rule-switch {
+      cursor: not-allowed;
+    }
+
+    /* Rollback Shake */
+    .rule-row.is-rollback {
+      animation: rowShake 280ms ease-in-out;
+      background: var(--err-bg);
+    }
+
+    @keyframes rowShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      88% { transform: translateX(2px); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    /* Star Button */
+    .star-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 4px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--star-off);
+      cursor: pointer;
+      transition: color 150ms ease, transform 180ms var(--ease-spring), background 140ms ease;
+    }
+    .star-btn:hover { background: var(--tray-bg); }
+    .star-btn:active { transform: scale(0.86); }
+    .star-btn[aria-pressed="true"] { color: var(--star-on); }
+    .star-btn[aria-pressed="true"] svg { fill: currentColor; }
+    .star-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .rule-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rule-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rule-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rule-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .module-tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--chip-fill);
+      color: var(--ink-soft);
+    }
+
+    /* Subtle Sync Status Indicator */
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(1px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      pointer-events: none;
+    }
+    .sync-badge.visible { opacity: 1; transform: translateY(0); }
+    .sync-badge.syncing {
+      background: var(--warn-amber-bg);
+      color: var(--warn-amber-ink);
+    }
+    .sync-badge.synced {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+    .stage[data-show-sync="false"] .sync-badge.syncing,
+    .stage[data-show-sync="false"] .sync-badge.synced {
+      opacity: 0;
+    }
+
+    .sync-dot-mini {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .sync-badge.syncing .sync-dot-mini {
+      animation: breathe 1s ease-in-out infinite;
+    }
+
+    /* Right control cluster */
+    .rule-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .state-txt {
+      font-size: 11.5px;
+      font-weight: 600;
+      min-width: 38px;
+      text-align: right;
+      color: var(--ink-muted);
+      transition: color 150ms ease;
+    }
+    .state-txt.on { color: var(--craft-badge-ink); }
+    .state-txt.wait { color: var(--naive-badge-ink); }
+
+    /* Custom Switch Button (role="switch") */
+    .rule-switch {
+      position: relative;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+      transition: background-color 180ms var(--ease-spring);
+    }
+    .rule-switch[aria-checked="true"] {
+      background: var(--rule-on);
+    }
+    .rule-switch:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .rule-switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 220ms var(--ease-spring);
+    }
+    .rule-switch[aria-checked="true"] .rule-switch-knob {
+      transform: translateX(16px);
+    }
+
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--hairline);
+      border-top-color: var(--naive-badge-ink);
+      animation: spin 680ms linear infinite;
+      display: none;
+      flex-shrink: 0;
+    }
+    .rule-row.is-blocking .spinner { display: inline-block; }
+
+    /* Inline Non-blocking Rollback Strip (Optimistic UI) */
+    .rollback-strip {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 220ms var(--ease-spring);
+    }
+    .rollback-strip.open {
+      grid-template-rows: 1fr;
+    }
+    .rollback-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .rollback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 12px 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      font-size: 11.5px;
+      color: var(--err-ink);
+    }
+    .rollback-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      min-width: 0;
+    }
+    .retry-btn {
+      appearance: none;
+      border: 1px solid var(--err-border);
+      background: var(--surface);
+      color: var(--err-ink);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, transform 120ms ease;
+    }
+    .retry-btn:hover { background: var(--err-bg); }
+    .retry-btn:active { transform: scale(0.96); }
+    .retry-btn:focus-visible { outline: 2px solid var(--err-ink); outline-offset: 1px; }
+
+    /* Naive Blocking Alert Overlay (interruptive modal inside naive card) */
+    .naive-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .naive-modal.open { display: flex; }
+    .naive-modal-box {
+      width: 100%;
+      max-width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .naive-modal-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--err-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .naive-modal-desc {
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+    .naive-modal-btn {
+      align-self: flex-end;
+      appearance: none;
+      border: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+    .flaw-note strong { color: var(--ink); font-weight: 600; }
+
+    /* Live X-Ray Telemetry Strip */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .xray-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .xray-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .state-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .state-pill .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--keycap-line);
+    }
+    .state-pill.on { background: var(--craft-badge-bg); color: var(--craft-badge-ink); font-weight: 600; }
+    .state-pill.on .s-dot { background: currentColor; }
+    .state-pill.warn { background: var(--warn-amber-bg); color: var(--warn-amber-ink); font-weight: 600; }
+    .state-pill.warn .s-dot { background: currentColor; }
+    .state-pill.danger { background: var(--naive-badge-bg); color: var(--naive-badge-ink); font-weight: 600; }
+    .state-pill.danger .s-dot { background: currentColor; }
+
+    /* Perceived Latency Comparison Bars */
+    .latency-bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .lat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .lat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .lat-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--meter-track);
+      overflow: hidden;
+      display: flex;
+    }
+    .lat-fill-naive {
+      background: var(--meter-naive);
+      transition: width 220ms var(--ease-spring);
+    }
+    .lat-fill-craft-ui {
+      background: var(--meter-craft);
+      width: 4%;
+      min-width: 6px;
+    }
+    .lat-fill-craft-bg {
+      background: var(--meter-bg-queue);
+      opacity: 0.48;
+      transition: width 220ms var(--ease-spring);
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 8px 11px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Studio Controls Panel */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 999px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      transition: transform 260ms var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover { color: var(--ink); border-color: var(--keycap-line); }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switches-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms var(--ease-spring), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 18px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note,
+    body.thumb .rule-row[data-idx="3"] { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 18px 20px;
+      justify-content: center;
+    }
+    body.thumb .rule-main { padding: 9px 12px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; gap: 16px; }
+      .latency-bars { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 12px; }
+      .stage { padding: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      .rule-row.is-rollback {
+        outline: 2px solid var(--err-ink);
+        outline-offset: -2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          if (saved === 'dark') initDark = true;
+          else if (saved === 'light') initDark = false;
+          else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) initDark = true;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#007 · 2026-12-17</span>
+          <span class="cat-pill"><span class="cat-dot"></span>B端实战</span>
+        </div>
+        <h1>乐观更新与失败回滚</h1>
+        <p class="sub">左侧每点一次都锁行转圈等接口返回，右侧 <code>0ms</code> 先行切换并后台静默同步，失败自动原地回滚带「重试」胶囊。</p>
+      </div>
+      <a class="back" href="../../" aria-label="返回前端每日视觉画廊">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        返回画廊
+      </a>
+    </header>
+
+    <section class="bento-shell" aria-label="乐观更新交互对比实验室">
+      <div class="stage" id="stage" data-show-sync="true" data-xray="true">
+        <div class="stage-toolbar">
+          <div class="status-chip">
+            <span class="pulse-dot" id="globalPulse"></span>
+            <span id="stageReadout">尝试连续点击任意策略开关或星标，感受 0ms 响应与锁行转圈的落差</span>
+          </div>
+          <div class="action-bar" role="group" aria-label="快捷演练操作">
+            <button type="button" class="action-btn primary" id="burstBtn">一键连点 3 项</button>
+            <button type="button" class="action-btn warn" id="failOnceBtn">模拟丢包回滚</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive Pessimistic UI -->
+          <div class="panel-col">
+            <div class="panel-header">
+              <span class="badge naive">普通做法 · 悲观阻塞等待</span>
+              <span class="diag-pill danger" id="naiveDiag">等待 RTT · 950ms</span>
+            </div>
+
+            <div class="console-card" id="naiveCard">
+              <div class="console-head">
+                <span>策略规则列表</span>
+                <span class="console-meta" id="naiveMeta">空闲 · 等待点击</span>
+              </div>
+              <div class="rule-list" id="naiveList" role="list"></div>
+
+              <div class="naive-modal" id="naiveModal" role="alertdialog" aria-modal="false" aria-labelledby="naiveModalTitle">
+                <div class="naive-modal-box">
+                  <div class="naive-modal-title" id="naiveModalTitle">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    接口请求失败（503）
+                  </div>
+                  <div class="naive-modal-desc" id="naiveModalDesc">规则更新未生效，请关闭此弹窗后重新点击开关。</div>
+                  <button type="button" class="naive-modal-btn" id="naiveModalClose">知道了</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              <strong>典型卡顿痛点：</strong>每次点击都立刻灰锁转圈，连续操作被无情吞掉；遇网络抖动直接弹阻塞框打断心流。
+            </div>
+          </div>
+
+          <!-- Right: Craft Optimistic UI -->
+          <div class="panel-col">
+            <div class="panel-header">
+              <span class="badge craft">推荐做法 · Optimistic UI</span>
+              <span class="diag-pill good" id="craftDiag">感知延迟 · 0ms</span>
+            </div>
+
+            <div class="console-card" id="craftCard">
+              <div class="console-head">
+                <span>策略规则列表</span>
+                <span class="console-meta" id="craftMeta">即时响应 · 队列 0</span>
+              </div>
+              <div class="rule-list" id="craftList" role="list"></div>
+            </div>
+
+            <div class="flaw-note">
+              <strong>丝滑体验要点：</strong>点击 <code>0ms</code> 切态并留快照，允许一口气连点；遇失败自动轻震回滚，行内原地给「重试」胶囊。
+            </div>
+          </div>
+        </div>
+
+        <!-- Live X-Ray Telemetry -->
+        <div class="xray-panel" aria-label="实时时序与防竞态遥测">
+          <div class="xray-top">
+            <span class="xray-title">X-Ray 感知延迟与防竞态遥测</span>
+            <div class="state-pills">
+              <span class="state-pill on" id="pillSeq"><span class="s-dot"></span><span>请求序号 seq #0</span></span>
+              <span class="state-pill" id="pillInflight"><span class="s-dot"></span><span>后台同步中 0</span></span>
+              <span class="state-pill" id="pillDropped"><span class="s-dot"></span><span>左侧吞掉连点 0</span></span>
+              <span class="state-pill" id="pillRollback"><span class="s-dot"></span><span>原地回滚 0 次</span></span>
+            </div>
+          </div>
+
+          <div class="latency-bars">
+            <div class="lat-item">
+              <div class="lat-head">
+                <span>普通悲观模式 · 用户感知阻塞</span>
+                <strong id="naiveLatVal">950ms 干等</strong>
+              </div>
+              <div class="lat-track"><div class="lat-fill-naive" id="naiveLatBar" style="width: 53%;"></div></div>
+            </div>
+            <div class="lat-item">
+              <div class="lat-head">
+                <span>乐观更新模式 · 界面响应 + 后台折叠同步</span>
+                <strong id="craftLatVal">0ms 响应（后台 950ms）</strong>
+              </div>
+              <div class="lat-track">
+                <div class="lat-fill-craft-ui"></div>
+                <div class="lat-fill-craft-bg" id="craftBgBar" style="width: 50%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="css-readout" id="codeReadout"></div>
+        </div>
+
+        <div class="sr-only" aria-live="polite" id="liveAnnounce"></div>
+      </div>
+
+      <!-- Studio Controls -->
+      <div class="controls" aria-label="参数与网络场景控制器">
+        <div class="controls-top">
+          <div class="segmented" id="scenarioGroup" role="tablist" aria-label="网络场景预设">
+            <div class="seg-thumb" id="segThumb"></div>
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-idx="0" data-mode="normal">正常同步</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-idx="1" data-mode="fail">丢包失败回滚</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-idx="2" data-mode="slow">弱网连点防竞态</button>
+          </div>
+          <div class="controls-right">
+            <button type="button" class="pill-action" id="resetBtn" hidden>恢复默认</button>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="rttRange">模拟接口网络延迟（RTT）</label>
+              <span class="slider-val" id="rttVal">950ms</span>
+            </div>
+            <input type="range" class="studio-range" id="rttRange" min="250" max="1800" step="50" value="950" aria-label="模拟接口网络延迟" />
+          </div>
+        </div>
+
+        <div class="switches-row">
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="syncClickToggle" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            同步点击双侧对比
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="showSyncToggle" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            显示行尾同步呼吸点
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="xrayToggle" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            展开 X-Ray 时序遥测
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const RULES_INIT = [
+      { id: 'r1', title: '自动发票核验', module: '财务引擎', enabled: true, starred: true },
+      { id: 'r2', title: '超额审批直通', module: '风控策略', enabled: false, starred: false },
+      { id: 'r3', title: '线索智能路由', module: 'CRM 分配', enabled: true, starred: false },
+      { id: 'r4', title: '周报定时推送', module: '消息触达', enabled: false, starred: false }
+    ];
+
+    const DEFAULTS = { scenarioIdx: 0, rtt: 950, syncClick: true, showSync: true, xray: true };
+    const isThumb = document.body.classList.contains('thumb');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const stage = document.getElementById('stage');
+    const naiveList = document.getElementById('naiveList');
+    const craftList = document.getElementById('craftList');
+    const naiveModal = document.getElementById('naiveModal');
+    const naiveModalDesc = document.getElementById('naiveModalDesc');
+    const naiveModalClose = document.getElementById('naiveModalClose');
+    const naiveDiag = document.getElementById('naiveDiag');
+    const craftDiag = document.getElementById('craftDiag');
+    const naiveMeta = document.getElementById('naiveMeta');
+    const craftMeta = document.getElementById('craftMeta');
+    const stageReadout = document.getElementById('stageReadout');
+    const globalPulse = document.getElementById('globalPulse');
+    const liveAnnounce = document.getElementById('liveAnnounce');
+
+    const pillSeq = document.getElementById('pillSeq');
+    const pillInflight = document.getElementById('pillInflight');
+    const pillDropped = document.getElementById('pillDropped');
+    const pillRollback = document.getElementById('pillRollback');
+    const naiveLatVal = document.getElementById('naiveLatVal');
+    const craftLatVal = document.getElementById('craftLatVal');
+    const naiveLatBar = document.getElementById('naiveLatBar');
+    const craftBgBar = document.getElementById('craftBgBar');
+    const codeReadout = document.getElementById('codeReadout');
+
+    const scenarioGroup = document.getElementById('scenarioGroup');
+    const segThumb = document.getElementById('segThumb');
+    const rttRange = document.getElementById('rttRange');
+    const rttVal = document.getElementById('rttVal');
+    const syncClickToggle = document.getElementById('syncClickToggle');
+    const showSyncToggle = document.getElementById('showSyncToggle');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let scenarioIdx = DEFAULTS.scenarioIdx;
+    let scenarioMode = 'normal';
+    let seqCounter = 0;
+    let naiveDroppedClicks = 0;
+    let craftRollbackCount = 0;
+    let craftInflight = 0;
+    let naiveInflight = 0;
+    let craftStaleDropped = 0;
+
+    // Independent state per side
+    let naiveState = [];
+    let craftState = [];
+
+    function cloneInitState() {
+      return RULES_INIT.map((r) => ({
+        ...r,
+        blocking: false,
+        syncStatus: 'idle', // idle | syncing | synced
+        error: null,        // null | { msg, field, intendedValue }
+        lastSeq: 0,
+        savedTimer: null,
+        reqTimer: null
+      }));
+    }
+
+    function updateRangeFill(input) {
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const val = Number(input.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      input.style.setProperty('--pct', `${pct}%`);
+    }
+
+    function starSvg() {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    }
+
+    function buildRows(container, side, stateArr) {
+      container.innerHTML = stateArr.map((item, idx) => `
+        <div class="rule-row" role="listitem" data-side="${side}" data-idx="${idx}" data-id="${item.id}">
+          <div class="rule-main">
+            <button type="button" class="star-btn" data-action="star" data-side="${side}" data-idx="${idx}" aria-pressed="${item.starred}" aria-label="置顶收藏 ${item.title}">
+              ${starSvg()}
+            </button>
+            <div class="rule-info">
+              <div class="rule-title-line">
+                <span class="rule-title">${item.title}</span>
+                ${side === 'craft' ? '<span class="sync-badge" data-sync-badge><span class="sync-dot-mini"></span><span data-sync-text>同步中</span></span>' : ''}
+              </div>
+              <div class="rule-sub">
+                <span class="module-tag">${item.module}</span>
+                <span data-sub-hint>${side === 'naive' ? '等待接口确认后生效' : '点击即刻生效 · 后台静默同步'}</span>
+              </div>
+            </div>
+            <div class="rule-ctrl">
+              ${side === 'naive' ? '<span class="spinner" aria-hidden="true"></span>' : ''}
+              <span class="state-txt ${item.enabled ? 'on' : ''}" data-state-txt>${item.enabled ? '已启用' : '已停用'}</span>
+              <button type="button" class="rule-switch" role="switch" data-action="toggle" data-side="${side}" data-idx="${idx}" aria-checked="${item.enabled}" aria-label="切换 ${item.title}">
+                <span class="rule-switch-knob"></span>
+              </button>
+            </div>
+          </div>
+          ${side === 'craft' ? `
+          <div class="rollback-strip" data-rollback-strip>
+            <div class="rollback-inner">
+              <div class="rollback-bar" role="status">
+                <span class="rollback-msg">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <span data-rollback-text>网络波动，已回滚至旧状态</span>
+                </span>
+                <button type="button" class="retry-btn" data-action="retry" data-idx="${idx}">重试</button>
+              </div>
+            </div>
+          </div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function syncRowDom(side, idx) {
+      const container = side === 'naive' ? naiveList : craftList;
+      const item = (side === 'naive' ? naiveState : craftState)[idx];
+      const row = container.querySelector(`.rule-row[data-idx="${idx}"]`);
+      if (!row || !item) return;
+
+      const starBtn = row.querySelector('.star-btn');
+      const swBtn = row.querySelector('.rule-switch');
+      const stateTxt = row.querySelector('[data-state-txt]');
+      const subHint = row.querySelector('[data-sub-hint]');
+
+      starBtn.setAttribute('aria-pressed', String(item.starred));
+      swBtn.setAttribute('aria-checked', String(item.enabled));
+
+      if (side === 'naive') {
+        row.classList.toggle('is-blocking', item.blocking);
+        row.setAttribute('aria-busy', String(item.blocking));
+        if (item.blocking) {
+          stateTxt.textContent = '请求中…';
+          stateTxt.className = 'state-txt wait';
+          subHint.textContent = '行已锁定，连点操作将被丢弃';
+        } else {
+          stateTxt.textContent = item.enabled ? '已启用' : '已停用';
+          stateTxt.className = `state-txt ${item.enabled ? 'on' : ''}`;
+          subHint.textContent = '等待接口确认后生效';
+        }
+      } else {
+        row.setAttribute('aria-busy', String(item.syncStatus === 'syncing'));
+        stateTxt.textContent = item.enabled ? '已启用' : '已停用';
+        stateTxt.className = `state-txt ${item.enabled ? 'on' : ''}`;
+
+        const badge = row.querySelector('[data-sync-badge]');
+        const badgeText = row.querySelector('[data-sync-text]');
+        if (badge && badgeText) {
+          badge.className = 'sync-badge';
+          if (item.syncStatus === 'syncing') {
+            badge.classList.add('visible', 'syncing');
+            badgeText.textContent = '同步中';
+          } else if (item.syncStatus === 'synced') {
+            badge.classList.add('visible', 'synced');
+            badgeText.textContent = '已同步';
+          }
+        }
+
+        const strip = row.querySelector('[data-rollback-strip]');
+        const stripText = row.querySelector('[data-rollback-text]');
+        if (strip && stripText) {
+          if (item.error) {
+            stripText.textContent = item.error.msg;
+            strip.classList.add('open');
+          } else {
+            strip.classList.remove('open');
+          }
+        }
+      }
+    }
+
+    function updateTelemetry() {
+      const rtt = Number(rttRange.value);
+      rttVal.textContent = `${rtt}ms`;
+      updateRangeFill(rttRange);
+
+      stage.dataset.showSync = showSyncToggle.checked ? 'true' : 'false';
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+
+      const pct = Math.min(96, Math.max(14, Math.round((rtt / 1800) * 100)));
+      naiveLatBar.style.width = `${pct}%`;
+      craftBgBar.style.width = `${Math.max(10, pct - 4)}%`;
+      naiveLatVal.textContent = `${rtt}ms 阻塞干等`;
+      craftLatVal.textContent = `0ms 响应（后台 ${rtt}ms）`;
+
+      naiveDiag.textContent = naiveInflight > 0
+        ? `阻塞锁定 ${naiveInflight} 项 · ${rtt}ms`
+        : `感知卡顿 · ${rtt}ms`;
+      naiveDiag.className = naiveInflight > 0 ? 'diag-pill danger' : 'diag-pill warn';
+
+      craftDiag.textContent = craftInflight > 0
+        ? `0ms 已切 · 后台同步 ${craftInflight}`
+        : '感知延迟 · 0ms';
+      craftDiag.className = 'diag-pill good';
+
+      naiveMeta.textContent = naiveInflight > 0
+        ? `锁死 ${naiveInflight} 行中…`
+        : (naiveDroppedClicks > 0 ? `已吞掉 ${naiveDroppedClicks} 次连点` : '空闲 · 等待点击');
+
+      craftMeta.textContent = craftInflight > 0
+        ? `后台队列 ${craftInflight} · 仍可连点`
+        : `即时响应 · seq #${seqCounter}`;
+
+      globalPulse.classList.toggle('syncing', craftInflight > 0 || naiveInflight > 0);
+
+      pillSeq.lastElementChild.textContent = `请求序号 seq #${seqCounter}`;
+      pillInflight.className = craftInflight > 0 ? 'state-pill warn' : 'state-pill';
+      pillInflight.lastElementChild.textContent = `后台同步中 ${craftInflight}`;
+
+      pillDropped.className = naiveDroppedClicks > 0 ? 'state-pill danger' : 'state-pill';
+      pillDropped.lastElementChild.textContent = `左侧吞掉连点 ${naiveDroppedClicks}`;
+
+      pillRollback.className = craftRollbackCount > 0 ? 'state-pill warn' : 'state-pill';
+      pillRollback.lastElementChild.textContent = `原地回滚 ${craftRollbackCount} 次`;
+
+      codeReadout.textContent =
+        `/* Optimistic UI 核心闭环 (RTT=${rtt}ms, 乱序拦截=${craftStaleDropped}) */\n` +
+        `const snapshot = state[id]; setState(next); const seq = ++version[id]; // 0ms 先行切换\n` +
+        `api.patch(id, next).catch(() => { if (seq === version[id]) { setState(snapshot); showInlineRetry(); } });`;
+
+      const modified =
+        scenarioIdx !== DEFAULTS.scenarioIdx ||
+        rtt !== DEFAULTS.rtt ||
+        syncClickToggle.checked !== DEFAULTS.syncClick ||
+        showSyncToggle.checked !== DEFAULTS.showSync ||
+        xrayToggle.checked !== DEFAULTS.xray;
+      resetBtn.hidden = !modified;
+    }
+
+    function triggerNaiveAction(idx, field, forceFail) {
+      const item = naiveState[idx];
+      if (!item) return;
+      if (item.blocking || naiveModal.classList.contains('open')) {
+        naiveDroppedClicks++;
+        stageReadout.textContent = `普通版第 ${idx + 1} 行正在锁行转圈，你的连点操作被直接丢弃！`;
+        updateTelemetry();
+        return;
+      }
+
+      const nextVal = !item[field];
+      const rtt = Number(rttRange.value);
+      item.blocking = true;
+      naiveInflight++;
+      syncRowDom('naive', idx);
+      updateTelemetry();
+
+      const shouldFail = forceFail || scenarioMode === 'fail';
+      item.reqTimer = window.setTimeout(() => {
+        item.blocking = false;
+        naiveInflight = Math.max(0, naiveInflight - 1);
+        if (shouldFail) {
+          naiveModalDesc.textContent = `「${item.title}」更新超时（503），状态未变更，请点击确认后再重试。`;
+          naiveModal.classList.add('open');
+        } else {
+          item[field] = nextVal;
+        }
+        syncRowDom('naive', idx);
+        updateTelemetry();
+      }, rtt);
+    }
+
+    function triggerCraftAction(idx, field, forceFail, explicitTarget) {
+      const item = craftState[idx];
+      if (!item) return;
+
+      const snapshotVal = item[field];
+      const nextVal = typeof explicitTarget === 'boolean' ? explicitTarget : !item[field];
+      const rtt = Number(rttRange.value);
+
+      // 0ms immediate state flip + monotonically increasing sequence number
+      const mySeq = ++seqCounter;
+      item.lastSeq = mySeq;
+      item[field] = nextVal;
+      item.error = null;
+      item.syncStatus = 'syncing';
+      if (item.savedTimer) {
+        clearTimeout(item.savedTimer);
+        item.savedTimer = null;
+      }
+
+      craftInflight++;
+      syncRowDom('craft', idx);
+      updateTelemetry();
+
+      const actionLabel = field === 'enabled' ? (nextVal ? '启用' : '停用') : (nextVal ? '置顶' : '取消置顶');
+      stageReadout.textContent = `推荐版 0ms 已${actionLabel}「${item.title}」（seq #${mySeq} 后台同步中…）`;
+
+      const shouldFail = forceFail || scenarioMode === 'fail';
+      // Slight jitter when slow mode so rapid clicks demonstrate stale sequence protection
+      const actualDelay = scenarioMode === 'slow' ? rtt + Math.round(Math.random() * 260) : rtt;
+
+      window.setTimeout(() => {
+        craftInflight = Math.max(0, craftInflight - 1);
+
+        // Stale response guard: ignore outdated response if a newer click already superseded it
+        if (item.lastSeq !== mySeq) {
+          craftStaleDropped++;
+          updateTelemetry();
+          return;
+        }
+
+        if (shouldFail) {
+          // Graceful rollback to snapshot + inline retry pill
+          item[field] = snapshotVal;
+          item.syncStatus = 'idle';
+          item.error = {
+            msg: `「${item.title}」同步失败，已回滚`,
+            field,
+            intendedValue: nextVal
+          };
+          craftRollbackCount++;
+          syncRowDom('craft', idx);
+
+          const row = craftList.querySelector(`.rule-row[data-idx="${idx}"]`);
+          if (row) {
+            row.classList.remove('is-rollback');
+            void row.offsetWidth;
+            row.classList.add('is-rollback');
+            window.setTimeout(() => row.classList.remove('is-rollback'), 360);
+          }
+
+          stageReadout.textContent = `接口 503 丢包：「${item.title}」已原地回滚，点击行内「重试」即可恢复`;
+          liveAnnounce.textContent = `${item.title} 同步失败，状态已自动回滚，可使用重试按钮再次提交。`;
+        } else {
+          item.syncStatus = 'synced';
+          syncRowDom('craft', idx);
+          liveAnnounce.textContent = `${item.title} 已${actionLabel}并完成同步。`;
+          item.savedTimer = window.setTimeout(() => {
+            if (item.syncStatus === 'synced') {
+              item.syncStatus = 'idle';
+              syncRowDom('craft', idx);
+            }
+          }, 1200);
+        }
+
+        updateTelemetry();
+      }, actualDelay);
+    }
+
+    function handleUserTrigger(side, idx, field) {
+      if (syncClickToggle.checked) {
+        triggerNaiveAction(idx, field, false);
+        triggerCraftAction(idx, field, false);
+      } else if (side === 'naive') {
+        triggerNaiveAction(idx, field, false);
+      } else {
+        triggerCraftAction(idx, field, false);
+      }
+    }
+
+    stage.addEventListener('click', (e) => {
+      const retryBtn = e.target.closest('[data-action="retry"]');
+      if (retryBtn) {
+        const idx = Number(retryBtn.dataset.idx);
+        const item = craftState[idx];
+        if (item && item.error) {
+          const { field, intendedValue } = item.error;
+          // Retry succeeds intentionally so the user feels the recovery loop
+          triggerCraftAction(idx, field, false, intendedValue);
+        }
+        return;
+      }
+
+      const btn = e.target.closest('[data-action="toggle"], [data-action="star"]');
+      if (!btn) return;
+      const side = btn.dataset.side;
+      const idx = Number(btn.dataset.idx);
+      const field = btn.dataset.action === 'toggle' ? 'enabled' : 'starred';
+      handleUserTrigger(side, idx, field);
+    });
+
+    naiveModalClose.addEventListener('click', () => {
+      naiveModal.classList.remove('open');
+    });
+
+    document.getElementById('burstBtn').addEventListener('click', () => {
+      naiveModal.classList.remove('open');
+      [0, 1, 2].forEach((idx, step) => {
+        window.setTimeout(() => {
+          triggerNaiveAction(idx, 'enabled', false);
+          triggerCraftAction(idx, 'enabled', false);
+        }, step * 110);
+      });
+    });
+
+    document.getElementById('failOnceBtn').addEventListener('click', () => {
+      naiveModal.classList.remove('open');
+      triggerNaiveAction(1, 'enabled', true);
+      triggerCraftAction(1, 'enabled', true);
+    });
+
+    function applyScenario(idx) {
+      scenarioIdx = idx;
+      const btns = scenarioGroup.querySelectorAll('.seg-btn');
+      btns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+        if (active) scenarioMode = b.dataset.mode;
+      });
+      segThumb.style.transform = `translateX(${idx * 100}%)`;
+
+      if (scenarioMode === 'slow') {
+        rttRange.value = '1450';
+        stageReadout.textContent = '弱网高延迟已开启：试着快速连续点同一个开关 3 次，观察右侧如何用 seq 防旧包覆盖';
+      } else if (scenarioMode === 'fail') {
+        rttRange.value = '850';
+        stageReadout.textContent = '丢包回滚已开启：点击任意开关，对比左侧阻塞弹窗 vs 右侧原地回滚与行内重试';
+      } else {
+        rttRange.value = String(DEFAULTS.rtt);
+        stageReadout.textContent = '正常同步模式：点击任意策略开关或星标，对比 0ms 响应与锁行转圈';
+      }
+      updateTelemetry();
+    }
+
+    scenarioGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      applyScenario(Number(btn.dataset.idx));
+    });
+
+    scenarioGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(scenarioGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight'
+        ? (cur + 1) % btns.length
+        : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      applyScenario(next);
+    });
+
+    rttRange.addEventListener('input', updateTelemetry);
+    syncClickToggle.addEventListener('change', updateTelemetry);
+    showSyncToggle.addEventListener('change', updateTelemetry);
+    xrayToggle.addEventListener('change', updateTelemetry);
+
+    function resetAll() {
+      naiveModal.classList.remove('open');
+      seqCounter = 0;
+      naiveDroppedClicks = 0;
+      craftRollbackCount = 0;
+      craftInflight = 0;
+      naiveInflight = 0;
+      craftStaleDropped = 0;
+      naiveState = cloneInitState();
+      craftState = cloneInitState();
+      buildRows(naiveList, 'naive', naiveState);
+      buildRows(craftList, 'craft', craftState);
+      rttRange.value = String(DEFAULTS.rtt);
+      syncClickToggle.checked = DEFAULTS.syncClick;
+      showSyncToggle.checked = DEFAULTS.showSync;
+      xrayToggle.checked = DEFAULTS.xray;
+      applyScenario(DEFAULTS.scenarioIdx);
+    }
+
+    resetBtn.addEventListener('click', resetAll);
+
+    // Boot
+    naiveState = cloneInitState();
+    craftState = cloneInitState();
+    buildRows(naiveList, 'naive', naiveState);
+    buildRows(craftList, 'craft', craftState);
+    updateTelemetry();
+
+    // Gentle thumbnail auto-demo when ?thumb=1
+    if (isThumb && !reduceMotionQuery.matches) {
+      let step = 0;
+      window.setTimeout(() => {
+        triggerNaiveAction(1, 'enabled', false);
+        triggerCraftAction(1, 'enabled', false);
+      }, 450);
+      window.setInterval(() => {
+        step = (step + 1) % 3;
+        const targetIdx = step === 0 ? 1 : (step === 1 ? 2 : 0);
+        triggerNaiveAction(targetIdx, 'enabled', false);
+        triggerCraftAction(targetIdx, 'enabled', false);
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
