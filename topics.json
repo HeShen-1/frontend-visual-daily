@@ -162,6 +162,29 @@
       "tags": ["Rollback", "Perceived Latency", "状态反馈"],
       "demoPath": "issues/007-optimistic-ui/demo.html",
       "docPath": "issues/007-optimistic-ui/README.md"
+    },
+    {
+      "id": "008",
+      "date": "2026-12-18",
+      "title": "子网格跨卡对齐",
+      "term": "CSS Subgrid",
+      "category": "布局与结构",
+      "summary": "用子网格继承父级行轨，让同排不等长卡片的标题、摘要与按钮像素级齐平。",
+      "principle": "跨卡齐平 = 子卡 `span N` + 行轨 `subgrid` + 共享行距；切忌写死 `min-height`，换文案或缩放必破版。",
+      "notes": {
+        "ui": "同排卡片共享隐形水平基线；标题、指标与按钮跨卡严格齐平；消除长短文案造成的高低阶梯感",
+        "ux": "横向扫读对比零视觉跳动；套餐价与要点落在同一水平带；文案增删或翻译变长不打乱视线",
+        "dx": "纯 CSS 继承父轨告别硬编码；`span 4` 配 `subgrid` 承父轨；零 JS 测高，可局部覆写 `gap`",
+        "ax": "保单卡语义且抗字号放大；不拆散卡片 DOM，读屏仍逐卡朗读；`200%` 缩放自动撑轨，零重叠截断"
+      },
+      "usage": {
+        "good": "定价套餐对比卡、功能特性三栏卡、商品参数卡片墙、新闻摘要网格",
+        "avoid": "瀑布流错落画廊、单列纵向信息流、子项数量不等卡、自由拖拽看板"
+      },
+      "promptRecipe": "请用 CSS Subgrid 重构多列卡片（禁写死 min-height 或拆散 DOM）：① 父容器设 display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); ② 每张卡按槽位数设 grid-row:span 4; display:grid; grid-template-rows:subgrid; 并配局部 row-gap；③ 各卡子槽位数量一致，抗 200% 缩放零截断；④ @supports not 回退 flex 顶底对齐。",
+      "tags": ["Grid Track", "Baseline Align", "Card Grid"],
+      "demoPath": "issues/008-css-subgrid/demo.html",
+      "docPath": "issues/008-css-subgrid/README.md"
     }
   ]
 }

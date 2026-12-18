@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>008 · 子网格跨卡对齐 CSS Subgrid · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-ink: #1e40af;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #646670;
+      --chip-fill: #efeff2;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-guide: rgba(239, 68, 68, 0.52);
+      --naive-guide-soft: rgba(239, 68, 68, 0.08);
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-guide: rgba(16, 185, 129, 0.58);
+      --craft-guide-soft: rgba(16, 185, 129, 0.07);
+      --warn-amber-bg: rgba(217, 119, 6, 0.12);
+      --warn-amber-ink: #b45309;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.11);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --slot-gap: 10px;
+      --font-scale: 1;
+      --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-ink: #bfdbfe;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --chip-fill: #252a36;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-guide: rgba(248, 113, 113, 0.62);
+      --naive-guide-soft: rgba(248, 113, 113, 0.1);
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-guide: rgba(52, 211, 153, 0.65);
+      --craft-guide-soft: rgba(52, 211, 153, 0.1);
+      --warn-amber-bg: rgba(251, 191, 36, 0.16);
+      --warn-amber-ink: #fde68a;
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #60a5fa 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(96, 165, 250, 0.28);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+    .action-btn:hover { color: var(--ink); background: var(--tray-bg); }
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .action-btn.primary:hover { opacity: 0.92; background: var(--primary); color: var(--on-primary); }
+    .action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Side-by-side comparison panels */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .badge.craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .panel-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .diag-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .diag-tag.danger {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .diag-tag.ok {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    /* Card deck wrapper with X-Ray overlay layer */
+    .deck-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .xray-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .stage[data-xray="true"] .xray-layer {
+      opacity: 1;
+    }
+
+    .xray-line {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      height: 0;
+      border-top: 1.5px dashed var(--craft-guide);
+    }
+    .xray-line.naive-seg {
+      border-top: 1.5px dashed var(--naive-guide);
+    }
+    .xray-tag {
+      position: absolute;
+      right: 2px;
+      top: -9px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--craft-guide);
+      color: var(--craft-badge-ink);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .xray-tag.danger {
+      border-color: var(--naive-guide);
+      color: var(--naive-badge-ink);
+    }
+
+    /* NAIVE DECK: Independent flex columns */
+    .deck-naive {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .deck-naive .plan-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--slot-gap);
+    }
+
+    .stage[data-autopush="true"] .deck-naive .slot-cta {
+      margin-top: auto;
+    }
+
+    /* SUBGRID DECK: Shared 4 horizontal row tracks across all 3 cards */
+    .deck-subgrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 9px;
+      row-gap: var(--slot-gap);
+      flex: 1;
+    }
+
+    .deck-subgrid .plan-card {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: var(--slot-gap);
+      align-content: stretch;
+    }
+
+    @supports not (grid-template-rows: subgrid) {
+      .deck-subgrid .plan-card {
+        display: flex;
+        flex-direction: column;
+      }
+      .deck-subgrid .slot-cta {
+        margin-top: auto;
+      }
+    }
+
+    /* Individual Card Visual Skin */
+    .plan-card {
+      position: relative;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 11px 10px;
+      min-width: 0;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .plan-card.featured {
+      background: var(--surface);
+      border-color: rgba(37, 99, 235, 0.34);
+      box-shadow: 0 2px 10px -4px rgba(37, 99, 235, 0.16);
+    }
+    [data-theme="dark"] .plan-card.featured {
+      border-color: rgba(96, 165, 250, 0.42);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    .slot-head {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-self: start;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tier-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: calc(10px * var(--font-scale));
+      font-weight: 600;
+      background: var(--chip-fill);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .plan-card.featured .tier-chip {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .line-tweak {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: color 130ms ease, border-color 130ms ease, background 130ms ease;
+    }
+    .line-tweak:hover {
+      color: var(--ink);
+      border-color: var(--keycap-line);
+      background: var(--surface-hover);
+    }
+    .line-tweak:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .card-title {
+      margin: 0;
+      font-size: calc(12.5px * var(--font-scale));
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .slot-desc {
+      margin: 0;
+      font-size: calc(11px * var(--font-scale));
+      line-height: 1.48;
+      color: var(--ink-soft);
+      align-self: start;
+    }
+
+    .slot-metric {
+      border-top: 1px solid var(--hairline);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-self: start;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-num {
+      font-family: var(--font-mono);
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+    }
+
+    .price-unit {
+      font-size: calc(10px * var(--font-scale));
+      color: var(--ink-muted);
+    }
+
+    .quota-line {
+      font-size: calc(10.5px * var(--font-scale));
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .slot-cta {
+      align-self: end;
+    }
+
+    .card-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: calc(11px * var(--font-scale));
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .card-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--keycap-line);
+    }
+    .card-btn:active { transform: scale(0.98); }
+    .plan-card.featured .card-btn {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .plan-card.featured .card-btn:hover {
+      opacity: 0.92;
+    }
+    .card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .state-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--chip-fill);
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .state-pill .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+    .state-pill.ok {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+      font-weight: 600;
+    }
+    .state-pill.ok .s-dot { background: currentColor; }
+    .state-pill.danger {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+      font-weight: 600;
+    }
+    .state-pill.danger .s-dot { background: currentColor; }
+
+    .track-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 8px 11px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Studio Controls Panel */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 999px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      transition: transform 260ms var(--ease-craft);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover { color: var(--ink); border-color: var(--keycap-line); }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switches-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob {
+      background: #141518;
+    }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms var(--ease-craft), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 14px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+    }
+
+    body.thumb {
+      min-height: 0;
+      background: var(--stage-bg);
+      padding: 0;
+      overflow: hidden;
+    }
+    body.thumb .page { max-width: none; gap: 0; }
+    body.thumb .topbar,
+    body.thumb .stage-toolbar,
+    body.thumb .telemetry-strip,
+    body.thumb .css-readout,
+    body.thumb .controls,
+    body.thumb .line-tweak,
+    body.thumb .panel-sub {
+      display: none !important;
+    }
+    body.thumb .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+    }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      padding: 12px;
+      gap: 0;
+      min-height: 220px;
+      justify-content: center;
+    }
+    body.thumb .compare-grid {
+      gap: 10px;
+    }
+    body.thumb .panel {
+      padding: 9px;
+      gap: 7px;
+      border-radius: 10px;
+    }
+    body.thumb .plan-card {
+      padding: 8px 7px;
+      border-radius: 8px;
+    }
+    body.thumb .card-title { font-size: 11px; }
+    body.thumb .slot-desc { font-size: 9.5px; line-height: 1.38; }
+    body.thumb .price-num { font-size: 13px; }
+    body.thumb .quota-line { font-size: 9px; }
+    body.thumb .card-btn { padding: 4px 6px; font-size: 9.5px; }
+
+    /* Responsive Breakpoints (Standard 4-tier) */
+    @media (max-width: 960px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      body.thumb .compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      body:not(.embed):not(.thumb) { padding: 20px 14px 48px; }
+      .bento-shell { padding: 14px; }
+      .stage { padding: 12px; }
+      .controls { padding: 14px; }
+      .deck-naive,
+      .deck-subgrid {
+        gap: 7px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .deck-naive,
+      .deck-subgrid {
+        grid-template-columns: 1fr;
+      }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#008 · 2026-12-18</span>
+          <span class="cat-pill"><span class="cat-dot"></span>布局与结构</span>
+        </div>
+        <h1>子网格跨卡对齐 <span style="font-weight:500;color:var(--ink-muted);font-size:0.62em;">CSS Subgrid</span></h1>
+        <p class="sub">用 <code>grid-template-rows: subgrid</code> 继承父级行轨，让同排不等长卡片的标题、摘要、价签与按钮像素级齐平。</p>
+      </div>
+      <a class="back" href="../../">← 返回画廊</a>
+    </header>
+
+    <section class="bento-shell" aria-label="CSS Subgrid 交互演示">
+      <div class="stage" id="stage" data-xray="true" data-autopush="true">
+        <div class="stage-toolbar">
+          <div class="status-chip">
+            <span class="pulse-dot"></span>
+            <span id="stageReadout">正在测量基线对齐…</span>
+          </div>
+          <div class="action-bar" role="group" aria-label="快捷测试操作">
+            <button type="button" class="action-btn primary" id="bumpMidBtn">+ 给中卡加一行</button>
+            <button type="button" class="action-btn" id="trimMidBtn">− 缩减中卡</button>
+            <button type="button" class="action-btn" id="cyclePresetBtn">换一组文案</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive Flexbox -->
+          <article class="panel" aria-label="普通做法：独立 Flex 布局">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="badge naive">✕ 普通做法</span>
+                <span class="panel-sub">flex + margin-top: auto</span>
+              </div>
+              <span class="diag-tag danger" id="naiveDiag">价签错位 --px</span>
+            </div>
+            <div class="deck-wrap">
+              <div class="deck-naive" id="naiveDeck"></div>
+              <div class="xray-layer" id="naiveXray" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <!-- Right: Optimized CSS Subgrid -->
+          <article class="panel" aria-label="优化做法：CSS Subgrid 子网格对齐">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="badge craft">✓ 优化做法</span>
+                <span class="panel-sub">span 4 + subgrid</span>
+              </div>
+              <span class="diag-tag ok" id="craftDiag">全轨 0px 齐平</span>
+            </div>
+            <div class="deck-wrap">
+              <div class="deck-subgrid" id="craftDeck"></div>
+              <div class="xray-layer" id="craftXray" aria-hidden="true"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="state-pills">
+            <span class="state-pill danger" id="pillNaive"><span class="s-dot"></span><span>普通版错位 --px</span></span>
+            <span class="state-pill ok" id="pillCraft"><span class="s-dot"></span><span>Subgrid 偏差 0px</span></span>
+          </div>
+          <span class="track-readout" id="trackReadout">行轨高：-- / -- / -- / --</span>
+        </div>
+
+        <div class="css-readout" id="cssReadout" aria-label="实时 CSS 参数"></div>
+      </div>
+
+      <div class="controls" aria-label="演示参数控制">
+        <div class="controls-top">
+          <div class="segmented" id="presetGroup" role="tablist" aria-label="文案长度失衡预设">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button type="button" class="seg-btn" role="tab" data-idx="0" aria-selected="false">均衡基准</button>
+            <button type="button" class="seg-btn active" role="tab" data-idx="1" aria-selected="true">中卡爆长</button>
+            <button type="button" class="seg-btn" role="tab" data-idx="2" aria-selected="false">多语混排</button>
+          </div>
+          <div class="controls-right">
+            <div class="switches-row">
+              <label class="switch-label">
+                <input type="checkbox" class="switch-input" id="xrayToggle" checked />
+                <span class="switch-track"><span class="switch-knob"></span></span>
+                <span>基线 X-Ray</span>
+              </label>
+              <label class="switch-label">
+                <input type="checkbox" class="switch-input" id="autoPushToggle" checked />
+                <span class="switch-track"><span class="switch-knob"></span></span>
+                <span>普通版顶底对齐</span>
+              </label>
+            </div>
+            <button type="button" class="pill-action" id="resetBtn" hidden>重置参数</button>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="gapRange">卡片内行距 <code>row-gap</code></label>
+              <span class="slider-val" id="gapVal">10px</span>
+            </div>
+            <input type="range" class="studio-range" id="gapRange" min="6" max="20" step="1" value="10" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="scaleRange">字号缩放（模拟 200% 缩放）</label>
+              <span class="slider-val" id="scaleVal">100%</span>
+            </div>
+            <input type="range" class="studio-range" id="scaleRange" min="90" max="125" step="5" value="100" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sr-only" id="liveAnnounce" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const isEmbed = params.get('embed') === '1';
+    const isThumb = params.get('thumb') === '1';
+    if (isEmbed) document.body.classList.add('embed');
+    if (isThumb) document.body.classList.add('thumb');
+
+    function applyTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      document.documentElement.style.colorScheme = next;
+    }
+
+    (function initTheme() {
+      const urlTheme = params.get('theme');
+      if (urlTheme === 'dark' || urlTheme === 'light') {
+        applyTheme(urlTheme);
+        return;
+      }
+      try {
+        const stored = window.localStorage.getItem('fvd-theme');
+        if (stored === 'dark' || stored === 'light') {
+          applyTheme(stored);
+          return;
+        }
+      } catch (_) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+    })();
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'fvd-theme') {
+        applyTheme(event.data.theme);
+      }
+    });
+
+    const PRESETS = [
+      {
+        name: '均衡基准',
+        cards: [
+          {
+            tier: 'Starter',
+            title: '轻量协作版',
+            desc: '适合 3~5 人小团队快速搭建项目文档与看板。',
+            price: '¥0',
+            unit: '/月',
+            quota: '含 5 个公开项目',
+            cta: '免费开始',
+            featured: false,
+          },
+          {
+            tier: 'Pro 推荐',
+            title: '专业增长版',
+            desc: '解锁自动化工作流、版本回溯与团队共享组件库。',
+            price: '¥99',
+            unit: '/人/月',
+            quota: '无限项目 · SSO',
+            cta: '升级专业版',
+            featured: true,
+          },
+          {
+            tier: 'Scale',
+            title: '企业定制版',
+            desc: '支持私有化部署、审计日志与专属架构师响应。',
+            price: '¥299',
+            unit: '/人/月',
+            quota: 'SLA 99.95% 保障',
+            cta: '联系顾问',
+            featured: false,
+          },
+        ],
+      },
+      {
+        name: '中卡爆长',
+        cards: [
+          {
+            tier: 'Starter',
+            title: '轻量版',
+            desc: '基础看板与文档协作。',
+            price: '¥0',
+            unit: '/月',
+            quota: '5 个项目',
+            cta: '免费开始',
+            featured: false,
+          },
+          {
+            tier: 'Pro 推荐',
+            title: '专业团队全栈设计系统协作版',
+            desc: '包含跨端 Design Tokens 自动同步、Figma 变量双向联动、审批流门禁与全量历史快照，适合高速迭代的产研团队。',
+            price: '¥99',
+            unit: '/人/月',
+            quota: '无限项目 · 审计日志 · 优先工单',
+            cta: '立即升级',
+            featured: true,
+          },
+          {
+            tier: 'Scale',
+            title: '企业定制版',
+            desc: '支持私有化部署与专属安全合规审计。',
+            price: '¥299',
+            unit: '/人/月',
+            quota: 'SLA 99.95%',
+            cta: '联系顾问',
+            featured: false,
+          },
+        ],
+      },
+      {
+        name: '多语混排',
+        cards: [
+          {
+            tier: 'Core',
+            title: 'Starter Workspace',
+            desc: 'Fast setup for small teams.',
+            price: '$0',
+            unit: '/mo',
+            quota: 'Up to 5 seats',
+            cta: 'Get started',
+            featured: false,
+          },
+          {
+            tier: 'Popular',
+            title: 'Studio Design Ops Suite',
+            desc: 'Automated token pipelines, multi-brand themes & instant PR previews.',
+            price: '$19',
+            unit: '/seat',
+            quota: 'Unlimited · SSO + SAML',
+            cta: 'Upgrade Pro',
+            featured: true,
+          },
+          {
+            tier: 'Global',
+            title: 'Enterprise Governance & Private Cloud Deployment',
+            desc: 'Dedicated VPC isolation, custom retention policies, regional data residency, and 24/7 engineering support across timezones.',
+            price: '$49',
+            unit: '/seat',
+            quota: '99.99% SLA · Custom DPA',
+            cta: 'Contact Sales',
+            featured: false,
+          },
+        ],
+      },
+    ];
+
+    const EXTRA_SNIPPETS = [
+      '额外附赠 API 速率配额与 Webhook 实时通知。',
+      '支持一键导出规范文档并接入 CI 质量门禁。',
+      '含专属客户成功经理与季度架构巡检。',
+    ];
+
+    const DEFAULTS = {
+      presetIdx: 1,
+      gap: 10,
+      scale: 100,
+      xray: true,
+      autoPush: true,
+    };
+
+    let currentPresetIdx = DEFAULTS.presetIdx;
+    let extraLines = [0, 0, 0];
+
+    const stage = document.getElementById('stage');
+    const naiveDeck = document.getElementById('naiveDeck');
+    const craftDeck = document.getElementById('craftDeck');
+    const naiveXray = document.getElementById('naiveXray');
+    const craftXray = document.getElementById('craftXray');
+    const stageReadout = document.getElementById('stageReadout');
+    const naiveDiag = document.getElementById('naiveDiag');
+    const craftDiag = document.getElementById('craftDiag');
+    const pillNaive = document.getElementById('pillNaive');
+    const pillCraft = document.getElementById('pillCraft');
+    const trackReadout = document.getElementById('trackReadout');
+    const cssReadout = document.getElementById('cssReadout');
+    const presetGroup = document.getElementById('presetGroup');
+    const segThumb = document.getElementById('segThumb');
+    const gapRange = document.getElementById('gapRange');
+    const scaleRange = document.getElementById('scaleRange');
+    const gapVal = document.getElementById('gapVal');
+    const scaleVal = document.getElementById('scaleVal');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const autoPushToggle = document.getElementById('autoPushToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const liveAnnounce = document.getElementById('liveAnnounce');
+
+    function updateRangeFill(el) {
+      const min = Number(el.min);
+      const max = Number(el.max);
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', `${pct}%`);
+    }
+
+    function buildCardHtml(card, idx) {
+      const extraCount = extraLines[idx];
+      let extraText = '';
+      for (let i = 0; i < extraCount; i++) {
+        extraText += ' ' + EXTRA_SNIPPETS[(idx + i) % EXTRA_SNIPPETS.length];
+      }
+      return `
+        <div class="plan-card ${card.featured ? 'featured' : ''}" data-card="${idx}">
+          <div class="slot-head">
+            <div class="card-top-row">
+              <span class="tier-chip">${card.tier}</span>
+              <button type="button" class="line-tweak" data-tweak="${idx}" aria-label="增减第 ${idx + 1} 张卡片文案行数">${extraCount > 0 ? `+${extraCount} 行` : '+1 行'}</button>
+            </div>
+            <h3 class="card-title">${card.title}</h3>
+          </div>
+          <p class="slot-desc">${card.desc}${extraText}</p>
+          <div class="slot-metric">
+            <div class="price-row">
+              <span class="price-num">${card.price}</span>
+              <span class="price-unit">${card.unit}</span>
+            </div>
+            <div class="quota-line">${card.quota}</div>
+          </div>
+          <div class="slot-cta">
+            <button type="button" class="card-btn" data-cta="${idx}">${card.cta}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDecks() {
+      const cards = PRESETS[currentPresetIdx].cards;
+      const html = cards.map((c, idx) => buildCardHtml(c, idx)).join('');
+      naiveDeck.innerHTML = html;
+      craftDeck.innerHTML = html;
+      requestAnimationFrame(measureAndDrawGuides);
+    }
+
+    function measureSlotTops(deckEl, selector) {
+      const deckRect = deckEl.getBoundingClientRect();
+      return Array.from(deckEl.querySelectorAll(selector)).map((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          top: rect.top - deckRect.top,
+          left: rect.left - deckRect.left,
+          width: rect.width,
+          height: rect.height,
+        };
+      });
+    }
+
+    function measureAndDrawGuides() {
+      const gap = Number(gapRange.value);
+      const scale = Number(scaleRange.value);
+      document.documentElement.style.setProperty('--slot-gap', `${gap}px`);
+      document.documentElement.style.setProperty('--font-scale', String(scale / 100));
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+      stage.dataset.autopush = autoPushToggle.checked ? 'true' : 'false';
+
+      gapVal.textContent = `${gap}px`;
+      scaleVal.textContent = `${scale}%`;
+      updateRangeFill(gapRange);
+      updateRangeFill(scaleRange);
+
+      const naiveDesc = measureSlotTops(naiveDeck, '.slot-desc');
+      const naiveMetric = measureSlotTops(naiveDeck, '.slot-metric');
+      const naiveCta = measureSlotTops(naiveDeck, '.slot-cta');
+
+      const craftHead = measureSlotTops(craftDeck, '.slot-head');
+      const craftDesc = measureSlotTops(craftDeck, '.slot-desc');
+      const craftMetric = measureSlotTops(craftDeck, '.slot-metric');
+      const craftCta = measureSlotTops(craftDeck, '.slot-cta');
+
+      if (!naiveMetric.length || !craftMetric.length) return;
+
+      const calcDrift = (arr) => {
+        const ys = arr.map((item) => item.top);
+        return Math.round(Math.max(...ys) - Math.min(...ys));
+      };
+
+      const isSingleCol = window.getComputedStyle(craftDeck).gridTemplateColumns.split(' ').length === 1;
+      const descDrift = isSingleCol ? 0 : calcDrift(naiveDesc);
+      const metricDrift = isSingleCol ? 0 : calcDrift(naiveMetric);
+      const ctaDrift = isSingleCol ? 0 : calcDrift(naiveCta);
+      const maxNaiveDrift = Math.max(descDrift, metricDrift, ctaDrift);
+      const craftDrift = isSingleCol ? 0 : Math.max(calcDrift(craftDesc), calcDrift(craftMetric), calcDrift(craftCta));
+
+      // Draw X-Ray guides for Naive (per-card staggered metric lines)
+      let naiveGuidesHtml = '';
+      if (!isSingleCol) {
+        const minMetricY = Math.min(...naiveMetric.map((m) => m.top));
+        naiveMetric.forEach((m, idx) => {
+          const delta = Math.round(m.top - minMetricY);
+          naiveGuidesHtml += `<div class="xray-line naive-seg" style="top:${Math.round(m.top)}px;left:${Math.round(m.left)}px;right:auto;width:${Math.round(m.width)}px;">${
+            delta > 1 ? `<span class="xray-tag danger">+${delta}px</span>` : ''
+          }</div>`;
+        });
+        if (!autoPushToggle.checked && ctaDrift > 1) {
+          const minCtaY = Math.min(...naiveCta.map((c) => c.top));
+          naiveCta.forEach((c) => {
+            const delta = Math.round(c.top - minCtaY);
+            naiveGuidesHtml += `<div class="xray-line naive-seg" style="top:${Math.round(c.top)}px;left:${Math.round(c.left)}px;right:auto;width:${Math.round(c.width)}px;">${
+              delta > 1 ? `<span class="xray-tag danger">按钮+${delta}px</span>` : ''
+            }</div>`;
+          });
+        }
+      }
+      naiveXray.innerHTML = naiveGuidesHtml;
+
+      // Draw X-Ray guides for Subgrid (continuous horizontal tracks across all 3 cards)
+      let craftGuidesHtml = '';
+      if (!isSingleCol) {
+        const rails = [
+          { y: craftDesc[0].top, label: '轨2 · 摘要' },
+          { y: craftMetric[0].top, label: '轨3 · 价签 0px' },
+          { y: craftCta[0].top, label: '轨4 · 按钮 0px' },
+        ];
+        rails.forEach((r) => {
+          craftGuidesHtml += `<div class="xray-line" style="top:${Math.round(r.y)}px;"><span class="xray-tag">${r.label}</span></div>`;
+        });
+      }
+      craftXray.innerHTML = craftGuidesHtml;
+
+      const t1 = Math.round(Math.max(...craftHead.map((i) => i.height)));
+      const t2 = Math.round(Math.max(...craftDesc.map((i) => i.height)));
+      const t3 = Math.round(Math.max(...craftMetric.map((i) => i.height)));
+      const t4 = Math.round(Math.max(...craftCta.map((i) => i.height)));
+
+      if (isSingleCol) {
+        naiveDiag.textContent = '单列堆叠视口';
+        naiveDiag.className = 'diag-tag ok';
+        stageReadout.textContent = '窄屏自动退化单列 · 拉宽视口对比跨卡水平基线';
+      } else if (maxNaiveDrift > 2) {
+        naiveDiag.textContent = `价签错位 +${metricDrift}px${!autoPushToggle.checked && ctaDrift > 2 ? ` · 按钮 +${ctaDrift}px` : ''}`;
+        naiveDiag.className = 'diag-tag danger';
+        pillNaive.className = 'state-pill danger';
+        pillNaive.lastElementChild.textContent = `普通版最大错位 +${maxNaiveDrift}px`;
+        stageReadout.textContent = `普通版水平基线错位 +${maxNaiveDrift}px · Subgrid 四条行轨 0px 严丝合缝`;
+      } else {
+        naiveDiag.textContent = '文案恰好等高（换长文即错位）';
+        naiveDiag.className = 'diag-tag ok';
+        pillNaive.className = 'state-pill';
+        pillNaive.lastElementChild.textContent = '等长文案暂齐平';
+        stageReadout.textContent = '当前三卡字数相近 · 点击「+ 给中卡加一行」或切「中卡爆长」看差异';
+      }
+
+      craftDiag.textContent = `全轨 ${craftDrift}px 齐平`;
+      pillCraft.lastElementChild.textContent = `Subgrid 基线偏差 ${craftDrift}px`;
+      trackReadout.textContent = `共享行轨：${t1}px / ${t2}px / ${t3}px / ${t4}px`;
+
+      cssReadout.textContent =
+        `/* 父网格定义列数 */ .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; }\n` +
+        `/* 子卡继承 4 行轨 */ .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: ${gap}px; }\n` +
+        `/* 实时测量结果 */ /* 共享行轨 [${t1}, ${t2}, ${t3}, ${t4}]px · 普通版错位 +${maxNaiveDrift}px vs Subgrid ${craftDrift}px */`;
+
+      const modified =
+        currentPresetIdx !== DEFAULTS.presetIdx ||
+        gap !== DEFAULTS.gap ||
+        scale !== DEFAULTS.scale ||
+        xrayToggle.checked !== DEFAULTS.xray ||
+        autoPushToggle.checked !== DEFAULTS.autoPush ||
+        extraLines.some((n) => n > 0);
+      resetBtn.hidden = !modified;
+    }
+
+    function applyPreset(idx) {
+      currentPresetIdx = idx;
+      extraLines = [0, 0, 0];
+      const btns = presetGroup.querySelectorAll('.seg-btn');
+      btns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      segThumb.style.transform = `translateX(${idx * 100}%)`;
+      renderDecks();
+      liveAnnounce.textContent = `已切换文案预设：${PRESETS[idx].name}`;
+    }
+
+    stage.addEventListener('click', (e) => {
+      const tweak = e.target.closest('.line-tweak');
+      if (tweak) {
+        const idx = Number(tweak.dataset.tweak);
+        extraLines[idx] = (extraLines[idx] + 1) % 3;
+        renderDecks();
+        liveAnnounce.textContent = `第 ${idx + 1} 张卡片附加行数调整为 ${extraLines[idx]}`;
+        return;
+      }
+      const cta = e.target.closest('.card-btn');
+      if (cta) {
+        const idx = Number(cta.dataset.cta);
+        const orig = PRESETS[currentPresetIdx].cards[idx].cta;
+        cta.textContent = '已选择 ✓';
+        window.setTimeout(() => { cta.textContent = orig; }, 900);
+      }
+    });
+
+    document.getElementById('bumpMidBtn').addEventListener('click', () => {
+      extraLines[1] = Math.min(3, extraLines[1] + 1);
+      renderDecks();
+      liveAnnounce.textContent = `已给中间卡片增加文案（当前 +${extraLines[1]} 行）`;
+    });
+
+    document.getElementById('trimMidBtn').addEventListener('click', () => {
+      if (extraLines[1] > 0) {
+        extraLines[1]--;
+        renderDecks();
+        liveAnnounce.textContent = `已缩减中间卡片文案（当前 +${extraLines[1]} 行）`;
+      } else if (currentPresetIdx !== 0) {
+        applyPreset(0);
+      }
+    });
+
+    document.getElementById('cyclePresetBtn').addEventListener('click', () => {
+      applyPreset((currentPresetIdx + 1) % PRESETS.length);
+    });
+
+    presetGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      applyPreset(Number(btn.dataset.idx));
+    });
+
+    presetGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(presetGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight'
+        ? (cur + 1) % btns.length
+        : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      applyPreset(next);
+    });
+
+    gapRange.addEventListener('input', measureAndDrawGuides);
+    scaleRange.addEventListener('input', measureAndDrawGuides);
+    xrayToggle.addEventListener('change', measureAndDrawGuides);
+    autoPushToggle.addEventListener('change', measureAndDrawGuides);
+
+    resetBtn.addEventListener('click', () => {
+      gapRange.value = String(DEFAULTS.gap);
+      scaleRange.value = String(DEFAULTS.scale);
+      xrayToggle.checked = DEFAULTS.xray;
+      autoPushToggle.checked = DEFAULTS.autoPush;
+      applyPreset(DEFAULTS.presetIdx);
+    });
+
+    applyPreset(DEFAULTS.presetIdx);
+    window.addEventListener('resize', () => requestAnimationFrame(measureAndDrawGuides));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(measureAndDrawGuides));
+    }
+
+    const reduceMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (isThumb && !(reduceMotionQuery && reduceMotionQuery.matches)) {
+      let step = 1;
+      window.setInterval(() => {
+        step = step === 1 ? 2 : 1;
+        applyPreset(step);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
