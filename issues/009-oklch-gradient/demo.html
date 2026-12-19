@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>009 · 感知均匀渐变 OKLCH Gradient · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #646670;
+      --label-peach: #f7e5c6;
+      --label-peach-ink: #5a3b09;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #ef4444;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #10b981;
+      --accent-indigo: #4f46e5;
+      --note-pill-bg: rgba(21, 21, 23, 0.05);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --label-peach: rgba(247, 189, 47, 0.18);
+      --label-peach-ink: #fcd34d;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --accent-indigo: #818cf8;
+      --note-pill-bg: rgba(255, 255, 255, 0.06);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #60a5fa 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(96, 165, 250, 0.28);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--label-peach);
+      color: var(--label-peach-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 20px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prism-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg in oklch, #2563eb, #f59e0b);
+      box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.16);
+      flex-shrink: 0;
+    }
+
+    .pair-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    .pair-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pair-btn:hover { background: var(--tray-bg); color: var(--ink); }
+    .pair-btn:active { transform: scale(0.97); }
+    .pair-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .pair-btn:focus-visible { outline: 2px solid var(--accent-indigo); outline-offset: 2px; }
+
+    .pair-dots {
+      display: inline-flex;
+      align-items: center;
+    }
+    .pair-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: inline-block;
+    }
+    .pair-dots i + i { margin-left: -3px; }
+
+    /* Comparison Arena */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9.5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-naive { background: var(--naive-badge-bg); color: var(--naive-badge-ink); }
+    .badge-craft { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+
+    .diagnostic-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Specimen Card */
+    .specimen-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 20px -14px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Main Gradient Ribbon */
+    .grad-ribbon {
+      position: relative;
+      height: 96px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      cursor: ew-resize;
+      user-select: none;
+    }
+    [data-theme="dark"] .grad-ribbon {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .ribbon-endpoints {
+      position: absolute;
+      inset: 8px 10px auto 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .end-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .probe-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--probe, 50%);
+      width: 2px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.28);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .probe-loupe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(15, 23, 42, 0.2);
+      background: var(--probe-color, #888);
+    }
+
+    .probe-readout-pill {
+      position: absolute;
+      bottom: 8px;
+      left: var(--probe, 50%);
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deadzone-stamp {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .deadzone-stamp.warn {
+      background: rgba(220, 38, 38, 0.85);
+      color: #ffffff;
+    }
+    .deadzone-stamp.good {
+      background: rgba(5, 150, 105, 0.85);
+      color: #ffffff;
+    }
+
+    /* Real UI Component Mock inside Specimen Card */
+    .ui-preview {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ui-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .ui-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ui-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+      padding: 1px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 78%;
+      border-radius: 999px;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .demo-cta {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px -4px rgba(15, 23, 42, 0.24);
+      transition: transform 140ms ease, filter 140ms ease;
+    }
+    .demo-cta:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .demo-cta:active { transform: scale(0.98); }
+    .demo-cta:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .chroma-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .chroma-chip small {
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .chroma-chip strong {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chroma-chip.is-bad strong { color: var(--naive-badge-ink); }
+    .chroma-chip.is-good strong { color: var(--craft-badge-ink); }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--note-pill-bg);
+    }
+    .flaw-note strong { color: var(--ink); }
+
+    /* X-Ray Chroma & Lightness Inspector */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .xray-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .xray-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .xray-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-line.naive {
+      background: repeating-linear-gradient(90deg, var(--naive-stroke) 0 4px, transparent 4px 7px);
+    }
+    .legend-line.craft { background: var(--craft-stroke); }
+
+    .xray-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .chart-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 10px 12px 6px;
+    }
+
+    .chroma-svg {
+      width: 100%;
+      height: 112px;
+      display: block;
+      overflow: visible;
+    }
+
+    .swatch-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+    }
+
+    .swatch-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .swatch-dot { border-color: rgba(255, 255, 255, 0.18); }
+
+    .swatch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .swatch-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .swatch-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+      isolation: isolate;
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 4);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover { color: var(--ink); border-color: var(--keycap-line); }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 18px 20px;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-body { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 6px; font-size: 11px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+          if (window.__syncOklchTheme) window.__syncOklchTheme();
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#009 · 2026-12-19</span>
+          <span class="cat-pill">视觉质感</span>
+        </div>
+        <h1>感知均匀渐变（OKLCH 色彩插值）</h1>
+        <p class="sub">对比「默认 <code>sRGB</code> 直线插值（中段灰脏死区）」与「<code>in oklch</code> 极坐标感知等亮插值」的通透度差距</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-xray="true" aria-label="sRGB 与 OKLCH 渐变插值对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="prism-dot" aria-hidden="true"></span>
+            <span id="statusReadout">50% 探针处 · OKLCH 色度保留 +145%，彻底绕开灰脏死区</span>
+          </span>
+
+          <div class="pair-bar" role="group" aria-label="高发灰脏配色预设">
+            <span>配色对</span>
+            <button class="pair-btn active" type="button" data-pair="blueAmber">
+              <span class="pair-dots" aria-hidden="true"><i style="background:#2563eb"></i><i style="background:#f59e0b"></i></span>
+              <span>极光蓝 → 暖橙</span>
+            </button>
+            <button class="pair-btn" type="button" data-pair="royalYellow">
+              <span class="pair-dots" aria-hidden="true"><i style="background:#1d4ed8"></i><i style="background:#facc15"></i></span>
+              <span>深海蓝 → 明黄</span>
+            </button>
+            <button class="pair-btn" type="button" data-pair="roseCyan">
+              <span class="pair-dots" aria-hidden="true"><i style="background:#e11d48"></i><i style="background:#06b6d4"></i></span>
+              <span>珊瑚红 → 青碧</span>
+            </button>
+            <button class="pair-btn" type="button" data-pair="indigoMint">
+              <span class="pair-dots" aria-hidden="true"><i style="background:#4f46e5"></i><i style="background:#10b981"></i></span>
+              <span>靛青紫 → 薄荷</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive sRGB Interpolation -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-naive">普通做法 · 默认 sRGB 线性插值</span>
+              <span class="diagnostic-tag" id="naiveTag">中段色度骤降 · 发灰发脏</span>
+            </div>
+
+            <article class="specimen-card">
+              <div class="grad-ribbon" id="naiveRibbon" title="横向拖动可移动采样探针">
+                <div class="ribbon-endpoints">
+                  <span class="end-tag" id="naiveStartTag">#2563EB</span>
+                  <span class="end-tag" id="naiveEndTag">#F59E0B</span>
+                </div>
+                <span class="deadzone-stamp warn" id="naiveStamp">灰脏死区</span>
+                <div class="probe-line" id="naiveProbeLine">
+                  <div class="probe-loupe" id="naiveLoupe"></div>
+                </div>
+                <span class="probe-readout-pill" id="naiveProbePill">#8D807B · C 0.02</span>
+              </div>
+
+              <div class="ui-preview">
+                <div class="ui-row">
+                  <span class="ui-title">本月推理算力配额</span>
+                  <span class="ui-metric">78% · 7.8k / 10k</span>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" id="naiveProgress"></div>
+                </div>
+                <div class="cta-row">
+                  <button class="demo-cta" id="naiveCta" type="button">升级 Pro 工作区 →</button>
+                  <div class="chroma-chip is-bad">
+                    <small>探针色度 C</small>
+                    <strong id="naiveChromaNum">0.023</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="flaw-note">
+              <strong>痛点：</strong>默认渐变在 <code>sRGB</code> 立方体里走直线，互补色正中刚好穿过中性灰中心，导致进度条与按钮中段发灰、发泥。
+            </div>
+          </div>
+
+          <!-- Right: Crafted OKLCH Perceptual Interpolation -->
+          <div class="lane">
+            <div class="lane-head">
+              <span class="badge badge-craft">推荐做法 · OKLCH 感知均匀插值</span>
+              <span class="diagnostic-tag" id="craftTag">in oklch · 沿色相弧平滑过渡</span>
+            </div>
+
+            <article class="specimen-card">
+              <div class="grad-ribbon" id="craftRibbon" title="横向拖动可移动采样探针">
+                <div class="ribbon-endpoints">
+                  <span class="end-tag" id="craftStartTag">#2563EB</span>
+                  <span class="end-tag" id="craftEndTag">#F59E0B</span>
+                </div>
+                <span class="deadzone-stamp good" id="craftStamp">色度通透</span>
+                <div class="probe-line" id="craftProbeLine">
+                  <div class="probe-loupe" id="craftLoupe"></div>
+                </div>
+                <span class="probe-readout-pill" id="craftProbePill">#D249A5 · C 0.19</span>
+              </div>
+
+              <div class="ui-preview">
+                <div class="ui-row">
+                  <span class="ui-title">本月推理算力配额</span>
+                  <span class="ui-metric">78% · 7.8k / 10k</span>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" id="craftProgress"></div>
+                </div>
+                <div class="cta-row">
+                  <button class="demo-cta" id="craftCta" type="button">升级 Pro 工作区 →</button>
+                  <div class="chroma-chip is-good">
+                    <small>探针色度 C</small>
+                    <strong id="craftChromaNum">0.194</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="flaw-note">
+              <strong>解法：</strong>声明 <code>in oklch</code> 后，浏览器在感知均匀的明度 <code>L</code>、色度 <code>C</code>、色相角 <code>H</code> 空间里沿圆弧过渡，中段饱满不塌陷。
+            </div>
+          </div>
+        </div>
+
+        <!-- X-Ray Chroma Curve & Swatch Inspector -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-head">
+            <span class="xray-title">色度曲线对比（Chroma C 随渐变进度 0% → 100% 的变化 · 越低越发灰）</span>
+            <div class="xray-legend">
+              <span class="legend-item"><i class="legend-line naive"></i>sRGB（中段塌陷）</span>
+              <span class="legend-item"><i class="legend-line craft"></i>OKLCH（平稳保持）</span>
+            </div>
+          </div>
+
+          <div class="xray-body">
+            <div class="chart-box">
+              <svg class="chroma-svg" id="chromaSvg" viewBox="0 0 360 112" role="img" aria-label="sRGB 与 OKLCH 渐变全段色度对比折线图">
+                <rect x="0" y="76" width="360" height="32" rx="4" fill="rgba(239, 68, 68, 0.08)"></rect>
+                <line x1="0" y1="76" x2="360" y2="76" stroke="rgba(239, 68, 68, 0.28)" stroke-dasharray="3 3" stroke-width="1"></line>
+                <text x="6" y="102" font-size="9.5" fill="var(--naive-badge-ink)" font-family="var(--font-sans)">灰脏死区（C &lt; 0.07）</text>
+                <path id="naiveCurve" fill="none" stroke="var(--naive-stroke)" stroke-width="2" stroke-dasharray="5 3.5" stroke-linecap="round"></path>
+                <path id="craftCurve" fill="none" stroke="var(--craft-stroke)" stroke-width="2.5" stroke-linecap="round"></path>
+                <line id="svgProbeLine" x1="180" y1="4" x2="180" y2="108" stroke="var(--ink-muted)" stroke-width="1" stroke-dasharray="2 2"></line>
+                <circle id="naiveDot" cx="180" cy="88" r="4.5" fill="var(--surface)" stroke="var(--naive-stroke)" stroke-width="2.2"></circle>
+                <circle id="craftDot" cx="180" cy="30" r="4.5" fill="var(--surface)" stroke="var(--craft-stroke)" stroke-width="2.2"></circle>
+              </svg>
+            </div>
+
+            <div class="swatch-compare">
+              <div class="swatch-row">
+                <span class="swatch-dot" id="naiveSwatch"></span>
+                <div class="swatch-info">
+                  <div class="swatch-label">
+                    <span>sRGB 探针色值</span>
+                    <span id="naiveHexLabel" class="swatch-meta">#8D807B</span>
+                  </div>
+                  <div class="swatch-meta" id="naiveLchLabel">L 0.61 · C 0.023 · H 38°</div>
+                </div>
+              </div>
+              <div class="swatch-row">
+                <span class="swatch-dot" id="craftSwatch"></span>
+                <div class="swatch-info">
+                  <div class="swatch-label">
+                    <span>OKLCH 探针色值</span>
+                    <span id="craftHexLabel" class="swatch-meta">#D249A5</span>
+                  </div>
+                  <div class="swatch-meta" id="craftLchLabel">L 0.65 · C 0.194 · H 349°</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="css-readout" id="cssReadout"></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="OKLCH 色相路径与探针控制台">
+        <div class="controls-top">
+          <div class="segmented" id="hueGroup" role="tablist" aria-label="OKLCH 色相插值弧向">
+            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-idx="0" data-hue="shorter">最短弧 shorter</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="1" data-hue="increasing">顺递增 increasing</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="2" data-hue="decreasing">逆递减 decreasing</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-idx="3" data-hue="longer">长彩虹 longer</button>
+          </div>
+
+          <div class="controls-right">
+            <button class="pill-action" id="resetBtn" type="button" hidden>↺ 重置参数</button>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="xrayToggle" role="switch" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>色度曲线拆解</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>采样探针位置 Probe Position</span><strong class="slider-val" id="probeVal">50%</strong></span>
+            <input class="studio-range" type="range" id="probeRange" min="10" max="90" step="1" value="50" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>渐变光束角度 Gradient Angle</span><strong class="slider-val" id="angleVal">90deg</strong></span>
+            <input class="studio-range" type="range" id="angleRange" min="0" max="360" step="5" value="90" />
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PAIRS = {
+      blueAmber: { name: '极光蓝 → 暖橙', c1: '#2563eb', c2: '#f59e0b' },
+      royalYellow: { name: '深海蓝 → 明黄', c1: '#1d4ed8', c2: '#facc15' },
+      roseCyan: { name: '珊瑚红 → 青碧', c1: '#e11d48', c2: '#06b6d4' },
+      indigoMint: { name: '靛青紫 → 薄荷', c1: '#4f46e5', c2: '#10b981' }
+    };
+
+    const DEFAULTS = { pair: 'blueAmber', hueMethod: 'shorter', probe: 50, angle: 90, xray: true };
+    let currentPair = DEFAULTS.pair;
+    let currentHueMethod = DEFAULTS.hueMethod;
+
+    const stage = document.getElementById('stage');
+    const hueGroup = document.getElementById('hueGroup');
+    const segThumb = document.getElementById('segThumb');
+    const probeRange = document.getElementById('probeRange');
+    const angleRange = document.getElementById('angleRange');
+    const probeVal = document.getElementById('probeVal');
+    const angleVal = document.getElementById('angleVal');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusReadout = document.getElementById('statusReadout');
+
+    const naiveRibbon = document.getElementById('naiveRibbon');
+    const craftRibbon = document.getElementById('craftRibbon');
+    const naiveStartTag = document.getElementById('naiveStartTag');
+    const naiveEndTag = document.getElementById('naiveEndTag');
+    const craftStartTag = document.getElementById('craftStartTag');
+    const craftEndTag = document.getElementById('craftEndTag');
+    const naiveStamp = document.getElementById('naiveStamp');
+    const craftStamp = document.getElementById('craftStamp');
+    const naiveProbeLine = document.getElementById('naiveProbeLine');
+    const craftProbeLine = document.getElementById('craftProbeLine');
+    const naiveLoupe = document.getElementById('naiveLoupe');
+    const craftLoupe = document.getElementById('craftLoupe');
+    const naiveProbePill = document.getElementById('naiveProbePill');
+    const craftProbePill = document.getElementById('craftProbePill');
+
+    const naiveProgress = document.getElementById('naiveProgress');
+    const craftProgress = document.getElementById('craftProgress');
+    const naiveCta = document.getElementById('naiveCta');
+    const craftCta = document.getElementById('craftCta');
+    const naiveChromaNum = document.getElementById('naiveChromaNum');
+    const craftChromaNum = document.getElementById('craftChromaNum');
+    const naiveTag = document.getElementById('naiveTag');
+    const craftTag = document.getElementById('craftTag');
+
+    const naiveCurve = document.getElementById('naiveCurve');
+    const craftCurve = document.getElementById('craftCurve');
+    const svgProbeLine = document.getElementById('svgProbeLine');
+    const naiveDot = document.getElementById('naiveDot');
+    const craftDot = document.getElementById('craftDot');
+    const naiveSwatch = document.getElementById('naiveSwatch');
+    const craftSwatch = document.getElementById('craftSwatch');
+    const naiveHexLabel = document.getElementById('naiveHexLabel');
+    const craftHexLabel = document.getElementById('craftHexLabel');
+    const naiveLchLabel = document.getElementById('naiveLchLabel');
+    const craftLchLabel = document.getElementById('craftLchLabel');
+    const cssReadout = document.getElementById('cssReadout');
+
+    const isThumb = document.body.classList.contains('thumb');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const supportsCssOklch = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('background', 'linear-gradient(in oklch, red, blue)');
+
+    /* --- Exact sRGB <-> OKLCH color math (Björn Ottosson) --- */
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [
+        parseInt(h.slice(0, 2), 16) / 255,
+        parseInt(h.slice(2, 4), 16) / 255,
+        parseInt(h.slice(4, 6), 16) / 255
+      ];
+    }
+
+    function rgbToHex(r, g, b) {
+      const toByte = (v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0');
+      return '#' + (toByte(r) + toByte(g) + toByte(b)).toUpperCase();
+    }
+
+    function srgbToLin(c) {
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function linToSrgb(c) {
+      const v = Math.max(0, Math.min(1, c));
+      return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    }
+
+    function rgbToOklch(r, g, b) {
+      const lr = srgbToLin(r);
+      const lg = srgbToLin(g);
+      const lb = srgbToLin(b);
+
+      const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+      const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+      const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+
+      const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+      const a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+      const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+
+      const C = Math.hypot(a, B);
+      let H = (Math.atan2(B, a) * 180) / Math.PI;
+      if (H < 0) H += 360;
+      return { L, C, H };
+    }
+
+    function oklchToRgb(L, C, H) {
+      const rad = (H * Math.PI) / 180;
+      const a = C * Math.cos(rad);
+      const b = C * Math.sin(rad);
+
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+      const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+      const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+
+      const l = l_ * l_ * l_;
+      const m = m_ * m_ * m_;
+      const s = s_ * s_ * s_;
+
+      const lr = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+      const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+      const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+
+      return [linToSrgb(lr), linToSrgb(lg), linToSrgb(lb)];
+    }
+
+    function interpHue(h1, h2, t, method) {
+      let a = h1;
+      let b = h2;
+      const diff = b - a;
+      if (method === 'shorter') {
+        if (diff > 180) a += 360;
+        else if (diff < -180) b += 360;
+      } else if (method === 'longer') {
+        if (diff > 0 && diff < 180) a += 360;
+        else if (diff > -180 && diff <= 0) b += 360;
+      } else if (method === 'increasing') {
+        if (b < a) b += 360;
+      } else if (method === 'decreasing') {
+        if (a < b) a += 360;
+      }
+      return (((a + (b - a) * t) % 360) + 360) % 360;
+    }
+
+    function sampleSrgb(rgb1, rgb2, t) {
+      const r = rgb1[0] + (rgb2[0] - rgb1[0]) * t;
+      const g = rgb1[1] + (rgb2[1] - rgb1[1]) * t;
+      const b = rgb1[2] + (rgb2[2] - rgb1[2]) * t;
+      const lch = rgbToOklch(r, g, b);
+      return { hex: rgbToHex(r, g, b), ...lch };
+    }
+
+    function sampleOklch(lch1, lch2, t, method) {
+      const L = lch1.L + (lch2.L - lch1.L) * t;
+      const C = lch1.C + (lch2.C - lch1.C) * t;
+      const H = interpHue(lch1.H, lch2.H, t, method);
+      const rgb = oklchToRgb(L, C, H);
+      const actual = rgbToOklch(rgb[0], rgb[1], rgb[2]);
+      return { hex: rgbToHex(rgb[0], rgb[1], rgb[2]), L: actual.L, C: actual.C, H };
+    }
+
+    function buildOklchFallbackGradient(angle, lch1, lch2, method) {
+      const stops = [];
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const s = sampleOklch(lch1, lch2, t, method);
+        stops.push(`${s.hex} ${Math.round(t * 100)}%`);
+      }
+      return `linear-gradient(${angle}deg, ${stops.join(', ')})`;
+    }
+
+    function updateRangeFill(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const val = Number(el.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+    }
+
+    function syncSegmented(method) {
+      const btns = Array.from(hueGroup.querySelectorAll('.seg-btn'));
+      let activeIdx = 0;
+      btns.forEach((btn, idx) => {
+        const active = btn.dataset.hue === method;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) activeIdx = idx;
+      });
+      segThumb.style.transform = `translateX(${activeIdx * 100}%)`;
+    }
+
+    function render() {
+      const pair = PAIRS[currentPair];
+      const probePct = Number(probeRange.value);
+      const t = probePct / 100;
+      const angle = Number(angleRange.value);
+
+      probeVal.textContent = `${probePct}%`;
+      angleVal.textContent = `${angle}deg`;
+      updateRangeFill(probeRange);
+      updateRangeFill(angleRange);
+      syncSegmented(currentHueMethod);
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+
+      const rgb1 = hexToRgb(pair.c1);
+      const rgb2 = hexToRgb(pair.c2);
+      const lch1 = rgbToOklch(rgb1[0], rgb1[1], rgb1[2]);
+      const lch2 = rgbToOklch(rgb2[0], rgb2[1], rgb2[2]);
+
+      const srgbGrad = `linear-gradient(${angle}deg, ${pair.c1}, ${pair.c2})`;
+      const srgbHoriz = `linear-gradient(90deg, ${pair.c1}, ${pair.c2})`;
+      const hueSuffix = currentHueMethod === 'shorter' ? '' : ` ${currentHueMethod} hue`;
+      const oklchCss = `linear-gradient(${angle}deg in oklch${hueSuffix}, ${pair.c1}, ${pair.c2})`;
+      const oklchHorizCss = `linear-gradient(90deg in oklch${hueSuffix}, ${pair.c1}, ${pair.c2})`;
+      const oklchFallback = buildOklchFallbackGradient(angle, lch1, lch2, currentHueMethod);
+      const oklchHorizFallback = buildOklchFallbackGradient(90, lch1, lch2, currentHueMethod);
+
+      const appliedOklch = supportsCssOklch ? oklchCss : oklchFallback;
+      const appliedOklchHoriz = supportsCssOklch ? oklchHorizCss : oklchHorizFallback;
+
+      // Apply gradients
+      naiveRibbon.style.background = srgbHoriz;
+      craftRibbon.style.background = appliedOklchHoriz;
+      naiveProgress.style.background = srgbHoriz;
+      craftProgress.style.background = appliedOklchHoriz;
+      naiveCta.style.background = srgbGrad;
+      craftCta.style.background = appliedOklch;
+
+      const c1Up = pair.c1.toUpperCase();
+      const c2Up = pair.c2.toUpperCase();
+      naiveStartTag.textContent = c1Up;
+      naiveEndTag.textContent = c2Up;
+      craftStartTag.textContent = c1Up;
+      craftEndTag.textContent = c2Up;
+
+      // Sample at probe t
+      const sNaive = sampleSrgb(rgb1, rgb2, t);
+      const sCraft = sampleOklch(lch1, lch2, t, currentHueMethod);
+
+      naiveRibbon.style.setProperty('--probe', `${probePct}%`);
+      craftRibbon.style.setProperty('--probe', `${probePct}%`);
+      naiveLoupe.style.setProperty('--probe-color', sNaive.hex);
+      craftLoupe.style.setProperty('--probe-color', sCraft.hex);
+      naiveProbePill.textContent = `${sNaive.hex} · C ${sNaive.C.toFixed(2)}`;
+      craftProbePill.textContent = `${sCraft.hex} · C ${sCraft.C.toFixed(2)}`;
+
+      naiveChromaNum.textContent = sNaive.C.toFixed(3);
+      craftChromaNum.textContent = sCraft.C.toFixed(3);
+
+      // Compute chroma delta
+      const chromaGain = sNaive.C > 0.005 ? Math.round(((sCraft.C - sNaive.C) / sNaive.C) * 100) : 999;
+      const dropPct = Math.max(0, Math.round((1 - sNaive.C / Math.max(0.01, (lch1.C + lch2.C) / 2)) * 100));
+
+      naiveStamp.textContent = sNaive.C < 0.09 ? '灰脏死区' : '色度衰减';
+      craftStamp.textContent = currentHueMethod === 'longer' ? '长弧彩虹' : '感知通透';
+
+      naiveTag.textContent = dropPct >= 35 ? `中段色度骤降 -${dropPct}% · 明显发灰` : `色度衰减 -${dropPct}%`;
+      craftTag.textContent = `in oklch${hueSuffix} · 饱满平滑`;
+      statusReadout.textContent =
+        chromaGain > 5
+          ? `${probePct}% 探针处 · OKLCH 色度高出 +${chromaGain}%，有效绕开灰脏死区`
+          : `${probePct}% 探针处 · 起止端点附近，拖拽滑块至 50% 观察中段差距`;
+
+      // X-Ray swatches
+      naiveSwatch.style.background = sNaive.hex;
+      craftSwatch.style.background = sCraft.hex;
+      naiveHexLabel.textContent = sNaive.hex;
+      craftHexLabel.textContent = sCraft.hex;
+      naiveLchLabel.textContent = `L ${sNaive.L.toFixed(2)} · C ${sNaive.C.toFixed(3)} · H ${Math.round(sNaive.H)}°`;
+      craftLchLabel.textContent = `L ${sCraft.L.toFixed(2)} · C ${sCraft.C.toFixed(3)} · H ${Math.round(sCraft.H)}°`;
+
+      // Plot SVG chroma curve (y: C=0 -> 108, C=0.28 -> 8)
+      const maxC = 0.28;
+      const toY = (c) => (108 - Math.min(1, c / maxC) * 98).toFixed(1);
+      const ptsNaive = [];
+      const ptsCraft = [];
+      const samples = 36;
+      for (let i = 0; i <= samples; i++) {
+        const st = i / samples;
+        const x = (st * 360).toFixed(1);
+        const sn = sampleSrgb(rgb1, rgb2, st);
+        const sc = sampleOklch(lch1, lch2, st, currentHueMethod);
+        ptsNaive.push(`${i === 0 ? 'M' : 'L'}${x},${toY(sn.C)}`);
+        ptsCraft.push(`${i === 0 ? 'M' : 'L'}${x},${toY(sc.C)}`);
+      }
+      naiveCurve.setAttribute('d', ptsNaive.join(' '));
+      craftCurve.setAttribute('d', ptsCraft.join(' '));
+
+      const px = (t * 360).toFixed(1);
+      svgProbeLine.setAttribute('x1', px);
+      svgProbeLine.setAttribute('x2', px);
+      naiveDot.setAttribute('cx', px);
+      naiveDot.setAttribute('cy', toY(sNaive.C));
+      craftDot.setAttribute('cx', px);
+      craftDot.setAttribute('cy', toY(sCraft.C));
+
+      // CSS Code Readout
+      cssReadout.textContent =
+        `/* 旧内核兜底（自动降级） */\nbackground: ${srgbGrad};\n` +
+        `/* 现代浏览器感知均匀插值 */\nbackground: ${oklchCss};`;
+
+      const modified =
+        currentPair !== DEFAULTS.pair ||
+        currentHueMethod !== DEFAULTS.hueMethod ||
+        probePct !== DEFAULTS.probe ||
+        angle !== DEFAULTS.angle ||
+        xrayToggle.checked !== DEFAULTS.xray;
+      resetBtn.hidden = !modified;
+    }
+
+    window.__syncOklchTheme = render;
+
+    // Interactive ribbon drag to scrub probe position
+    function bindRibbonScrub(ribbon) {
+      let dragging = false;
+      const updateFromEvent = (e) => {
+        const rect = ribbon.getBoundingClientRect();
+        const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+        const clamped = Math.max(10, Math.min(90, pct));
+        probeRange.value = String(clamped);
+        render();
+      };
+      ribbon.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        ribbon.setPointerCapture(e.pointerId);
+        updateFromEvent(e);
+      });
+      ribbon.addEventListener('pointermove', (e) => {
+        if (dragging) updateFromEvent(e);
+      });
+      ribbon.addEventListener('pointerup', () => { dragging = false; });
+      ribbon.addEventListener('pointercancel', () => { dragging = false; });
+    }
+    bindRibbonScrub(naiveRibbon);
+    bindRibbonScrub(craftRibbon);
+
+    // Pair presets
+    document.querySelectorAll('.pair-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentPair = btn.dataset.pair;
+        document.querySelectorAll('.pair-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    // Hue interpolation method segmented control + arrow keys
+    hueGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      currentHueMethod = btn.dataset.hue;
+      render();
+    });
+
+    hueGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(hueGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight' ? (cur + 1) % btns.length : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      currentHueMethod = btns[next].dataset.hue;
+      render();
+    });
+
+    probeRange.addEventListener('input', render);
+    angleRange.addEventListener('input', render);
+    xrayToggle.addEventListener('change', render);
+
+    resetBtn.addEventListener('click', () => {
+      currentPair = DEFAULTS.pair;
+      currentHueMethod = DEFAULTS.hueMethod;
+      probeRange.value = String(DEFAULTS.probe);
+      angleRange.value = String(DEFAULTS.angle);
+      xrayToggle.checked = DEFAULTS.xray;
+      document.querySelectorAll('.pair-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.pair === DEFAULTS.pair);
+      });
+      render();
+    });
+
+    render();
+
+    // Gentle gallery thumbnail cycle when ?thumb=1
+    if (isThumb && !reduceMotionQuery.matches) {
+      const seq = ['blueAmber', 'royalYellow', 'roseCyan', 'indigoMint'];
+      let idx = 0;
+      window.setInterval(() => {
+        idx = (idx + 1) % seq.length;
+        currentPair = seq[idx];
+        render();
+      }, 2600);
+    }
+  </script>
+</body>
+</html>

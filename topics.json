@@ -185,6 +185,29 @@
       "tags": ["Grid Track", "Baseline Align", "Card Grid"],
       "demoPath": "issues/008-css-subgrid/demo.html",
       "docPath": "issues/008-css-subgrid/README.md"
+    },
+    {
+      "id": "009",
+      "date": "2026-12-19",
+      "title": "感知均匀渐变",
+      "term": "in oklch",
+      "category": "视觉质感",
+      "summary": "用 OKLCH 感知均匀插值，消除 sRGB 渐变中段的灰脏死区。",
+      "principle": "通透渐变 = `in oklch` 插值 + 色相弧向 + 感知等亮；切忌默认 `sRGB` 直连对色，中段必现灰脏死区。",
+      "notes": {
+        "ui": "中段色度饱满且亮度平滑过渡；消除 `sRGB` 蓝橙/紫绿直连灰脏死区；支持 `shorter/longer` 色相弧向",
+        "ux": "状态与进度渐变清晰易辨；进度条与数据热图亮度均匀无断层；品牌按钮与徽章高级通透不显旧",
+        "dx": "仅加两词切换感知色彩空间；写 `in oklch` 零依赖开启；先写 `sRGB` 声明兜底旧浏览器",
+        "ax": "全段亮度一致护航文本对比度；规避中段暗沉导致白字对比度骤降；高饱和炫光配 `WCAG AA` 校验"
+      },
+      "usage": {
+        "good": "品牌主行动按钮、进度与能量条、数据热力色阶、营销页光晕背景",
+        "avoid": "正文阅读底色、高密度数据表、无兜底超旧内核、强色差撞色叠白字"
+      },
+      "promptRecipe": "请将该渐变升级为 OKLCH 感知均匀插值（消 sRGB 中段灰脏死区）：① 先写 linear-gradient(90deg, #2563eb, #f59e0b) 兜底旧内核，紧跟 linear-gradient(90deg in oklch, #2563eb, #f59e0b) 覆盖；② 柔和过渡用 shorter hue，虹彩光晕用 longer hue；③ 渐变叠字须校验起止与 50% 中点均达 WCAG AA (>=4.5:1)，并按 prefers-reduced-motion 关闭流光动画。",
+      "tags": ["OKLCH", "Color Space", "防灰脏死区"],
+      "demoPath": "issues/009-oklch-gradient/demo.html",
+      "docPath": "issues/009-oklch-gradient/README.md"
     }
   ]
 }
