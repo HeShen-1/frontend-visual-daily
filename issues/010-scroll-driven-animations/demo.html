@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>010 · 滚动驱动动效 Scroll-Driven Animations · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #646670;
+      --accent: #059669;
+      --accent-soft: #d1fae5;
+      --accent-ink: #065f46;
+      --accent-indigo: #4f46e5;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #ef4444;
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #10b981;
+      --warn-amber-bg: rgba(217, 119, 6, 0.12);
+      --warn-amber-ink: #b45309;
+      --note-pill-bg: rgba(21, 21, 23, 0.05);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #949db0;
+      --accent: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.2);
+      --accent-ink: #a7f3d0;
+      --accent-indigo: #818cf8;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --warn-amber-bg: rgba(251, 191, 36, 0.16);
+      --warn-amber-ink: #fde68a;
+      --note-pill-bg: rgba(255, 255, 255, 0.065);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #34d399 0%, #60a5fa 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(52, 211, 153, 0.28);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 20px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 140ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.97); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .play-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pane-badge.naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .pane-badge.craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .telemetry-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      color: var(--ink-muted);
+    }
+    .telemetry-pill.hot {
+      color: var(--naive-badge-ink);
+      background: var(--naive-badge-bg);
+      border-color: transparent;
+    }
+    .telemetry-pill.cool {
+      color: var(--craft-badge-ink);
+      background: var(--craft-badge-bg);
+      border-color: transparent;
+    }
+
+    /* Mini Scroll Viewport */
+    .viewport-frame {
+      position: relative;
+      border-radius: 11px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      overflow: hidden;
+      height: 276px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline-soft);
+      font-size: 11px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .chrome-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .chrome-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--hairline);
+      display: block;
+    }
+
+    .chrome-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pane-scroll {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--keycap-line) transparent;
+    }
+    .pane-scroll::-webkit-scrollbar { width: 5px; }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: var(--keycap-line);
+      border-radius: 999px;
+    }
+    .pane-scroll:focus-visible {
+      outline: 2px solid var(--accent-indigo);
+      outline-offset: -2px;
+    }
+
+    /* Sticky Reading Progress Bar */
+    .progress-track {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      height: 4px;
+      margin: 0 -12px 12px;
+      background: var(--hairline-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      border-radius: 0 999px 999px 0;
+    }
+
+    .progress-fill.naive-bar {
+      width: 0%;
+      background: var(--naive-stroke);
+    }
+
+    .progress-fill.craft-bar {
+      background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+      transform: scaleX(var(--fallback-progress, 0));
+    }
+
+    /* Hero Banner inside scroll container */
+    .mini-hero {
+      border-radius: 10px;
+      padding: 14px 13px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.11), rgba(16, 185, 129, 0.11));
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    [data-theme="dark"] .mini-hero {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(52, 211, 153, 0.14));
+    }
+
+    .mini-hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-ink);
+    }
+    .mini-hero-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .mini-hero-desc {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Feed Cards */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 42px;
+    }
+
+    .feed-card {
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      will-change: transform, opacity;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .ci-1 { background: rgba(79, 70, 229, 0.12); color: #4338ca; }
+    .ci-2 { background: rgba(16, 185, 129, 0.13); color: #047857; }
+    .ci-3 { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+    .ci-4 { background: rgba(225, 29, 72, 0.12); color: #be123c; }
+    .ci-5 { background: rgba(14, 165, 233, 0.13); color: #0369a1; }
+    [data-theme="dark"] .ci-1 { background: rgba(129, 140, 248, 0.2); color: #a5b4fc; }
+    [data-theme="dark"] .ci-2 { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    [data-theme="dark"] .ci-3 { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
+    [data-theme="dark"] .ci-4 { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
+    [data-theme="dark"] .ci-5 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+
+    .card-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .card-desc {
+      font-size: 11px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Naive: Hard threshold binary snap */
+    .naive-card {
+      opacity: 0.16;
+      transform: translateY(20px);
+    }
+    .naive-card.snapped {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Craft: Fallback driven by --p (0..1) if native animation-timeline is unavailable */
+    .craft-card {
+      opacity: calc(0.18 + var(--p, 1) * 0.82);
+      transform: translateY(calc((1 - var(--p, 1)) * 28px)) scale(calc(0.92 + var(--p, 1) * 0.08));
+    }
+    [data-preset="zoom"] .craft-card {
+      transform: scale(calc(0.82 + var(--p, 1) * 0.18));
+    }
+    [data-preset="tilt"] .craft-card {
+      transform: translateY(calc((1 - var(--p, 1)) * 26px)) rotate(calc((1 - var(--p, 1)) * -2.2deg)) scale(calc(0.93 + var(--p, 1) * 0.07));
+    }
+
+    /* Native CSS Scroll-Driven Animations (zero JS scroll listener!) */
+    @keyframes progressGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes revealLift {
+      from { opacity: 0.16; transform: translateY(28px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes revealZoom {
+      from { opacity: 0.12; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes revealTilt {
+      from { opacity: 0.14; transform: translateY(26px) rotate(-2.2deg) scale(0.93); }
+      to { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    @supports (animation-timeline: scroll()) and (animation-timeline: view()) {
+      .stage[data-native="true"] .progress-fill.craft-bar {
+        transform: scaleX(0);
+        animation: progressGrow linear both;
+        animation-timeline: scroll(nearest block);
+      }
+
+      .stage[data-native="true"] .craft-card {
+        opacity: 1;
+        transform: none;
+        animation: revealLift linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 38%;
+      }
+      .stage[data-native="true"][data-preset="zoom"] .craft-card {
+        animation-name: revealZoom;
+      }
+      .stage[data-native="true"][data-preset="tilt"] .craft-card {
+        animation-name: revealTilt;
+      }
+    }
+
+    .flaw-note {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      background: var(--note-pill-bg);
+      padding: 7px 10px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    /* X-Ray Timeline Inspector */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .xray-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .xray-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .xray-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .track-viz {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .track-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .track-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .track-row-head strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .bar-rail {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+    }
+
+    .bar-range-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 38%;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.28), rgba(59, 130, 246, 0.34));
+      border-right: 2px solid var(--accent);
+    }
+
+    .bar-fill-scroll {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #3b82f6);
+      border-radius: 999px;
+    }
+
+    .bar-playhead {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      left: 0%;
+      width: 4px;
+      margin-left: -2px;
+      border-radius: 99px;
+      background: var(--primary);
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+      isolation: isolate;
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover { color: var(--ink); border-color: var(--keycap-line); }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action[hidden] { display: none; }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    /* Embed & Thumbnail modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 16px 18px;
+      justify-content: center;
+    }
+    body.thumb .viewport-frame { height: 296px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-grid { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      .naive-card,
+      .craft-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#010 · 2026-12-20</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span>微交互与动效</span>
+        </div>
+        <h1>滚动驱动动效（Scroll-Driven Animations）</h1>
+        <p class="sub">对比「主线程 JS <code>scroll</code> 监听（卡顿跳格 + 阈值硬切）」与「CSS <code>animation-timeline: scroll() / view()</code> 合成器 1:1 双向跟手揭示」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-preset="lift" data-xray="true" data-native="false" aria-label="JS 监听与 CSS 滚动驱动动效对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="statusReadout">拖动滑块或直接滚动任一窗口 · 体验 1:1 双向跟手进度</span>
+          </span>
+
+          <div class="toolbar-actions">
+            <span class="engine-pill" id="engineBadge">检测中…</span>
+            <button class="play-btn" id="autoPlayBtn" type="button" aria-pressed="false">▶ 自动漫游</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Naive Pane -->
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-badge naive">✕ 普通做法 · JS 监听 + 硬切阈值</span>
+              <span class="telemetry-pill hot" id="naiveCalls">JS 回调 0 次</span>
+            </div>
+
+            <div class="viewport-frame">
+              <div class="viewport-chrome">
+                <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="chrome-label" id="naivePctLabel">scroll 0% · 主线程</span>
+              </div>
+              <div class="pane-scroll" id="naiveScroll" tabindex="0" aria-label="普通做法滚动预览窗口">
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill naive-bar" id="naiveBar"></div>
+                </div>
+                <div class="mini-hero">
+                  <span class="mini-hero-kicker">MAIN THREAD · ONSCROLL</span>
+                  <div class="mini-hero-title">往下滚动观察卡片入场与顶条</div>
+                  <div class="mini-hero-desc">依赖主线程节流更新宽度，卡顿且到阈值才突变弹入</div>
+                </div>
+                <div class="feed-list" id="naiveFeed"></div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              主线程繁忙时顶条明显跳格卡顿；卡片跨过阈值后瞬间硬切，往回滚也无法连续倒放。
+            </div>
+          </div>
+
+          <!-- Craft Pane -->
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-badge craft">✓ 优化做法 · CSS animation-timeline</span>
+              <span class="telemetry-pill cool">JS 回调 0 次 · 60fps</span>
+            </div>
+
+            <div class="viewport-frame">
+              <div class="viewport-chrome">
+                <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="chrome-label" id="craftPctLabel">scroll() 0% · 合成器</span>
+              </div>
+              <div class="pane-scroll" id="craftScroll" tabindex="0" aria-label="CSS 滚动驱动优化预览窗口">
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill craft-bar" id="craftBar"></div>
+                </div>
+                <div class="mini-hero">
+                  <span class="mini-hero-kicker">COMPOSITOR · SCROLL() &amp; VIEW()</span>
+                  <div class="mini-hero-title">滚动位移 1:1 驱动进度与揭示</div>
+                  <div class="mini-hero-desc">零 JS 回调直驱合成器，上滑回拉同样丝滑双向可逆</div>
+                </div>
+                <div class="feed-list" id="craftFeed"></div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              <code>scroll()</code> 绑定总阅读进度条，<code>view()</code> 与 <code>animation-range</code> 精确控制入场起止，双向丝滑跟手。
+            </div>
+          </div>
+        </div>
+
+        <!-- X-Ray Timeline Inspector -->
+        <div class="xray-panel" aria-label="时间轴映射透视面板">
+          <div class="xray-head">
+            <span>时间轴映射透视（Scroll &amp; View Timeline Inspector）</span>
+            <span class="xray-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span><code>scroll()</code> 总进度</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: rgba(59, 130, 246, 0.5);"></span><code>entry → cover</code> 活跃揭示区间</span>
+            </span>
+          </div>
+
+          <div class="xray-grid">
+            <div class="track-viz">
+              <div class="track-row">
+                <div class="track-row-head">
+                  <span>容器进度轨 <code>animation-timeline: scroll()</code></span>
+                  <strong id="xrayScrollVal">36%</strong>
+                </div>
+                <div class="bar-rail">
+                  <div class="bar-fill-scroll" id="xrayScrollBar"></div>
+                </div>
+              </div>
+
+              <div class="track-row">
+                <div class="track-row-head">
+                  <span>卡片视口轨 <code>animation-range</code></span>
+                  <strong id="xrayRangeVal">entry 0% cover 38%</strong>
+                </div>
+                <div class="bar-rail">
+                  <div class="bar-range-zone" id="xrayRangeZone"></div>
+                  <div class="bar-playhead" id="xrayPlayhead"></div>
+                </div>
+              </div>
+            </div>
+
+            <pre class="css-readout" id="cssReadout"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls" aria-label="滚动驱动参数控制面板">
+        <div class="controls-top">
+          <div class="segmented" id="presetGroup" role="tablist" aria-label="入场揭示动效预设">
+            <span class="seg-thumb" id="segThumb" aria-hidden="true"></span>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-preset="lift">微抬渐显</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-preset="zoom">景深缩放</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-preset="tilt">轻倾入场</button>
+          </div>
+
+          <div class="controls-right">
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="jankToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>模拟主线程繁忙</span>
+            </label>
+
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="xrayToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>透视时间轴</span>
+            </label>
+
+            <button class="pill-action" type="button" id="resetBtn" hidden>↺ 重置</button>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>联动滚动进度（双向拖拽体验可逆性）</span>
+              <span class="slider-val" id="scrollVal">36%</span>
+            </div>
+            <input class="studio-range" id="scrollRange" type="range" min="0" max="100" value="36" aria-label="联动滚动进度百分比" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>视口揭示区间（<code>animation-range: cover</code>）</span>
+              <span class="slider-val" id="coverVal">38%</span>
+            </div>
+            <input class="studio-range" id="coverRange" type="range" min="20" max="65" value="38" aria-label="animation-range cover 结束百分比" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const CARDS = [
+      { id: '01', cls: 'ci-1', title: '零监听阅读进度条', tag: 'scroll()', desc: '顶条用 scaleX() 直连滚动进度，彻底告别主线程抖动' },
+      { id: '02', cls: 'ci-2', title: '元素入场渐进揭示', tag: 'view()', desc: '卡片进入视口即刻 1:1 映射透明度与位移，丝滑可逆' },
+      { id: '03', cls: 'ci-3', title: '精准划定动画起止', tag: 'range', desc: 'entry 0% cover 38% 控制卡片在下半屏即完成显形' },
+      { id: '04', cls: 'ci-4', title: '合成器线程稳守 60fps', tag: 'GPU', desc: '只动画 transform / opacity，不受繁重 JS 计算拖累' },
+      { id: '05', cls: 'ci-5', title: '渐进增强安全兜底', tag: '@supports', desc: '旧浏览器与减弱动效下直接保持清晰可见终态' }
+    ];
+
+    const DEFAULTS = { preset: 'lift', scroll: 36, cover: 38, jank: true, xray: true };
+    let currentPreset = DEFAULTS.preset;
+    let naiveCallCount = 0;
+    let lastNaiveStepTime = 0;
+    let syncingScroll = false;
+    let autoPlaying = false;
+    let autoRaf = 0;
+    let autoPhase = 0.36;
+    let autoDir = 1;
+
+    const stage = document.getElementById('stage');
+    const engineBadge = document.getElementById('engineBadge');
+    const statusReadout = document.getElementById('statusReadout');
+    const autoPlayBtn = document.getElementById('autoPlayBtn');
+
+    const naiveScroll = document.getElementById('naiveScroll');
+    const craftScroll = document.getElementById('craftScroll');
+    const naiveFeed = document.getElementById('naiveFeed');
+    const craftFeed = document.getElementById('craftFeed');
+    const naiveBar = document.getElementById('naiveBar');
+    const craftBar = document.getElementById('craftBar');
+    const naiveCalls = document.getElementById('naiveCalls');
+    const naivePctLabel = document.getElementById('naivePctLabel');
+    const craftPctLabel = document.getElementById('craftPctLabel');
+
+    const presetGroup = document.getElementById('presetGroup');
+    const segThumb = document.getElementById('segThumb');
+    const jankToggle = document.getElementById('jankToggle');
+    const xrayToggle = document.getElementById('xrayToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const scrollRange = document.getElementById('scrollRange');
+    const coverRange = document.getElementById('coverRange');
+    const scrollVal = document.getElementById('scrollVal');
+    const coverVal = document.getElementById('coverVal');
+
+    const xrayScrollVal = document.getElementById('xrayScrollVal');
+    const xrayScrollBar = document.getElementById('xrayScrollBar');
+    const xrayRangeVal = document.getElementById('xrayRangeVal');
+    const xrayRangeZone = document.getElementById('xrayRangeZone');
+    const xrayPlayhead = document.getElementById('xrayPlayhead');
+    const cssReadout = document.getElementById('cssReadout');
+
+    const isThumb = document.body.classList.contains('thumb');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const supportsNativeSDA =
+      typeof CSS !== 'undefined' &&
+      CSS.supports &&
+      CSS.supports('animation-timeline', 'scroll()') &&
+      CSS.supports('animation-timeline', 'view()') &&
+      CSS.supports('animation-range', 'entry 0% cover 38%');
+
+    stage.dataset.native = supportsNativeSDA ? 'true' : 'false';
+    engineBadge.textContent = supportsNativeSDA
+      ? 'Native CSS view() · 运行中'
+      : '兼容模式 · rAF 同步预览';
+
+    function buildCards(container, kind) {
+      container.innerHTML = CARDS.map((c) => `
+        <article class="feed-card ${kind}-card">
+          <div class="card-icon ${c.cls}" aria-hidden="true">${c.id}</div>
+          <div class="card-body">
+            <div class="card-title">
+              <span>${c.title}</span>
+              <span class="card-tag">${c.tag}</span>
+            </div>
+            <div class="card-desc">${c.desc}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+    buildCards(naiveFeed, 'naive');
+    buildCards(craftFeed, 'craft');
+
+    const naiveCards = Array.from(naiveFeed.querySelectorAll('.naive-card'));
+    const craftCards = Array.from(craftFeed.querySelectorAll('.craft-card'));
+
+    function updateRangeTrack(input) {
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const val = Number(input.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      input.style.setProperty('--pct', `${pct}%`);
+    }
+
+    function applyNaiveEffects(force) {
+      const maxScroll = Math.max(1, naiveScroll.scrollHeight - naiveScroll.clientHeight);
+      const rawRatio = Math.max(0, Math.min(1, naiveScroll.scrollTop / maxScroll));
+      const now = performance.now();
+      const jankOn = jankToggle.checked;
+
+      // Simulate main-thread throttle / dropped frames when CPU is busy
+      if (!force && jankOn && now - lastNaiveStepTime < 130) {
+        return;
+      }
+      lastNaiveStepTime = now;
+      naiveCallCount += 1;
+
+      const displayRatio = jankOn ? Math.round(rawRatio * 8) / 8 : rawRatio;
+      const pct = Math.round(displayRatio * 100);
+      naiveBar.style.width = `${pct}%`;
+      naiveCalls.textContent = `JS 回调 ${naiveCallCount} 次`;
+      naivePctLabel.textContent = jankOn ? `scroll ${pct}% · 节流掉帧` : `scroll ${pct}% · 主线程`;
+
+      const viewRect = naiveScroll.getBoundingClientRect();
+      naiveCards.forEach((card) => {
+        const r = card.getBoundingClientRect();
+        const enteredPx = viewRect.bottom - r.top;
+        // Hard binary threshold snap (never reverses smoothly)
+        if (enteredPx > viewRect.height * 0.34) {
+          card.classList.add('snapped');
+        } else if (rawRatio < 0.04) {
+          card.classList.remove('snapped');
+        }
+      });
+    }
+
+    function applyCraftFallback() {
+      const maxScroll = Math.max(1, craftScroll.scrollHeight - craftScroll.clientHeight);
+      const ratio = Math.max(0, Math.min(1, craftScroll.scrollTop / maxScroll));
+      const pct = Math.round(ratio * 100);
+      craftPctLabel.textContent = `scroll() ${pct}% · 合成器`;
+
+      const coverRatio = Number(coverRange.value) / 100;
+      if (!supportsNativeSDA) {
+        craftBar.style.setProperty('--fallback-progress', ratio.toFixed(4));
+        const viewRect = craftScroll.getBoundingClientRect();
+        craftCards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          const totalTravel = viewRect.height + r.height;
+          const covered = (viewRect.bottom - r.top) / Math.max(1, totalTravel);
+          const p = Math.max(0, Math.min(1, covered / Math.max(0.15, coverRatio)));
+          card.style.setProperty('--p', p.toFixed(4));
+        });
+      }
+
+      // Sync X-ray panel
+      xrayScrollVal.textContent = `${pct}%`;
+      xrayScrollBar.style.width = `${pct}%`;
+      xrayPlayhead.style.left = `${pct}%`;
+      statusReadout.textContent = jankToggle.checked
+        ? `当前滚动 ${pct}% · 主线程繁忙下左侧跳格，右侧零 JS 回调保持丝滑`
+        : `当前滚动 ${pct}% · 上下往返拖拽对比右侧 1:1 双向可逆揭示`;
+    }
+
+    function updateStaticControls() {
+      const coverPct = Number(coverRange.value);
+      const scrollPct = Number(scrollRange.value);
+      scrollVal.textContent = `${scrollPct}%`;
+      coverVal.textContent = `${coverPct}%`;
+      updateRangeTrack(scrollRange);
+      updateRangeTrack(coverRange);
+
+      stage.dataset.preset = currentPreset;
+      stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+
+      // Segmented thumb position
+      const btns = Array.from(presetGroup.querySelectorAll('.seg-btn'));
+      const activeIdx = btns.findIndex((b) => b.dataset.preset === currentPreset);
+      segThumb.style.transform = `translateX(${activeIdx * 100}%)`;
+      btns.forEach((b, i) => {
+        b.classList.toggle('active', i === activeIdx);
+        b.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
+      });
+
+      // Apply animation-range dynamically for native CSS view()
+      const rangeStr = `entry 0% cover ${coverPct}%`;
+      craftCards.forEach((card) => {
+        card.style.animationRange = rangeStr;
+      });
+      xrayRangeVal.textContent = rangeStr;
+      xrayRangeZone.style.width = `${coverPct}%`;
+
+      const kfName = currentPreset === 'zoom' ? 'revealZoom' : currentPreset === 'tilt' ? 'revealTilt' : 'revealLift';
+      cssReadout.textContent =
+        `@supports (animation-timeline: view()) {\n` +
+        `  .progress { animation-timeline: scroll(nearest); }\n` +
+        `  .card {\n` +
+        `    animation: ${kfName} linear both;\n` +
+        `    animation-timeline: view();\n` +
+        `    animation-range: ${rangeStr};\n` +
+        `  }\n` +
+        `}`;
+
+      const modified =
+        currentPreset !== DEFAULTS.preset ||
+        scrollPct !== DEFAULTS.scroll ||
+        coverPct !== DEFAULTS.cover ||
+        jankToggle.checked !== DEFAULTS.jank ||
+        xrayToggle.checked !== DEFAULTS.xray;
+      resetBtn.hidden = !modified;
+    }
+
+    function setBothScrollRatio(ratio, forceNaive) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      syncingScroll = true;
+      const nMax = Math.max(1, naiveScroll.scrollHeight - naiveScroll.clientHeight);
+      const cMax = Math.max(1, craftScroll.scrollHeight - craftScroll.clientHeight);
+      naiveScroll.scrollTop = clamped * nMax;
+      craftScroll.scrollTop = clamped * cMax;
+      scrollRange.value = String(Math.round(clamped * 100));
+      scrollVal.textContent = `${Math.round(clamped * 100)}%`;
+      updateRangeTrack(scrollRange);
+      applyNaiveEffects(Boolean(forceNaive));
+      applyCraftFallback();
+      syncingScroll = false;
+    }
+
+    function handleScrollSync(source, target) {
+      if (syncingScroll) return;
+      stopAutoPlay();
+      syncingScroll = true;
+      const sMax = Math.max(1, source.scrollHeight - source.clientHeight);
+      const tMax = Math.max(1, target.scrollHeight - target.clientHeight);
+      const ratio = source.scrollTop / sMax;
+      target.scrollTop = ratio * tMax;
+      scrollRange.value = String(Math.round(ratio * 100));
+      scrollVal.textContent = `${Math.round(ratio * 100)}%`;
+      updateRangeTrack(scrollRange);
+      applyNaiveEffects(false);
+      applyCraftFallback();
+      updateStaticControls();
+      syncingScroll = false;
+    }
+
+    naiveScroll.addEventListener('scroll', () => handleScrollSync(naiveScroll, craftScroll), { passive: true });
+    craftScroll.addEventListener('scroll', () => handleScrollSync(craftScroll, naiveScroll), { passive: true });
+
+    scrollRange.addEventListener('input', () => {
+      stopAutoPlay();
+      setBothScrollRatio(Number(scrollRange.value) / 100, false);
+      updateStaticControls();
+    });
+
+    coverRange.addEventListener('input', () => {
+      updateStaticControls();
+      applyCraftFallback();
+    });
+
+    jankToggle.addEventListener('change', () => {
+      applyNaiveEffects(true);
+      applyCraftFallback();
+      updateStaticControls();
+    });
+
+    xrayToggle.addEventListener('change', updateStaticControls);
+
+    presetGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      currentPreset = btn.dataset.preset;
+      updateStaticControls();
+    });
+
+    presetGroup.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const btns = Array.from(presetGroup.querySelectorAll('.seg-btn'));
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      const next = e.key === 'ArrowRight' ? (cur + 1) % btns.length : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      currentPreset = btns[next].dataset.preset;
+      updateStaticControls();
+    });
+
+    function tickAutoPlay() {
+      if (!autoPlaying) return;
+      autoPhase += autoDir * 0.0045;
+      if (autoPhase >= 0.96) { autoPhase = 0.96; autoDir = -1; }
+      else if (autoPhase <= 0.04) { autoPhase = 0.04; autoDir = 1; }
+      setBothScrollRatio(autoPhase, false);
+      autoRaf = requestAnimationFrame(tickAutoPlay);
+    }
+
+    function startAutoPlay() {
+      if (reduceMotionQuery.matches) return;
+      autoPlaying = true;
+      autoPhase = Number(scrollRange.value) / 100;
+      autoPlayBtn.setAttribute('aria-pressed', 'true');
+      autoPlayBtn.textContent = '⏸ 暂停漫游';
+      cancelAnimationFrame(autoRaf);
+      autoRaf = requestAnimationFrame(tickAutoPlay);
+    }
+
+    function stopAutoPlay() {
+      if (!autoPlaying) return;
+      autoPlaying = false;
+      cancelAnimationFrame(autoRaf);
+      autoPlayBtn.setAttribute('aria-pressed', 'false');
+      autoPlayBtn.textContent = '▶ 自动漫游';
+    }
+
+    autoPlayBtn.addEventListener('click', () => {
+      if (autoPlaying) stopAutoPlay();
+      else startAutoPlay();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      currentPreset = DEFAULTS.preset;
+      jankToggle.checked = DEFAULTS.jank;
+      xrayToggle.checked = DEFAULTS.xray;
+      coverRange.value = String(DEFAULTS.cover);
+      naiveCallCount = 0;
+      naiveCards.forEach((c) => c.classList.remove('snapped'));
+      updateStaticControls();
+      setBothScrollRatio(DEFAULTS.scroll / 100, true);
+      updateStaticControls();
+    });
+
+    // Initial render
+    updateStaticControls();
+    requestAnimationFrame(() => {
+      setBothScrollRatio(DEFAULTS.scroll / 100, true);
+      if (isThumb && !reduceMotionQuery.matches) {
+        startAutoPlay();
+      }
+    });
+  </script>
+</body>
+</html>

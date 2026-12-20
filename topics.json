@@ -208,6 +208,29 @@
       "tags": ["OKLCH", "Color Space", "防灰脏死区"],
       "demoPath": "issues/009-oklch-gradient/demo.html",
       "docPath": "issues/009-oklch-gradient/README.md"
+    },
+    {
+      "id": "010",
+      "date": "2026-12-20",
+      "title": "滚动驱动动效",
+      "term": "animation-timeline",
+      "category": "微交互与动效",
+      "summary": "用 CSS 时间轴将动效直接绑定滚动进度，合成器直驱告别掉帧硬切。",
+      "principle": "丝滑滚效 = `scroll()` 进度 + `view()` 区间 + 合成器直驱；切忌用 JS `scroll` 改布局致主线程掉帧。",
+      "notes": {
+        "ui": "动效与滚动位移一一咬合；进度条用 `scaleX()` 丝滑跟手缩放；卡片随 `view()` 渐显，告别生硬弹入",
+        "ux": "双向可逆跟手掌控滚动节奏；上滑回拉时动效平滑倒放，无单次触发僵硬感；脱离主线程，繁忙计算时仍稳守 `60fps`",
+        "dx": "纯 CSS 零监听驱动滚动；`scroll()` 绑容器总进度，零监听；`view()` 配 `range` 精准控起止",
+        "ax": "严控晕动症并保默认可读；减弱动效下禁位移动画，保持终态可见；配 `@supports` 降级，防旧核内容隐身"
+      },
+      "usage": {
+        "good": "文章顶部阅读进度条、产品着陆页视差叙事、卡片入场渐进揭示、长表单章节导航联动",
+        "avoid": "高频录入表单区、大段连续正文位移、无降级隐身关键内容、易眩晕大屏旋转"
+      },
+      "promptRecipe": "请用 CSS 滚动驱动动效实现进度条与卡片入场（禁 JS scroll）：① 用 @supports (animation-timeline: view()) 包裹，默认保持可见；② 进度条用 scaleX() 绑 animation-timeline: scroll(nearest)；③ 卡片用 animation-timeline: view() 与 animation-range: entry 0% cover 38%，仅改 transform/opacity；④ 减弱动效下关动画直显终态。",
+      "tags": ["Scroll-Driven", "view()", "Compositor"],
+      "demoPath": "issues/010-scroll-driven-animations/demo.html",
+      "docPath": "issues/010-scroll-driven-animations/README.md"
     }
   ]
 }
