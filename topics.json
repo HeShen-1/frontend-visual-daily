@@ -231,6 +231,29 @@
       "tags": ["Scroll-Driven", "view()", "Compositor"],
       "demoPath": "issues/010-scroll-driven-animations/demo.html",
       "docPath": "issues/010-scroll-driven-animations/README.md"
+    },
+    {
+      "id": "011",
+      "date": "2026-12-21",
+      "title": "锚点定位避让",
+      "term": "anchor-name",
+      "category": "布局与结构",
+      "summary": "用原生锚点绑定与自动翻转策略，让浮层撞边时零脚本丝滑避让。",
+      "principle": "不裁切浮层 = `anchor-name` 绑定 + `position-area` 定位 + `flip` 自动翻转；切忌硬写 `top:100%` 撞边截断。",
+      "notes": {
+        "ui": "浮层贴合锚点且撞边自动翻转；靠底自动翻至上方，贴右自动左移防截断；用 `margin` 留 `6~8px` 呼吸缝",
+        "ux": "消除下拉与气泡贴边被裁切；按钮靠近屏边或滚动时操作仍完整可见；随触发器实时跟走，告别定位滞后漂移",
+        "dx": "纯 CSS 声明取代定位计算库；`position-area` 声明默认方位；`flip-block` 声明撞边翻转顺序",
+        "ax": "顶层防遮挡并保键盘语义；配 `popover` 进顶层免父级裁切；保焦点回退与 `Esc` 键随时关闭"
+      },
+      "usage": {
+        "good": "下拉操作菜单、悬浮提示气泡、日期范围选择器、表格行内浮窗",
+        "avoid": "整页居中模态框、全屏抽屉侧栏、需兼容超旧内核、无锚点独立弹窗"
+      },
+      "promptRecipe": "请用 CSS Anchor Positioning 重构浮层（禁硬写坐标）：① 按钮设 anchor-name:--btn，浮层设 position:fixed; position-anchor:--btn; position-area:bottom span-right; margin:6px；② 配 position-try-fallbacks:flip-block,flip-inline 撞边翻转；③ 搭 popover 进顶层防裁切；④ @supports 渐进增强，降级翻转并保 Esc 关闭。",
+      "tags": ["Anchor Positioning", "position-try", "浮层避让"],
+      "demoPath": "issues/011-anchor-positioning/demo.html",
+      "docPath": "issues/011-anchor-positioning/README.md"
     }
   ]
 }
