@@ -254,6 +254,29 @@
       "tags": ["Anchor Positioning", "position-try", "浮层避让"],
       "demoPath": "issues/011-anchor-positioning/demo.html",
       "docPath": "issues/011-anchor-positioning/README.md"
+    },
+    {
+      "id": "012",
+      "date": "2026-12-22",
+      "title": "表单渐进校验",
+      "term": "Inline Validation",
+      "category": "B端实战",
+      "summary": "遵循早赞晚罚原则，输入期免打扰、失焦才提示报错、改对即刻消红转绿。",
+      "principle": "丝滑表单 = 首次输入免打扰 + 失焦温和报错 + 改对即时转绿；切忌未输完就逐字爆红，或报错顶跳下方布局。",
+      "notes": {
+        "ui": "预留提示槽位告别报错跳动；固定 `min-height` 槽位防顶跳；红绿双色配图标，不单靠色相区分状态",
+        "ux": "早赞晚罚消除输入挫败感；首次输入静默不打断，`blur` 失焦再报错；纠错态一合法立即转绿反馈",
+        "dx": "三态状态机精准切分校验时机；用 `touched` 区分首次与纠错；支持 `:user-invalid` 省脚本",
+        "ax": "报错绑定语义并聚焦首个错项；配 `aria-invalid` 关联报错文案；提交直焦首错，减弱动效关抖动"
+      },
+      "usage": {
+        "good": "企业注册入职表单、财务报销录入页、系统权限配置单、多字段弹窗编辑",
+        "avoid": "实时联想搜索框、单开关即时设置、只读展示详情页、无格式纯备注框"
+      },
+      "promptRecipe": "请将该 B 端表单改为渐进式行内校验（Reward Early, Punish Late）：① 首次输入静默不报错，仅 blur 失焦校验并标 touched；② 报错后切 onInput 实时复检，一合法 0ms 消红转绿；③ 下方预留 min-height:20px 槽位防 CLS 跳动，红绿态必配图标；④ 绑定 aria-invalid 与 aria-describedby，提交失败聚焦并滚动至首错项，prefers-reduced-motion 关轻抖。",
+      "tags": ["Reward Early", ":user-invalid", "表单防跳动"],
+      "demoPath": "issues/012-inline-validation/demo.html",
+      "docPath": "issues/012-inline-validation/README.md"
     }
   ]
 }
