@@ -277,6 +277,29 @@
       "tags": ["Reward Early", ":user-invalid", "表单防跳动"],
       "demoPath": "issues/012-inline-validation/demo.html",
       "docPath": "issues/012-inline-validation/README.md"
+    },
+    {
+      "id": "013",
+      "date": "2026-12-23",
+      "title": "渐进式边缘模糊",
+      "term": "Progressive Blur",
+      "category": "视觉质感",
+      "summary": "用多层模糊叠加渐变遮罩，消除吸顶栏与图文底衬的生硬模糊切线。",
+      "principle": "无痕羽化 = 指数模糊叠层 + `mask-image` 遮罩 + 轻柔压暗衬底；切忌单层直切显硬线，或叠超六层拖垮帧率。",
+      "notes": {
+        "ui": "模糊指数递增彻底消除硬切线；按 `1→2→4→8px` 指数叠层平滑过渡；叠加轻柔渐变暗衬托起文字清晰度",
+        "ux": "内容滚入顶底栏如融水般自然；吸顶导航与底部操作区不再像黑条硬盖画面；图文封面字幕兼顾画面呼吸感与阅读聚焦",
+        "dx": "纯 CSS 遮罩叠层零依赖实现；用 `mask-image` 分段错位叠加模糊；遮罩透传点击且严控 `4~5` 模糊层",
+        "ax": "叠字护航对比度并防移动端过热；文字配渐变暗衬守住 `WCAG 4.5:1`；透明降级与 `@supports` 回退纯渐隐"
+      },
+      "usage": {
+        "good": "吸顶沉浸导航栏、图文封面底衬字幕、移动端底部操作坞、长列表边缘淡出",
+        "avoid": "整屏正文阅读背景、高频滚动长列表项、低端机叠超六层、纯色无图空白顶栏"
+      },
+      "promptRecipe": "请为该吸顶栏/图文底衬实现渐进式边缘模糊（Progressive Blur，禁单层硬切）：① 叠 5 层 absolute 且 pointer-events:none、aria-hidden=\"true\" 模糊层，backdrop-filter 指数递增（1/2/4/8/16px）；② 各层配错位 mask-image:linear-gradient(...) 羽化衔接；③ 叠轻柔渐变暗衬保 WCAG AA(>=4.5:1)；④ 不支持 backdrop-filter 用 @supports 回退纯渐隐。",
+      "tags": ["mask-image", "Blur Feather", "无痕羽化"],
+      "demoPath": "issues/013-progressive-blur/demo.html",
+      "docPath": "issues/013-progressive-blur/README.md"
     }
   ]
 }
