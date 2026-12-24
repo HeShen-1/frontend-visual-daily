@@ -300,6 +300,29 @@
       "tags": ["mask-image", "Blur Feather", "无痕羽化"],
       "demoPath": "issues/013-progressive-blur/demo.html",
       "docPath": "issues/013-progressive-blur/README.md"
+    },
+    {
+      "id": "014",
+      "date": "2026-12-24",
+      "title": "批量悬浮操作坞",
+      "term": "Bulk Action Bar",
+      "category": "B端实战",
+      "summary": "勾选条目时底端浮起操作坞，告别顶栏挤跳列表，兼顾连选与一键撤销。",
+      "principle": "丝滑批处理 = 底部悬浮坞 + 三态半选 + `CLS=0` 零挤跳；切忌勾选插顶栏顶跳列表，或常驻禁用灰按钮。",
+      "notes": {
+        "ui": "深色浮坞提纯批量焦点；计数用 `tabular-nums` 防宽度抖动；深色胶囊浮底悬停，选中行轻染色不喧宾",
+        "ux": "勾选零挤跳且随滚触手可及；告别顶栏插入致 `CLS` 偏移与误点；支 `Shift` 连选与 `Esc` 一键清空",
+        "dx": "集合状态派生三态与悬浮显隐；用 `Set` 存勾选并派生三态半选；`sticky` 贴底，收起加 `inert`",
+        "ax": "全选三态语义与礼貌计数播报；全选设 `indeterminate` 半选态；`aria-live` 报数量，减弱动效关弹入"
+      },
+      "usage": {
+        "good": "订单批量审批表、权限角色多选库、文件资源管理台、邮件工单收件箱",
+        "avoid": "单选详情列表、五行内极简表、无批量操作表、高频行内编辑表"
+      },
+      "promptRecipe": "请为该 B 端多选表格实现批量悬浮操作坞（Bulk Action Bar）：① 禁用表头插横条挤跳，改用底部 sticky/absolute 悬浮胶囊坞（空态设 inert，勾选>=1 项以 240ms cubic-bezier(0.22,1,0.36,1) 上浮）；② 用 Set 存已选 ID，支 Shift 连选与 Esc 清空，计数配 tabular-nums；③ 全选同步 indeterminate 与 aria-checked=\"mixed\"；④ 配 aria-live=\"polite\"，减弱动效关位移。",
+      "tags": ["indeterminate", "Shift 连选", "零布局偏移"],
+      "demoPath": "issues/014-bulk-action-bar/demo.html",
+      "docPath": "issues/014-bulk-action-bar/README.md"
     }
   ]
 }

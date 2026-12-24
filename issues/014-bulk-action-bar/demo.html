@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>014 · 批量悬浮操作坞 Bulk Action Bar · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #5c5f6a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-row: rgba(79, 70, 229, 0.075);
+      --accent-ink: #3730a3;
+      --accent-ring: rgba(79, 70, 229, 0.2);
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #dc2626;
+      --naive-bg: #fef2f2;
+      --naive-banner-bg: #fff7ed;
+      --naive-banner-border: #fed7aa;
+      --naive-banner-ink: #9a3412;
+
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #059669;
+      --craft-bg: #ecfdf5;
+
+      --dock-bg: #151518;
+      --dock-ink: #f8fafc;
+      --dock-muted: #a1a1aa;
+      --dock-border: rgba(255, 255, 255, 0.12);
+      --dock-btn-hover: rgba(255, 255, 255, 0.12);
+      --dock-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.42), 0 2px 6px -1px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --dock-dur: 240ms;
+      --dock-offset: 12px;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a2b3;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-row: rgba(129, 140, 248, 0.13);
+      --accent-ink: #c7d2fe;
+      --accent-ring: rgba(129, 140, 248, 0.28);
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --naive-bg: rgba(239, 68, 68, 0.12);
+      --naive-banner-bg: rgba(245, 158, 11, 0.12);
+      --naive-banner-border: rgba(245, 158, 11, 0.34);
+      --naive-banner-ink: #fcd34d;
+
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --craft-bg: rgba(16, 185, 129, 0.12);
+
+      --dock-bg: #262c3a;
+      --dock-ink: #f8fafc;
+      --dock-muted: #94a3b8;
+      --dock-border: rgba(255, 255, 255, 0.16);
+      --dock-btn-hover: rgba(255, 255, 255, 0.12);
+      --dock-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.32);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--craft-stroke);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 140ms ease, background 140ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.97); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .play-btn.secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .play-btn.secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--keycap-line);
+      opacity: 1;
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .stage[data-view="naive"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="naive"] .pane-craft { display: none; }
+    .stage[data-view="craft"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="craft"] .pane-naive { display: none; }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pane-badge.naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .pane-badge.craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .telemetry-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .telemetry-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--value-pill);
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .telemetry-pill.hot {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .telemetry-pill.ok {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    /* Table Viewport Box */
+    .table-viewport {
+      position: relative;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      background: var(--surface-sub);
+      overflow: hidden;
+      height: 316px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-scroll {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+    }
+
+    /* Naive Inserted Top Bar -> causes CLS shift! */
+    .naive-shift-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--naive-banner-bg);
+      border-bottom: 1px solid var(--naive-banner-border);
+      color: var(--naive-banner-ink);
+      font-size: 12px;
+      font-weight: 500;
+      position: relative;
+    }
+    .naive-shift-bar.open {
+      display: flex;
+    }
+    .stage[data-xray="true"] .naive-shift-bar.open::after {
+      content: "↓ CLS +40px 挤跳";
+      position: absolute;
+      right: 8px;
+      bottom: -18px;
+      z-index: 6;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--naive-stroke);
+      color: #ffffff;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+
+    .naive-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .naive-mini-btn {
+      appearance: none;
+      border: 1px solid var(--naive-banner-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .naive-mini-btn:hover { background: var(--surface-hover); }
+    .naive-mini-btn.danger { color: var(--naive-badge-ink); }
+    .naive-mini-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* Table styling */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12.5px;
+    }
+    .craft-table {
+      margin-bottom: 58px;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-sub);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--hairline);
+      user-select: none;
+    }
+    .data-table thead th.num,
+    .data-table tbody td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table tbody tr {
+      border-bottom: 1px solid var(--hairline-soft);
+      transition: background-color 130ms ease;
+      cursor: pointer;
+    }
+    .data-table tbody tr:last-child { border-bottom: 0; }
+    .data-table tbody tr:hover { background: var(--surface-hover); }
+    .data-table tbody tr.is-selected { background: var(--accent-row); }
+    .data-table tbody tr.is-archived {
+      opacity: 0.36;
+      text-decoration: line-through;
+    }
+
+    .data-table tbody td {
+      padding: 9px 9px;
+      color: var(--ink);
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-check { width: 36px; text-align: center !important; padding-left: 10px !important; padding-right: 4px !important; }
+    .col-title { width: 42%; }
+    .col-status { width: 24%; }
+    .col-amount { width: 24%; }
+
+    .row-title {
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--value-pill);
+      color: var(--ink-soft);
+    }
+    .status-tag.pending { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+    [data-theme="dark"] .status-tag.pending { color: #fcd34d; }
+    .status-tag.done { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+    .status-tag.review { background: var(--accent-soft); color: var(--accent-ink); }
+
+    /* Custom Studio Checkbox (NO ugly native box) */
+    .cb-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .cb-native {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+    .cb-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid var(--keycap-line);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+      pointer-events: none;
+    }
+    .cb-wrap:hover .cb-box { border-color: var(--accent); }
+    .cb-native:focus-visible + .cb-box {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .cb-box svg {
+      width: 11px;
+      height: 11px;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 120ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cb-wrap[data-state="checked"] .cb-box,
+    .cb-wrap[data-state="mixed"] .cb-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .cb-wrap[data-state="checked"] .cb-box svg.ic-check,
+    .cb-wrap[data-state="mixed"] .cb-box svg.ic-mixed {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .cb-wrap svg.ic-mixed { display: none; }
+    .cb-wrap[data-state="mixed"] svg.ic-check { display: none; }
+    .cb-wrap[data-state="mixed"] svg.ic-mixed { display: block; }
+
+    /* Naive Modal Overlay (Blocking confirm) */
+    .naive-modal-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .naive-modal-mask.open { display: flex; }
+    .naive-modal {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 14px 16px;
+      width: min(270px, 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .naive-modal-title {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .naive-modal-desc {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .naive-modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* Crafted Floating Bulk Action Dock */
+    .bulk-dock-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: var(--dock-offset);
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      padding: 0 10px;
+      pointer-events: none;
+    }
+
+    .bulk-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 9999px;
+      background: var(--dock-bg);
+      color: var(--dock-ink);
+      border: 1px solid var(--dock-border);
+      box-shadow: var(--dock-shadow);
+      max-width: calc(100% - 4px);
+      transform: translate3d(0, 22px, 0) scale(0.95);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        transform var(--dock-dur) cubic-bezier(0.22, 1, 0.36, 1),
+        opacity calc(var(--dock-dur) * 0.78) ease,
+        visibility 0ms linear var(--dock-dur);
+    }
+    .bulk-dock.open {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      visibility: visible;
+      transition:
+        transform var(--dock-dur) cubic-bezier(0.22, 1, 0.36, 1),
+        opacity calc(var(--dock-dur) * 0.78) ease,
+        visibility 0ms linear 0ms;
+    }
+
+    .dock-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dock-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--dock-ink);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 130ms ease, transform 100ms ease, color 130ms ease;
+    }
+    .dock-btn:hover { background: var(--dock-btn-hover); }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+    .dock-btn.danger { color: #fca5a5; }
+    .dock-btn.danger:hover { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+    .dock-btn.close {
+      padding: 4px 7px;
+      color: var(--dock-muted);
+      font-size: 12px;
+    }
+    .dock-btn.close:hover { color: #ffffff; }
+
+    /* Non-blocking Undo Toast inside Craft Viewport */
+    .undo-toast {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px 7px 14px;
+      border-radius: 9999px;
+      background: var(--dock-bg);
+      color: var(--dock-ink);
+      border: 1px solid var(--dock-border);
+      box-shadow: var(--dock-shadow);
+      font-size: 12px;
+      font-weight: 500;
+      position: absolute;
+      bottom: 0;
+      transform: translate3d(0, 20px, 0);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, visibility 0ms linear 200ms;
+    }
+    .undo-toast.open {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      visibility: visible;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, visibility 0ms linear 0ms;
+    }
+    .undo-btn {
+      appearance: none;
+      border: 0;
+      background: rgba(129, 140, 248, 0.25);
+      color: #c7d2fe;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .undo-btn:hover { background: rgba(129, 140, 248, 0.38); color: #ffffff; }
+    .undo-btn:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+
+    .flaw-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 9px;
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
+
+    /* X-Ray Diagnostic Panel */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .xray-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .xray-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .meter-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+    .meter-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 4%;
+      border-radius: 999px;
+      background: var(--craft-stroke);
+      transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+    }
+    .meter-fill.hot { background: var(--naive-stroke); }
+    .meter-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .aria-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+      isolation: isolate;
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .pill-action:hover { color: var(--ink); border-color: var(--keycap-line); }
+    .pill-action:active { transform: scale(0.96); }
+    .pill-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 62px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 14px 16px;
+      justify-content: center;
+    }
+    body.thumb .pane { padding: 11px; gap: 8px; }
+    body.thumb .table-viewport { height: 306px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-panel { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+      .bulk-dock { gap: 4px; padding: 5px 6px 5px 10px; }
+      .dock-btn { padding: 4px 7px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#014 · 2026-12-24</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span>B端实战</span>
+        </div>
+        <h1>批量悬浮操作坞（Bulk Action Bar）</h1>
+        <p class="sub">对比「勾选后插入顶部横条顶跳表格（<code>CLS +40px</code>）」与「底端悬浮高对比胶囊坞 + <code>indeterminate</code> 半选三态 + <code>Shift</code> 连选与一键撤回」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-view="both" data-xray="true" aria-label="普通顶栏挤跳与底部悬浮批量操作坞对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="statusReadout">勾选任意工单，或按住 Shift 连选区间，观察左侧顶栏挤跳与右侧悬浮坞差异</span>
+          </span>
+          <div class="toolbar-actions">
+            <button class="play-btn" id="simCheckBtn" type="button">▶ 模拟连续勾选</button>
+            <button class="play-btn secondary" id="simShiftBtn" type="button">⚡ 模拟 Shift 连选</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left: Naive Pane -->
+          <div class="pane pane-naive">
+            <div class="pane-head">
+              <span class="pane-badge naive">✕ 普通做法 · 顶栏挤跳 + 阻塞弹窗</span>
+              <div class="telemetry-group">
+                <span class="telemetry-pill" id="naiveClsPill">CLS 0px</span>
+                <span class="telemetry-pill" id="naiveSemiPill">无半选态</span>
+              </div>
+            </div>
+
+            <div class="table-viewport">
+              <div class="naive-shift-bar" id="naiveShiftBar" aria-live="polite">
+                <span id="naiveCountText">已选 0 条</span>
+                <div class="naive-bar-actions">
+                  <button class="naive-mini-btn" id="naiveExportBtn" type="button">导出</button>
+                  <button class="naive-mini-btn danger" id="naiveArchiveBtn" type="button">归档</button>
+                  <button class="naive-mini-btn" id="naiveClearBtn" type="button">取消</button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" aria-label="普通做法工单表格">
+                  <thead>
+                    <tr>
+                      <th class="col-check" scope="col">
+                        <label class="cb-wrap" id="naiveAllWrap" data-state="unchecked" aria-label="全选普通列表">
+                          <input class="cb-native" id="naiveAllCb" type="checkbox" />
+                          <span class="cb-box" aria-hidden="true">
+                            <svg class="ic-check" viewBox="0 0 12 12"><polyline points="2.2 6.2 4.8 8.8 9.8 3.4"></polyline></svg>
+                          </span>
+                        </label>
+                      </th>
+                      <th class="col-title" scope="col">采购审批单</th>
+                      <th class="col-status" scope="col">状态</th>
+                      <th class="col-amount num" scope="col">金额</th>
+                    </tr>
+                  </thead>
+                  <tbody id="naiveTbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Naive blocking confirm dialog -->
+              <div class="naive-modal-mask" id="naiveModal" role="dialog" aria-modal="true" aria-labelledby="naiveModalTitle">
+                <div class="naive-modal">
+                  <h3 class="naive-modal-title" id="naiveModalTitle">确认归档所选工单？</h3>
+                  <p class="naive-modal-desc" id="naiveModalDesc">此操作会立即打断列表浏览，且无快捷撤回通道。</p>
+                  <div class="naive-modal-foot">
+                    <button class="naive-mini-btn" id="naiveModalCancel" type="button">取消</button>
+                    <button class="naive-mini-btn danger" id="naiveModalConfirm" type="button">确定归档</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              <strong>痛点</strong>：首勾插入顶部操作条令整张表下移 <code>40px</code>，鼠标刚准备点下一行就点偏；缺少 <code>indeterminate</code> 半选态与 <code>Shift</code> 连选。
+            </div>
+          </div>
+
+          <!-- Right: Crafted Pane -->
+          <div class="pane pane-craft">
+            <div class="pane-head">
+              <span class="pane-badge craft">✓ 优化做法 · 底部悬浮坞 + 零挤跳</span>
+              <div class="telemetry-group">
+                <span class="telemetry-pill ok" id="craftClsPill">CLS 0px</span>
+                <span class="telemetry-pill" id="craftStatePill">三态就绪</span>
+              </div>
+            </div>
+
+            <div class="table-viewport" id="craftViewport">
+              <div class="table-scroll" id="craftScroll">
+                <table class="data-table craft-table" aria-label="优化做法工单表格">
+                  <thead>
+                    <tr>
+                      <th class="col-check" scope="col">
+                        <label class="cb-wrap" id="craftAllWrap" data-state="unchecked" aria-label="全选优化列表">
+                          <input class="cb-native" id="craftAllCb" type="checkbox" />
+                          <span class="cb-box" aria-hidden="true">
+                            <svg class="ic-check" viewBox="0 0 12 12"><polyline points="2.2 6.2 4.8 8.8 9.8 3.4"></polyline></svg>
+                            <svg class="ic-mixed" viewBox="0 0 12 12"><line x1="2.5" y1="6" x2="9.5" y2="6"></line></svg>
+                          </span>
+                        </label>
+                      </th>
+                      <th class="col-title" scope="col">采购审批单</th>
+                      <th class="col-status" scope="col">状态</th>
+                      <th class="col-amount num" scope="col">金额</th>
+                    </tr>
+                  </thead>
+                  <tbody id="craftTbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Floating Bulk Action Dock -->
+              <div class="bulk-dock-layer">
+                <div class="bulk-dock" id="bulkDock" role="region" aria-label="批量操作悬浮坞" aria-hidden="true" inert>
+                  <span class="dock-count">
+                    <span class="dock-num" id="dockCountNum">0</span>
+                    <span>已选</span>
+                  </span>
+                  <span class="dock-sep" aria-hidden="true"></span>
+                  <button class="dock-btn" id="craftApproveBtn" type="button">通过</button>
+                  <button class="dock-btn" id="craftExportBtn" type="button">导出</button>
+                  <button class="dock-btn danger" id="craftArchiveBtn" type="button">归档</button>
+                  <span class="dock-sep" aria-hidden="true"></span>
+                  <button class="dock-btn close" id="craftClearBtn" type="button" title="清空已选 (Esc)" aria-label="清空已选">✕</button>
+                </div>
+
+                <div class="undo-toast" id="undoToast" role="status" aria-live="polite" aria-hidden="true" inert>
+                  <span id="undoText">已归档 2 条工单</span>
+                  <button class="undo-btn" id="undoBtn" type="button">撤回</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              <strong>工艺</strong>：表格零位移（<code>CLS=0</code>），悬浮坞随滚贴底不遮末行；支持 <code>indeterminate</code> 半选、<code>Shift</code> 连选、<code>Esc</code> 清空与非阻塞撤回。
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Telemetry X-Ray -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>勾选瞬间布局位移（CLS 实测）</span>
+              <span class="mono-id">目标 = 0px</span>
+            </div>
+            <div class="meter-row">
+              <span>普通顶栏</span>
+              <div class="meter-track"><div class="meter-fill" id="naiveMeter"></div></div>
+              <span class="meter-val" id="naiveMeterVal">0px</span>
+            </div>
+            <div class="meter-row">
+              <span>悬浮浮坞</span>
+              <div class="meter-track"><div class="meter-fill" id="craftMeter"></div></div>
+              <span class="meter-val" id="craftMeterVal">0px</span>
+            </div>
+          </div>
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>无障碍语义与交互遥测</span>
+              <span class="mono-id">ARIA + Keyboard</span>
+            </div>
+            <pre class="aria-readout" id="ariaReadout">all-checkbox: indeterminate=false, aria-checked="false"
+bulk-dock: visible=false, inert=true | Shift+Click: 就绪</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls" aria-label="交互参数调校台">
+        <div class="controls-top">
+          <div class="seg-wrap">
+            <span class="ctrl-label">对比视角</span>
+            <div class="segmented" role="tablist" aria-label="切换展示视角">
+              <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+              <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-view="both" data-idx="0">双栏对比</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-view="naive" data-idx="1">聚焦痛点</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-view="craft" data-idx="2">聚焦浮坞</button>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <label class="switch-label">
+              <input class="switch-input" id="syncToggle" type="checkbox" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>同步双侧勾选</span>
+            </label>
+            <label class="switch-label">
+              <input class="switch-input" id="xrayToggle" type="checkbox" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>偏移透视标尺</span>
+            </label>
+            <button class="pill-action" id="resetBtn" type="button">重置工单</button>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="durRange">浮坞入场时长</label>
+              <span class="slider-val" id="durVal">240ms</span>
+            </div>
+            <input class="studio-range" id="durRange" type="range" min="120" max="440" step="20" value="240" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="offsetRange">底边悬停距</label>
+              <span class="slider-val" id="offsetVal">12px</span>
+            </div>
+            <input class="studio-range" id="offsetRange" type="range" min="6" max="24" step="2" value="12" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="sr-only" id="liveAnnouncer" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script>
+    (function () {
+      const INITIAL_ROWS = [
+        { id: 'PO-2401', title: '华东云主机扩容', owner: '林致远', status: 'pending', statusText: '待审批', amount: '¥48,600' },
+        { id: 'PO-2402', title: '企业设计系统授权', owner: '周清禾', status: 'review', statusText: '复核中', amount: '¥12,800' },
+        { id: 'PO-2403', title: 'Q4 研发测试机采购', owner: '陈景行', status: 'pending', statusText: '待审批', amount: '¥36,400' },
+        { id: 'PO-2404', title: 'SSL 证书续费包', owner: '许明哲', status: 'done', statusText: '已归档', amount: '¥6,200' },
+        { id: 'PO-2405', title: '数据容灾备份存储', owner: '宋知意', status: 'pending', statusText: '待审批', amount: '¥29,500' },
+        { id: 'PO-2406', title: '会议室音视频升级', owner: '陆沉舟', status: 'review', statusText: '复核中', amount: '¥18,900' }
+      ];
+
+      let rows = INITIAL_ROWS.map((r) => ({ ...r, archived: false }));
+      const naiveSelected = new Set();
+      const craftSelected = new Set();
+      let lastCraftIndex = null;
+      let syncBoth = true;
+      let undoTimer = null;
+      let undoSnapshot = null;
+      let simTimers = [];
+
+      const stage = document.getElementById('stage');
+      const statusReadout = document.getElementById('statusReadout');
+      const liveAnnouncer = document.getElementById('liveAnnouncer');
+
+      const naiveTbody = document.getElementById('naiveTbody');
+      const craftTbody = document.getElementById('craftTbody');
+      const naiveShiftBar = document.getElementById('naiveShiftBar');
+      const naiveCountText = document.getElementById('naiveCountText');
+      const naiveAllWrap = document.getElementById('naiveAllWrap');
+      const naiveAllCb = document.getElementById('naiveAllCb');
+      const naiveClsPill = document.getElementById('naiveClsPill');
+      const naiveSemiPill = document.getElementById('naiveSemiPill');
+      const naiveModal = document.getElementById('naiveModal');
+      const naiveModalDesc = document.getElementById('naiveModalDesc');
+
+      const craftAllWrap = document.getElementById('craftAllWrap');
+      const craftAllCb = document.getElementById('craftAllCb');
+      const craftStatePill = document.getElementById('craftStatePill');
+      const bulkDock = document.getElementById('bulkDock');
+      const dockCountNum = document.getElementById('dockCountNum');
+      const undoToast = document.getElementById('undoToast');
+      const undoText = document.getElementById('undoText');
+
+      const naiveMeter = document.getElementById('naiveMeter');
+      const naiveMeterVal = document.getElementById('naiveMeterVal');
+      const craftMeter = document.getElementById('craftMeter');
+      const craftMeterVal = document.getElementById('craftMeterVal');
+      const ariaReadout = document.getElementById('ariaReadout');
+
+      const durRange = document.getElementById('durRange');
+      const durVal = document.getElementById('durVal');
+      const offsetRange = document.getElementById('offsetRange');
+      const offsetVal = document.getElementById('offsetVal');
+      const syncToggle = document.getElementById('syncToggle');
+      const xrayToggle = document.getElementById('xrayToggle');
+      const segThumb = document.getElementById('segThumb');
+
+      function updateSliderFill(el) {
+        const min = Number(el.min);
+        const max = Number(el.max);
+        const val = Number(el.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        el.style.setProperty('--pct', pct + '%');
+      }
+
+      function announce(msg) {
+        statusReadout.textContent = msg;
+        liveAnnouncer.textContent = msg;
+      }
+
+      function clearSimTimers() {
+        simTimers.forEach((t) => clearTimeout(t));
+        simTimers = [];
+      }
+
+      function hideUndo() {
+        if (undoTimer) clearTimeout(undoTimer);
+        undoTimer = null;
+        undoToast.classList.remove('open');
+        undoToast.setAttribute('aria-hidden', 'true');
+        undoToast.setAttribute('inert', '');
+      }
+
+      function showUndo(message, snapshot) {
+        hideUndo();
+        undoSnapshot = snapshot;
+        undoText.textContent = message;
+        undoToast.classList.add('open');
+        undoToast.setAttribute('aria-hidden', 'false');
+        undoToast.removeAttribute('inert');
+        undoTimer = setTimeout(() => {
+          hideUndo();
+          undoSnapshot = null;
+        }, 5500);
+      }
+
+      function renderRows(side) {
+        const tbody = side === 'naive' ? naiveTbody : craftTbody;
+        const selectedSet = side === 'naive' ? naiveSelected : craftSelected;
+
+        tbody.innerHTML = rows.map((row, idx) => {
+          const isSel = selectedSet.has(row.id);
+          const trClass = [isSel ? 'is-selected' : '', row.archived ? 'is-archived' : ''].filter(Boolean).join(' ');
+          return `
+            <tr class="${trClass}" data-side="${side}" data-id="${row.id}" data-idx="${idx}">
+              <td class="col-check">
+                <label class="cb-wrap" data-state="${isSel ? 'checked' : 'unchecked'}" aria-label="选择 ${row.title}">
+                  <input class="cb-native" type="checkbox" ${isSel ? 'checked' : ''} data-side="${side}" data-id="${row.id}" data-idx="${idx}" />
+                  <span class="cb-box" aria-hidden="true">
+                    <svg class="ic-check" viewBox="0 0 12 12"><polyline points="2.2 6.2 4.8 8.8 9.8 3.4"></polyline></svg>
+                  </span>
+                </label>
+              </td>
+              <td class="col-title">
+                <span class="row-title">${row.title}</span>
+                <span class="row-sub">${row.id} · ${row.owner}</span>
+              </td>
+              <td class="col-status"><span class="status-tag ${row.status}">${row.archived ? '已归档' : row.statusText}</span></td>
+              <td class="col-amount num">${row.amount}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function syncUI() {
+        renderRows('naive');
+        renderRows('craft');
+
+        const total = rows.length;
+        const nCount = naiveSelected.size;
+        const cCount = craftSelected.size;
+
+        // Naive bar (triggers CLS shift!)
+        naiveShiftBar.classList.toggle('open', nCount > 0);
+        naiveCountText.textContent = `已选 ${nCount} 条`;
+        const naiveAll = nCount === total && total > 0;
+        naiveAllCb.checked = naiveAll;
+        naiveAllCb.indeterminate = false; // Flaw: naive ignores indeterminate
+        naiveAllWrap.dataset.state = naiveAll ? 'checked' : 'unchecked';
+
+        const clsShift = nCount > 0 ? 40 : 0;
+        naiveClsPill.textContent = clsShift ? `CLS +${clsShift}px` : 'CLS 0px';
+        naiveClsPill.classList.toggle('hot', clsShift > 0);
+        naiveSemiPill.textContent = nCount > 0 && !naiveAll ? '半选态缺失' : '无半选态';
+        naiveSemiPill.classList.toggle('hot', nCount > 0 && !naiveAll);
+
+        // Craft tri-state + floating dock
+        const craftAll = cCount === total && total > 0;
+        const craftMixed = cCount > 0 && cCount < total;
+        craftAllCb.checked = craftAll;
+        craftAllCb.indeterminate = craftMixed;
+        craftAllCb.setAttribute('aria-checked', craftMixed ? 'mixed' : (craftAll ? 'true' : 'false'));
+        craftAllWrap.dataset.state = craftMixed ? 'mixed' : (craftAll ? 'checked' : 'unchecked');
+
+        craftStatePill.textContent = craftMixed ? '半选 mixed ✓' : (craftAll ? '全选 all ✓' : '三态就绪');
+        craftStatePill.classList.toggle('ok', cCount > 0);
+
+        dockCountNum.textContent = String(cCount);
+        const dockOpen = cCount > 0;
+        bulkDock.classList.toggle('open', dockOpen);
+        bulkDock.setAttribute('aria-hidden', dockOpen ? 'false' : 'true');
+        if (dockOpen) {
+          bulkDock.removeAttribute('inert');
+          hideUndo();
+        } else {
+          bulkDock.setAttribute('inert', '');
+        }
+
+        // Telemetry meters
+        naiveMeter.style.width = clsShift > 0 ? '88%' : '4%';
+        naiveMeter.classList.toggle('hot', clsShift > 0);
+        naiveMeterVal.textContent = clsShift > 0 ? `+${clsShift}px` : '0px';
+        craftMeter.style.width = '4%';
+        craftMeterVal.textContent = '0px';
+
+        ariaReadout.textContent =
+          `all-checkbox: indeterminate=${craftMixed}, aria-checked="${craftMixed ? 'mixed' : (craftAll ? 'true' : 'false')}"\n` +
+          `bulk-dock: visible=${dockOpen}, inert=${!dockOpen} | selected=${cCount}/${total} (Esc 清空)`;
+      }
+
+      function toggleRow(side, id, idx, shiftKey) {
+        clearSimTimers();
+        if (side === 'craft' || syncBoth) {
+          if (shiftKey && lastCraftIndex !== null && lastCraftIndex !== idx) {
+            const start = Math.min(lastCraftIndex, idx);
+            const end = Math.max(lastCraftIndex, idx);
+            const shouldAdd = !craftSelected.has(id);
+            for (let i = start; i <= end; i++) {
+              const targetId = rows[i].id;
+              if (shouldAdd) {
+                craftSelected.add(targetId);
+                if (syncBoth) naiveSelected.add(targetId);
+              } else {
+                craftSelected.delete(targetId);
+                if (syncBoth) naiveSelected.delete(targetId);
+              }
+            }
+            announce(`Shift 区间连选：已选中 ${craftSelected.size} 项（左侧顶栏产生 +40px 挤跳，右侧稳守 0px）`);
+          } else {
+            const targetSet = side === 'naive' ? naiveSelected : craftSelected;
+            const willSelect = !targetSet.has(id);
+            if (willSelect) {
+              targetSet.add(id);
+              if (syncBoth) (side === 'naive' ? craftSelected : naiveSelected).add(id);
+            } else {
+              targetSet.delete(id);
+              if (syncBoth) (side === 'naive' ? craftSelected : naiveSelected).delete(id);
+            }
+            const count = craftSelected.size;
+            announce(count > 0
+              ? `已选中 ${count} 条工单 · 浮坞零位移升起，按 Esc 可快速清空`
+              : '已清空勾选 · 悬浮操作坞平滑收起并启用 inert');
+          }
+          lastCraftIndex = idx;
+        } else {
+          // Naive only without sync
+          if (naiveSelected.has(id)) naiveSelected.delete(id);
+          else naiveSelected.add(id);
+          announce(`普通列表勾选 ${naiveSelected.size} 项（触发顶栏挤跳）`);
+        }
+        syncUI();
+      }
+
+      function handleTableClick(e, side) {
+        const tr = e.target.closest('tr[data-id]');
+        if (!tr) return;
+        const id = tr.dataset.id;
+        const idx = Number(tr.dataset.idx);
+        // Prevent double trigger if clicking label + input
+        if (e.target.tagName === 'LABEL') return;
+        toggleRow(side, id, idx, e.shiftKey);
+      }
+
+      naiveTbody.addEventListener('click', (e) => handleTableClick(e, 'naive'));
+      craftTbody.addEventListener('click', (e) => handleTableClick(e, 'craft'));
+
+      naiveAllCb.addEventListener('change', () => {
+        clearSimTimers();
+        const selectAll = naiveAllCb.checked;
+        naiveSelected.clear();
+        if (syncBoth) craftSelected.clear();
+        if (selectAll) {
+          rows.forEach((r) => {
+            naiveSelected.add(r.id);
+            if (syncBoth) craftSelected.add(r.id);
+          });
+        }
+        announce(selectAll ? `已全选 ${rows.length} 条工单` : '已取消全选');
+        syncUI();
+      });
+
+      craftAllCb.addEventListener('change', () => {
+        clearSimTimers();
+        const selectAll = craftSelected.size < rows.length;
+        craftSelected.clear();
+        if (syncBoth) naiveSelected.clear();
+        if (selectAll) {
+          rows.forEach((r) => {
+            craftSelected.add(r.id);
+            if (syncBoth) naiveSelected.add(r.id);
+          });
+        }
+        announce(selectAll ? `全选 ${rows.length} 条工单（aria-checked="true"）` : '已清空所有勾选');
+        syncUI();
+      });
+
+      // Naive actions
+      document.getElementById('naiveClearBtn').addEventListener('click', () => {
+        naiveSelected.clear();
+        if (syncBoth) craftSelected.clear();
+        syncUI();
+      });
+      document.getElementById('naiveExportBtn').addEventListener('click', () => {
+        announce(`普通做法：已导出 ${naiveSelected.size} 条工单 CSV`);
+      });
+      document.getElementById('naiveArchiveBtn').addEventListener('click', () => {
+        naiveModalDesc.textContent = `即将归档 ${naiveSelected.size} 条工单。此模态窗会强阻塞浏览，且关闭后无撤回通道。`;
+        naiveModal.classList.add('open');
+      });
+      document.getElementById('naiveModalCancel').addEventListener('click', () => {
+        naiveModal.classList.remove('open');
+      });
+      document.getElementById('naiveModalConfirm').addEventListener('click', () => {
+        rows.forEach((r) => { if (naiveSelected.has(r.id)) r.archived = true; });
+        const cnt = naiveSelected.size;
+        naiveSelected.clear();
+        if (syncBoth) craftSelected.clear();
+        naiveModal.classList.remove('open');
+        announce(`普通做法：已通过阻塞弹窗归档 ${cnt} 条工单`);
+        syncUI();
+      });
+
+      // Craft floating dock actions
+      document.getElementById('craftClearBtn').addEventListener('click', () => {
+        craftSelected.clear();
+        if (syncBoth) naiveSelected.clear();
+        announce('已清空所选工单 · 浮坞退场并恢复 inert');
+        syncUI();
+      });
+      document.getElementById('craftApproveBtn').addEventListener('click', () => {
+        const snapshot = rows.map((r) => ({ ...r }));
+        const cnt = craftSelected.size;
+        rows.forEach((r) => {
+          if (craftSelected.has(r.id)) {
+            r.status = 'done';
+            r.statusText = '已通过';
+          }
+        });
+        craftSelected.clear();
+        if (syncBoth) naiveSelected.clear();
+        syncUI();
+        showUndo(`已批量通过 ${cnt} 条工单`, snapshot);
+        announce(`已批量通过 ${cnt} 条工单，可点击浮条撤回`);
+      });
+      document.getElementById('craftExportBtn').addEventListener('click', () => {
+        const cnt = craftSelected.size;
+        announce(`已生成 ${cnt} 条工单导出文件（当前保留勾选状态）`);
+      });
+      document.getElementById('craftArchiveBtn').addEventListener('click', () => {
+        const snapshot = rows.map((r) => ({ ...r }));
+        const cnt = craftSelected.size;
+        rows.forEach((r) => {
+          if (craftSelected.has(r.id)) r.archived = true;
+        });
+        craftSelected.clear();
+        if (syncBoth) naiveSelected.clear();
+        syncUI();
+        showUndo(`已归档 ${cnt} 条工单`, snapshot);
+        announce(`已无阻塞归档 ${cnt} 条工单，5 秒内可一键撤回`);
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        if (!undoSnapshot) return;
+        rows = undoSnapshot;
+        undoSnapshot = null;
+        hideUndo();
+        announce('已撤回上一笔批量操作，工单状态完整恢复');
+        syncUI();
+      });
+
+      // Keyboard Esc clears selection
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (naiveModal.classList.contains('open')) {
+            naiveModal.classList.remove('open');
+            return;
+          }
+          if (craftSelected.size > 0 || naiveSelected.size > 0) {
+            craftSelected.clear();
+            naiveSelected.clear();
+            announce('已通过 Esc 快捷键清空全部勾选');
+            syncUI();
+          }
+        }
+      });
+
+      // Simulations
+      document.getElementById('simCheckBtn').addEventListener('click', () => {
+        clearSimTimers();
+        naiveSelected.clear();
+        craftSelected.clear();
+        hideUndo();
+        syncUI();
+        announce('演示开始：依次勾选第 1、3、5 行，留意左侧表格瞬间下沉 40px');
+        const seq = ['PO-2401', 'PO-2403', 'PO-2405'];
+        seq.forEach((id, i) => {
+          simTimers.push(setTimeout(() => {
+            naiveSelected.add(id);
+            craftSelected.add(id);
+            syncUI();
+            if (i === 0) announce('第 1 行勾选：左侧插入顶栏导致 CLS +40px，右侧浮坞平滑升起且 CLS = 0');
+            if (i === seq.length - 1) announce('演示完成：已选 3 项，右侧表头进入 indeterminate 半选态');
+          }, 420 * (i + 1)));
+        });
+      });
+
+      document.getElementById('simShiftBtn').addEventListener('click', () => {
+        clearSimTimers();
+        naiveSelected.clear();
+        craftSelected.clear();
+        hideUndo();
+        syncUI();
+        announce('演示 Shift 区间连选：先点第 1 行，再 Shift+点击第 4 行');
+        simTimers.push(setTimeout(() => {
+          craftSelected.add('PO-2401');
+          naiveSelected.add('PO-2401');
+          lastCraftIndex = 0;
+          syncUI();
+        }, 380));
+        simTimers.push(setTimeout(() => {
+          ['PO-2401', 'PO-2402', 'PO-2403', 'PO-2404'].forEach((id) => {
+            craftSelected.add(id);
+            if (syncBoth) naiveSelected.add(id);
+          });
+          lastCraftIndex = 3;
+          syncUI();
+          announce('Shift+Click 瞬间连选 4 条工单，计数采用 tabular-nums 稳稳更新');
+        }, 1050));
+      });
+
+      // Segmented view switcher
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          stage.dataset.view = btn.dataset.view;
+          segThumb.style.transform = `translateX(${idx * 100}%)`;
+          document.querySelectorAll('.seg-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      syncToggle.addEventListener('change', () => {
+        syncBoth = syncToggle.checked;
+      });
+      xrayToggle.addEventListener('change', () => {
+        stage.dataset.xray = String(xrayToggle.checked);
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        clearSimTimers();
+        hideUndo();
+        rows = INITIAL_ROWS.map((r) => ({ ...r, archived: false }));
+        naiveSelected.clear();
+        craftSelected.clear();
+        lastCraftIndex = null;
+        naiveModal.classList.remove('open');
+        announce('已重置全部工单与勾选状态');
+        syncUI();
+      });
+
+      durRange.addEventListener('input', () => {
+        const v = durRange.value;
+        durVal.textContent = v + 'ms';
+        document.documentElement.style.setProperty('--dock-dur', v + 'ms');
+        updateSliderFill(durRange);
+      });
+
+      offsetRange.addEventListener('input', () => {
+        const v = offsetRange.value;
+        offsetVal.textContent = v + 'px';
+        document.documentElement.style.setProperty('--dock-offset', v + 'px');
+        updateSliderFill(offsetRange);
+      });
+
+      updateSliderFill(durRange);
+      updateSliderFill(offsetRange);
+
+      // Default pre-selection so initial render & ?thumb=1 immediately reveal the contrast
+      ['PO-2401', 'PO-2403', 'PO-2405'].forEach((id) => {
+        naiveSelected.add(id);
+        craftSelected.add(id);
+      });
+      lastCraftIndex = 4;
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
