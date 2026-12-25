@@ -346,6 +346,29 @@
       "tags": ["allow-discrete", "overlay", "Popover 动效"],
       "demoPath": "issues/015-starting-style-transitions/demo.html",
       "docPath": "issues/015-starting-style-transitions/README.md"
+    },
+    {
+      "id": "016",
+      "date": "2026-12-26",
+      "title": "滚动吸附卡轨",
+      "term": "scroll-snap-type",
+      "category": "布局与结构",
+      "summary": "用原生滚动吸附与边缘留白，让横滑卡轨精准对齐、半露预告不裁切。",
+      "principle": "齐整卡轨 = `scroll-snap` 吸附 + `scroll-padding` 留白 + 半露预告卡；切忌自由停靠截半卡，或满宽藏掉横滑线索。",
+      "notes": {
+        "ui": "每张卡精准落位并半露下张；`scroll-padding` 齐平页边距；右露 `20%` 预告卡提示可横滑",
+        "ux": "松手顺滑吸合告别半张裁切；设 `snap-stop` 防快滑跳过关键卡；锁横滑边界防误触浏览器后退",
+        "dx": "纯 CSS 吸附零手写物理惯性；父设 `x mandatory` 配内留白；子设 `snap-align: start`",
+        "ax": "鼠标键盘触控全端友好可控；补左右翻页钮与 `tabindex=\"0\"`；减弱动效关 `scroll-behavior`"
+      },
+      "usage": {
+        "good": "商品推荐卡轨、新手引导步骤卡、数据指标横滑带、媒体画廊轮播",
+        "avoid": "长文本阅读段落、多列财务宽表格、超宽异形大卡片、强随机自由画布"
+      },
+      "promptRecipe": "请将该横滑卡轨改用 CSS 滚动吸附：① 容器设 overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:16px; overscroll-behavior-x:contain; 卡宽 76% 露 ~20% 下张预告；② 卡片设 scroll-snap-align:start; scroll-snap-stop:always 防跳卡；③ 补左右钮、tabindex=\"0\" 与指示点，减弱动效关 smooth。",
+      "tags": ["Scroll Snap", "Peek Card", "横滑卡轨"],
+      "demoPath": "issues/016-scroll-snap-rail/demo.html",
+      "docPath": "issues/016-scroll-snap-rail/README.md"
     }
   ]
 }
