@@ -323,6 +323,29 @@
       "tags": ["indeterminate", "Shift 连选", "零布局偏移"],
       "demoPath": "issues/014-bulk-action-bar/demo.html",
       "docPath": "issues/014-bulk-action-bar/README.md"
+    },
+    {
+      "id": "015",
+      "date": "2026-12-25",
+      "title": "离散态入出过渡",
+      "term": "@starting-style",
+      "category": "微交互与动效",
+      "summary": "用起始态与离散过渡，让隐现浮层告别生硬闪现，零脚本丝滑入出。",
+      "principle": "丝滑入出 = `@starting-style` 起帧 + `allow-discrete` 延隐 + `overlay` 守顶层；切忌写 `setTimeout` 凑退场致竞态闪烁。",
+      "notes": {
+        "ui": "浮层显隐拥有自然呼吸起落；入场微移配 `0.95` 轻缩放；退场柔化收拢透明度，告别生硬瞬灭",
+        "ux": "消除弹窗闪现带来的视觉惊吓；快速连点支持半途折返无状态卡死；退场节奏略快于入场，操作干脆利落",
+        "dx": "纯 CSS 接管隐现零定时器；`@starting-style` 定首帧；`allow-discrete` 延后隐藏",
+        "ax": "渐进增强保可读并尊重减弱动效；旧核回退即时显隐，关键内容永不丢失；减弱动效关位移缩放，保留焦点归还"
+      },
+      "usage": {
+        "good": "原生弹窗入出场、下拉操作气泡、侧边详情抽屉、轻量全局通知条",
+        "avoid": "高频瞬时工具提示、超大面积全屏旋转、长列表批量显隐、需同步测高动画"
+      },
+      "promptRecipe": "请为该弹窗/浮层实现纯 CSS 离散态入出过渡（禁 setTimeout 凑退场）：① 隐态设 display:none; opacity:0; transform:translateY(12px) scale(0.95); ② 过渡加 opacity/transform 与 display/overlay 的 allow-discrete（入 280ms，出 200ms）；③ 显态内配 @starting-style 写起帧；④ 减弱动效关过渡，Esc 归还焦点，旧核自然直显。",
+      "tags": ["allow-discrete", "overlay", "Popover 动效"],
+      "demoPath": "issues/015-starting-style-transitions/demo.html",
+      "docPath": "issues/015-starting-style-transitions/README.md"
     }
   ]
 }

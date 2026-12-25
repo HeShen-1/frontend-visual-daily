@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>015 · 离散态入出过渡 @starting-style · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #5c5f6a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --accent-ring: rgba(79, 70, 229, 0.22);
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #dc2626;
+      --naive-bg: #fef2f2;
+
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #059669;
+      --craft-bg: #ecfdf5;
+
+      --float-shadow: 0 0 0 1px rgba(15, 23, 42, 0.07), 0 6px 14px -4px rgba(15, 23, 42, 0.1), 0 20px 38px -14px rgba(15, 23, 42, 0.18);
+      --ghost-border: rgba(79, 70, 229, 0.34);
+      --ghost-bg: rgba(79, 70, 229, 0.05);
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --enter-dur: 280ms;
+      --exit-dur: 200ms;
+      --enter-y: 12px;
+      --enter-scale: 0.95;
+      --enter-blur: 3px;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a2b3;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-ink: #c7d2fe;
+      --accent-ring: rgba(129, 140, 248, 0.28);
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --naive-bg: rgba(239, 68, 68, 0.12);
+
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --craft-bg: rgba(16, 185, 129, 0.12);
+
+      --float-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 14px 34px -8px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --ghost-border: rgba(129, 140, 248, 0.42);
+      --ghost-bg: rgba(129, 140, 248, 0.08);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.32);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--craft-stroke);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 130ms ease, opacity 130ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.96); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .ghost-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .ghost-btn:hover { border-color: var(--keycap-line); background: var(--surface-hover); }
+    .ghost-btn:active { transform: scale(0.96); }
+    .ghost-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stage[data-view="naive"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="naive"] .pane-craft { display: none; }
+    .stage[data-view="craft"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="craft"] .pane-naive { display: none; }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .mode-badge.naive { background: var(--naive-badge-bg); color: var(--naive-badge-ink); }
+    .mode-badge.craft { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+
+    .pane-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .pane-metric.bad { color: var(--naive-badge-ink); background: var(--naive-bg); border-color: rgba(220, 38, 38, 0.22); }
+    .pane-metric.good { color: var(--craft-badge-ink); background: var(--craft-bg); border-color: rgba(5, 150, 105, 0.24); }
+
+    /* Mock App Viewport */
+    .viewport {
+      position: relative;
+      height: 292px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline-soft);
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .app-doc {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 0;
+    }
+    .app-doc-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .app-doc-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trigger-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 130ms ease, border-color 130ms ease, color 130ms ease;
+    }
+    .trigger-btn:hover { background: var(--surface-hover); border-color: var(--keycap-line); }
+    .trigger-btn[aria-expanded="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .trigger-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .canvas-body {
+      position: relative;
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Subtle placeholder skeleton lines in background */
+    .bg-line {
+      height: 10px;
+      border-radius: 5px;
+      background: var(--hairline);
+      opacity: 0.55;
+    }
+    .bg-line.w-60 { width: 58%; }
+    .bg-line.w-85 { width: 84%; }
+    .bg-line.w-45 { width: 42%; }
+    .bg-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .bg-card {
+      height: 76px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-soft);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bg-chip {
+      width: 48px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+    }
+
+    /* Origin Ghost Marker for Craft Popover (subtle trajectory cue) */
+    .origin-ghost {
+      position: absolute;
+      border-radius: 12px;
+      border: 1.5px dashed var(--ghost-border);
+      background: var(--ghost-bg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+      z-index: 3;
+    }
+    .stage[data-xray="true"] .pane-craft .origin-ghost.show-hint,
+    body.thumb .pane-craft .origin-ghost.show-hint {
+      opacity: 1;
+    }
+
+    /* Backdrop scrim for Dialog carrier */
+    .dialog-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .dialog-scrim.naive-scrim {
+      display: none;
+      background: rgba(15, 23, 42, 0.36);
+    }
+    .dialog-scrim.naive-scrim.is-open {
+      display: block;
+      pointer-events: auto;
+    }
+    .dialog-scrim.craft-scrim {
+      display: none;
+      opacity: 0;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      transition:
+        opacity var(--exit-dur) ease,
+        display var(--exit-dur) allow-discrete;
+    }
+    .dialog-scrim.craft-scrim.is-open {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      transition:
+        opacity var(--enter-dur) ease,
+        display var(--enter-dur) allow-discrete;
+    }
+    @starting-style {
+      .dialog-scrim.craft-scrim.is-open {
+        opacity: 0;
+      }
+    }
+
+    /* ============================================================
+       FLOATING LAYER: NAIVE vs CRAFTED (@starting-style + allow-discrete)
+       ============================================================ */
+    .float-layer {
+      position: absolute;
+      z-index: 6;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      box-shadow: var(--float-shadow);
+      color: var(--ink);
+    }
+
+    /* Carrier placements */
+    .viewport[data-carrier="popover"] .float-layer {
+      top: 52px;
+      right: 12px;
+      width: min(268px, calc(100% - 24px));
+      transform-origin: top right;
+    }
+    .viewport[data-carrier="popover"] .origin-ghost {
+      top: calc(52px + var(--enter-y));
+      right: 12px;
+      width: min(268px, calc(100% - 24px));
+      height: 186px;
+      transform: scale(var(--enter-scale));
+      transform-origin: top right;
+    }
+
+    .viewport[data-carrier="dialog"] .float-layer {
+      top: 50%;
+      left: 50%;
+      width: min(276px, calc(100% - 28px));
+      transform-origin: center center;
+    }
+    .viewport[data-carrier="dialog"] .origin-ghost {
+      top: calc(50% + var(--enter-y));
+      left: 50%;
+      width: min(276px, calc(100% - 28px));
+      height: 186px;
+      transform: translate(-50%, -50%) scale(var(--enter-scale));
+    }
+
+    .viewport[data-carrier="toast"] .float-layer {
+      bottom: 14px;
+      left: 50%;
+      width: min(304px, calc(100% - 24px));
+      transform-origin: bottom center;
+    }
+    .viewport[data-carrier="toast"] .origin-ghost {
+      bottom: calc(14px - var(--enter-y));
+      left: 50%;
+      width: min(304px, calc(100% - 24px));
+      height: 68px;
+      transform: translateX(-50%) scale(var(--enter-scale));
+    }
+
+    /* NAIVE: transition is declared, but display: none -> block kills interpolation! */
+    .naive-float {
+      display: none;
+      opacity: 0;
+      transition: opacity var(--enter-dur) ease, transform var(--enter-dur) cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .viewport[data-carrier="popover"] .naive-float {
+      transform: translate3d(0, var(--enter-y), 0) scale(var(--enter-scale));
+    }
+    .viewport[data-carrier="dialog"] .naive-float {
+      transform: translate3d(-50%, calc(-50% + var(--enter-y)), 0) scale(var(--enter-scale));
+    }
+    .viewport[data-carrier="toast"] .naive-float {
+      transform: translate3d(-50%, var(--enter-y), 0) scale(var(--enter-scale));
+    }
+
+    .naive-float.is-open {
+      display: block;
+      opacity: 1;
+    }
+    .viewport[data-carrier="popover"] .naive-float.is-open {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .viewport[data-carrier="dialog"] .naive-float.is-open {
+      transform: translate3d(-50%, -50%, 0) scale(1);
+    }
+    .viewport[data-carrier="toast"] .naive-float.is-open {
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    /* CRAFTED: Authentic @starting-style + transition-behavior: allow-discrete */
+    .craft-float {
+      display: none;
+      opacity: 0;
+      filter: blur(var(--enter-blur));
+      transition:
+        opacity var(--exit-dur) ease,
+        transform var(--exit-dur) cubic-bezier(0.4, 0, 1, 1),
+        filter var(--exit-dur) ease,
+        display var(--exit-dur) allow-discrete,
+        overlay var(--exit-dur) allow-discrete;
+    }
+    .viewport[data-carrier="popover"] .craft-float {
+      transform: translate3d(0, var(--enter-y), 0) scale(var(--enter-scale));
+    }
+    .viewport[data-carrier="dialog"] .craft-float {
+      transform: translate3d(-50%, calc(-50% + var(--enter-y)), 0) scale(var(--enter-scale));
+    }
+    .viewport[data-carrier="toast"] .craft-float {
+      transform: translate3d(-50%, var(--enter-y), 0) scale(var(--enter-scale));
+    }
+
+    .craft-float.is-open {
+      display: block;
+      opacity: 1;
+      filter: blur(0px);
+      transition:
+        opacity var(--enter-dur) ease,
+        transform var(--enter-dur) cubic-bezier(0.22, 1, 0.36, 1),
+        filter var(--enter-dur) ease,
+        display var(--enter-dur) allow-discrete,
+        overlay var(--enter-dur) allow-discrete;
+    }
+    .viewport[data-carrier="popover"] .craft-float.is-open {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .viewport[data-carrier="dialog"] .craft-float.is-open {
+      transform: translate3d(-50%, -50%, 0) scale(1);
+    }
+    .viewport[data-carrier="toast"] .craft-float.is-open {
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    @starting-style {
+      .viewport[data-carrier="popover"] .craft-float.is-open {
+        opacity: 0;
+        filter: blur(var(--enter-blur));
+        transform: translate3d(0, var(--enter-y), 0) scale(var(--enter-scale));
+      }
+      .viewport[data-carrier="dialog"] .craft-float.is-open {
+        opacity: 0;
+        filter: blur(var(--enter-blur));
+        transform: translate3d(-50%, calc(-50% + var(--enter-y)), 0) scale(var(--enter-scale));
+      }
+      .viewport[data-carrier="toast"] .craft-float.is-open {
+        opacity: 0;
+        filter: blur(var(--enter-blur));
+        transform: translate3d(-50%, var(--enter-y), 0) scale(var(--enter-scale));
+      }
+    }
+
+    /* Inner Float Card Content */
+    .float-body {
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .float-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .float-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .float-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+    }
+    .float-tag.bad { background: var(--naive-badge-bg); color: var(--naive-badge-ink); }
+    .float-tag.good { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+
+    .float-close {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .float-close:hover { background: var(--surface-hover); color: var(--ink); }
+    .float-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .float-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      font-size: 11.5px;
+    }
+    .float-user {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .avatar.a1 { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+    .avatar.a2 { background: linear-gradient(135deg, #059669, #34d399); }
+    .role-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .float-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 2px;
+    }
+    .float-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+    .float-cta {
+      appearance: none;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      cursor: pointer;
+    }
+    .float-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Toast compact layout */
+    .viewport[data-carrier="toast"] .float-row,
+    .viewport[data-carrier="toast"] .float-foot { display: none; }
+    .toast-inline {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .viewport[data-carrier="toast"] .float-head { display: none; }
+    .viewport[data-carrier="toast"] .toast-inline { display: flex; }
+    .toast-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .toast-dot.bad { background: var(--naive-stroke); }
+    .toast-dot.good { background: var(--craft-stroke); }
+    .toast-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Phase strip inside viewport bottom */
+    .phase-strip {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-soft);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .viewport[data-carrier="toast"] .phase-strip {
+      top: 52px;
+      bottom: auto;
+    }
+
+    .flaw-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 9px;
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
+
+    /* X-Ray Diagnostic Panel */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .xray-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .xray-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 78px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+    .timeline-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+      position: relative;
+    }
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--craft-stroke);
+    }
+    .timeline-fill.naive-fill {
+      background: var(--naive-stroke);
+      transition: none;
+    }
+    .timeline-fill.craft-fill {
+      background: linear-gradient(90deg, var(--accent), var(--craft-stroke));
+      transition: width var(--enter-dur) cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .timeline-fill.craft-fill.exiting {
+      transition: width var(--exit-dur) cubic-bezier(0.4, 0, 1, 1);
+    }
+    .timeline-val {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .css-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+      isolation: isolate;
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 62px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 14px 16px;
+      justify-content: center;
+    }
+    body.thumb .pane { padding: 11px; gap: 8px; }
+    body.thumb .viewport { height: 296px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-panel { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#015 · 2026-12-25</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span>微交互与动效</span>
+        </div>
+        <h1>离散态入出过渡（@starting-style）</h1>
+        <p class="sub">对比「<code>display: none</code> 切换导致 <code>transition</code> 失效硬切闪现」与「<code>@starting-style</code> 入场起帧 + <code>allow-discrete</code> 延迟隐藏，零定时器丝滑入出场」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-view="both" data-xray="true" aria-label="display 硬切与 @starting-style 离散态入出过渡对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="statusText">当前：浮层已展开 · 点击「同步切换」直观对比入出差异</span>
+          </span>
+          <div class="toolbar-actions">
+            <button type="button" class="play-btn" id="toggleBothBtn">⚡ 同步切换显隐</button>
+            <button type="button" class="ghost-btn" id="rapidTestBtn">🔁 连点中断测试</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- NAIVE PANE -->
+          <div class="pane pane-naive">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge naive">普通做法</span>
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--ink);">display 硬切闪现</span>
+              </div>
+              <span class="pane-metric bad" id="naiveMetric">0ms 瞬切 · 退场瞬灭</span>
+            </div>
+
+            <div class="viewport" id="naiveViewport" data-carrier="popover">
+              <div class="app-bar">
+                <span class="app-doc">
+                  <span class="app-doc-icon" aria-hidden="true">Q4</span>
+                  <span class="app-doc-name">视觉评审方案 · v2.4</span>
+                </span>
+                <button type="button" class="trigger-btn" id="naiveTrigger" aria-expanded="true" aria-controls="naiveFloat">
+                  <span class="btn-label">关闭浮层</span>
+                </button>
+              </div>
+              <div class="canvas-body">
+                <div class="bg-line w-60"></div>
+                <div class="bg-line w-85"></div>
+                <div class="bg-line w-45"></div>
+                <div class="bg-cards">
+                  <div class="bg-card"><div class="bg-chip"></div><div class="bg-line w-85"></div><div class="bg-line w-60"></div></div>
+                  <div class="bg-card"><div class="bg-chip"></div><div class="bg-line w-85"></div><div class="bg-line w-45"></div></div>
+                </div>
+              </div>
+
+              <div class="dialog-scrim naive-scrim" id="naiveScrim" aria-hidden="true"></div>
+
+              <div class="float-layer naive-float is-open" id="naiveFloat" role="region" aria-label="普通硬切浮层">
+                <div class="float-body">
+                  <div class="float-head">
+                    <span class="float-title">协作成员权限 <span class="float-tag bad">0ms 硬切</span></span>
+                    <button type="button" class="float-close" data-close="naive" aria-label="关闭普通浮层">✕</button>
+                  </div>
+                  <div class="toast-inline">
+                    <div class="toast-left">
+                      <span class="toast-dot bad" aria-hidden="true"></span>
+                      <div>
+                        <div>链接已复制</div>
+                        <div class="toast-sub">display: none 切换导致生硬闪现</div>
+                      </div>
+                    </div>
+                    <button type="button" class="float-close" data-close="naive" aria-label="关闭普通通知">✕</button>
+                  </div>
+                  <div class="float-row">
+                    <span class="float-user"><span class="avatar a1">林</span><span>林夏 · 设计负责</span></span>
+                    <span class="role-pill">可编辑</span>
+                  </div>
+                  <div class="float-row">
+                    <span class="float-user"><span class="avatar a2">陈</span><span>陈默 · 前端架构</span></span>
+                    <span class="role-pill">可评论</span>
+                  </div>
+                  <div class="float-foot">
+                    <span class="float-meta">display: none ⇄ block</span>
+                    <button type="button" class="float-cta" data-close="naive">完成</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="phase-strip" id="naivePhase">状态: display: block (无起帧)</div>
+            </div>
+
+            <div class="flaw-note">
+              痛点：即使写了 <code>transition</code>，从 <code>display: none</code> 切换时元素尚无上一帧样式，浏览器直接 <strong>0ms 瞬切</strong>；关闭时又立刻脱离渲染树导致退场动画丢失。
+            </div>
+          </div>
+
+          <!-- CRAFTED PANE -->
+          <div class="pane pane-craft">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge craft">优化做法</span>
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--ink);">@starting-style 丝滑入出</span>
+              </div>
+              <span class="pane-metric good" id="craftMetric">280ms 入 · 200ms 出</span>
+            </div>
+
+            <div class="viewport" id="craftViewport" data-carrier="popover">
+              <div class="app-bar">
+                <span class="app-doc">
+                  <span class="app-doc-icon" aria-hidden="true">Q4</span>
+                  <span class="app-doc-name">视觉评审方案 · v2.4</span>
+                </span>
+                <button type="button" class="trigger-btn" id="craftTrigger" aria-expanded="true" aria-controls="craftFloat">
+                  <span class="btn-label">关闭浮层</span>
+                </button>
+              </div>
+              <div class="canvas-body">
+                <div class="bg-line w-60"></div>
+                <div class="bg-line w-85"></div>
+                <div class="bg-line w-45"></div>
+                <div class="bg-cards">
+                  <div class="bg-card"><div class="bg-chip"></div><div class="bg-line w-85"></div><div class="bg-line w-60"></div></div>
+                  <div class="bg-card"><div class="bg-chip"></div><div class="bg-line w-85"></div><div class="bg-line w-45"></div></div>
+                </div>
+              </div>
+
+              <div class="origin-ghost show-hint" id="originGhost" aria-hidden="true"></div>
+              <div class="dialog-scrim craft-scrim" id="craftScrim" aria-hidden="true"></div>
+
+              <div class="float-layer craft-float is-open" id="craftFloat" role="region" aria-label="离散态丝滑入出浮层">
+                <div class="float-body">
+                  <div class="float-head">
+                    <span class="float-title">协作成员权限 <span class="float-tag good">allow-discrete</span></span>
+                    <button type="button" class="float-close" data-close="craft" aria-label="关闭优化浮层">✕</button>
+                  </div>
+                  <div class="toast-inline">
+                    <div class="toast-left">
+                      <span class="toast-dot good" aria-hidden="true"></span>
+                      <div>
+                        <div>链接已复制</div>
+                        <div class="toast-sub">@starting-style 起帧 · 退场延后隐藏</div>
+                      </div>
+                    </div>
+                    <button type="button" class="float-close" data-close="craft" aria-label="关闭优化通知">✕</button>
+                  </div>
+                  <div class="float-row">
+                    <span class="float-user"><span class="avatar a1">林</span><span>林夏 · 设计负责</span></span>
+                    <span class="role-pill">可编辑</span>
+                  </div>
+                  <div class="float-row">
+                    <span class="float-user"><span class="avatar a2">陈</span><span>陈默 · 前端架构</span></span>
+                    <span class="role-pill">可评论</span>
+                  </div>
+                  <div class="float-foot">
+                    <span class="float-meta">JS timers: 0 · pure CSS</span>
+                    <button type="button" class="float-cta" data-close="craft">完成</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="phase-strip" id="craftPhase">状态: open (起帧虚线已透视)</div>
+            </div>
+
+            <div class="flaw-note">
+              优化：<code>@starting-style</code> 为首帧提供起跳样式，<code>allow-discrete</code> 将 <code>display: none</code> 延迟到退场结束；退场略快于入场（×0.72），快速连点可半途丝滑折返。
+            </div>
+          </div>
+        </div>
+
+        <!-- X-Ray Lifecycle Diagnostic Panel -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>生命周期补间透视（X-Ray）</span>
+              <span class="mono-id" id="supportBadge">检测中...</span>
+            </div>
+            <div class="timeline-row">
+              <span>普通硬切</span>
+              <div class="timeline-bar"><div class="timeline-fill naive-fill" id="naiveFill" style="width: 100%;"></div></div>
+              <span class="timeline-val" id="naiveBarVal">100% 瞬切</span>
+            </div>
+            <div class="timeline-row">
+              <span>离散过渡</span>
+              <div class="timeline-bar"><div class="timeline-fill craft-fill" id="craftFill" style="width: 100%;"></div></div>
+              <span class="timeline-val" id="craftBarVal">平滑 100%</span>
+            </div>
+          </div>
+          <pre class="css-readout" id="cssReadout"></pre>
+        </div>
+
+        <div class="sr-only" aria-live="polite" id="liveRegion"></div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls" aria-label="交互参数与模式控制栏">
+        <div class="controls-top">
+          <div class="seg-wrap">
+            <span class="ctrl-label">视图</span>
+            <div class="segmented" role="tablist" aria-label="对比视图切换">
+              <div class="seg-thumb" id="viewThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="view" data-val="both" data-idx="0">并排对比</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-val="naive" data-idx="1">仅普通</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-val="craft" data-idx="2">仅优化</button>
+            </div>
+
+            <span class="ctrl-label" style="margin-left: 4px;">载体</span>
+            <div class="segmented" role="tablist" aria-label="浮层载体切换">
+              <div class="seg-thumb" id="carrierThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="carrier" data-val="popover" data-idx="0">气泡菜单</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="carrier" data-val="dialog" data-idx="1">居中弹窗</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="carrier" data-val="toast" data-idx="2">悬浮通知</button>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="syncToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>双侧联动</span>
+            </label>
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="autoToggle" />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>循环演示</span>
+            </label>
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="xrayToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>透视面板</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="durRange">入场时长（退场自动 ×0.72）</label>
+              <span class="slider-val" id="durVal">280ms</span>
+            </div>
+            <input type="range" class="studio-range" id="durRange" min="140" max="560" step="20" value="280" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="offsetRange">起始位移（translateY）</label>
+              <span class="slider-val" id="offsetVal">12px</span>
+            </div>
+            <input type="range" class="studio-range" id="offsetRange" min="0" max="28" step="2" value="12" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="scaleRange">起始缩放（scale）</label>
+              <span class="slider-val" id="scaleVal">0.95</span>
+            </div>
+            <input type="range" class="studio-range" id="scaleRange" min="86" max="100" step="1" value="95" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const statusText = document.getElementById('statusText');
+      const liveRegion = document.getElementById('liveRegion');
+      const supportBadge = document.getElementById('supportBadge');
+      const cssReadout = document.getElementById('cssReadout');
+
+      const naiveViewport = document.getElementById('naiveViewport');
+      const craftViewport = document.getElementById('craftViewport');
+      const naiveFloat = document.getElementById('naiveFloat');
+      const craftFloat = document.getElementById('craftFloat');
+      const naiveScrim = document.getElementById('naiveScrim');
+      const craftScrim = document.getElementById('craftScrim');
+      const naiveTrigger = document.getElementById('naiveTrigger');
+      const craftTrigger = document.getElementById('craftTrigger');
+      const naivePhase = document.getElementById('naivePhase');
+      const craftPhase = document.getElementById('craftPhase');
+      const naiveFill = document.getElementById('naiveFill');
+      const craftFill = document.getElementById('craftFill');
+      const naiveBarVal = document.getElementById('naiveBarVal');
+      const craftBarVal = document.getElementById('craftBarVal');
+      const craftMetric = document.getElementById('craftMetric');
+
+      const toggleBothBtn = document.getElementById('toggleBothBtn');
+      const rapidTestBtn = document.getElementById('rapidTestBtn');
+      const syncToggle = document.getElementById('syncToggle');
+      const autoToggle = document.getElementById('autoToggle');
+      const xrayToggle = document.getElementById('xrayToggle');
+
+      const durRange = document.getElementById('durRange');
+      const offsetRange = document.getElementById('offsetRange');
+      const scaleRange = document.getElementById('scaleRange');
+      const durVal = document.getElementById('durVal');
+      const offsetVal = document.getElementById('offsetVal');
+      const scaleVal = document.getElementById('scaleVal');
+
+      const viewThumb = document.getElementById('viewThumb');
+      const carrierThumb = document.getElementById('carrierThumb');
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const supportsDiscrete = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('transition-behavior', 'allow-discrete');
+      supportBadge.textContent = supportsDiscrete ? '原生 allow-discrete ✓' : '降级直显模式';
+
+      let naiveOpen = true;
+      let craftOpen = true;
+      let carrier = 'popover';
+      let syncBoth = true;
+      let autoTimer = null;
+      let rapidTimers = [];
+      let craftPhaseTimer = null;
+
+      let enterDur = 280;
+      let exitDur = 200;
+      let enterY = 12;
+      let enterScale = 0.95;
+
+      function announce(msg) {
+        statusText.textContent = msg;
+        liveRegion.textContent = '';
+        requestAnimationFrame(() => { liveRegion.textContent = msg; });
+      }
+
+      function updateSliderFill(el) {
+        const min = Number(el.min);
+        const max = Number(el.max);
+        const val = Number(el.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        el.style.setProperty('--pct', pct + '%');
+      }
+
+      function updateCssReadout() {
+        cssReadout.textContent =
+`.popover {
+  display: none; opacity: 0;
+  transition: opacity ${exitDur}ms ease, transform ${exitDur}ms ease,
+    display ${exitDur}ms allow-discrete, overlay ${exitDur}ms allow-discrete;
+}
+.popover.is-open { display: block; opacity: 1; transition-duration: ${enterDur}ms; }
+@starting-style {
+  .popover.is-open { opacity: 0; transform: translateY(${enterY}px) scale(${enterScale.toFixed(2)}); }
+}`;
+      }
+
+      function setNaive(open, focusBack) {
+        naiveOpen = open;
+        naiveFloat.classList.toggle('is-open', open);
+        naiveScrim.classList.toggle('is-open', open && carrier === 'dialog');
+        naiveTrigger.setAttribute('aria-expanded', String(open));
+        naiveTrigger.querySelector('.btn-label').textContent = open ? '关闭浮层' : '打开浮层';
+        naivePhase.textContent = open ? '状态: display: block (0ms 瞬切)' : '状态: display: none (退场瞬灭)';
+        naiveFill.style.width = open ? '100%' : '0%';
+        naiveBarVal.textContent = open ? '100% 瞬切' : '0% 瞬灭';
+        if (!open && focusBack) naiveTrigger.focus();
+      }
+
+      function setCraft(open, focusBack) {
+        clearTimeout(craftPhaseTimer);
+        craftOpen = open;
+        craftFloat.classList.toggle('is-open', open);
+        craftScrim.classList.toggle('is-open', open && carrier === 'dialog');
+        craftTrigger.setAttribute('aria-expanded', String(open));
+        craftTrigger.querySelector('.btn-label').textContent = open ? '关闭浮层' : '打开浮层';
+
+        craftFill.classList.toggle('exiting', !open);
+        craftFill.style.width = open ? '100%' : '0%';
+
+        if (open) {
+          craftPhase.textContent = '阶段: @starting-style → open 补间中...';
+          craftBarVal.textContent = `入场 ${enterDur}ms`;
+          craftPhaseTimer = setTimeout(() => {
+            if (craftOpen) {
+              craftPhase.textContent = '状态: display: block (展开稳态)';
+              craftBarVal.textContent = '平滑 100%';
+            }
+          }, prefersReduced ? 0 : enterDur);
+        } else {
+          craftPhase.textContent = `阶段: allow-discrete 保留显示 (${exitDur}ms)...`;
+          craftBarVal.textContent = `退场 ${exitDur}ms`;
+          craftPhaseTimer = setTimeout(() => {
+            if (!craftOpen) {
+              craftPhase.textContent = '状态: display: none (动画后卸载)';
+              craftBarVal.textContent = '0% 完结';
+            }
+          }, prefersReduced ? 0 : exitDur);
+          if (focusBack) craftTrigger.focus();
+        }
+      }
+
+      function clearRapid() {
+        rapidTimers.forEach(clearTimeout);
+        rapidTimers = [];
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        autoToggle.checked = false;
+      }
+
+      naiveTrigger.addEventListener('click', () => {
+        clearRapid();
+        const next = !naiveOpen;
+        setNaive(next, false);
+        if (syncBoth) setCraft(next, false);
+        announce(next ? '已展开：左侧 0ms 硬切，右侧从 @starting-style 丝滑浮出' : '已收起：左侧瞬灭，右侧 allow-discrete 播完再隐藏');
+      });
+
+      craftTrigger.addEventListener('click', () => {
+        clearRapid();
+        const next = !craftOpen;
+        setCraft(next, false);
+        if (syncBoth) setNaive(next, false);
+        announce(next ? '已展开：左侧 0ms 硬切，右侧从 @starting-style 丝滑浮出' : '已收起：左侧瞬灭，右侧 allow-discrete 播完再隐藏');
+      });
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearRapid();
+          const side = btn.dataset.close;
+          if (side === 'naive') {
+            setNaive(false, true);
+            if (syncBoth) setCraft(false, false);
+          } else {
+            setCraft(false, true);
+            if (syncBoth) setNaive(false, false);
+          }
+          announce('已关闭浮层并将焦点归还至触发按钮');
+        });
+      });
+
+      naiveScrim.addEventListener('click', () => {
+        setNaive(false, true);
+        if (syncBoth) setCraft(false, false);
+      });
+      craftScrim.addEventListener('click', () => {
+        setCraft(false, true);
+        if (syncBoth) setNaive(false, false);
+      });
+
+      toggleBothBtn.addEventListener('click', () => {
+        clearRapid();
+        const next = !(craftOpen && naiveOpen);
+        setNaive(next, false);
+        setCraft(next, false);
+        announce(next ? '同步展开：观察右侧从虚线起帧平滑入场' : '同步收起：观察右侧 allow-discrete 延后隐藏');
+      });
+
+      rapidTestBtn.addEventListener('click', () => {
+        clearRapid();
+        stopAuto();
+        announce('连点中断测试：开 → 半途关 → 立刻重开（右侧纯 CSS 平滑折返，零竞态闪烁）');
+        setNaive(false, false);
+        setCraft(false, false);
+        const mid = Math.max(90, Math.round(enterDur * 0.45));
+        rapidTimers.push(setTimeout(() => { setNaive(true, false); setCraft(true, false); }, 240));
+        rapidTimers.push(setTimeout(() => { setNaive(false, false); setCraft(false, false); }, 240 + mid));
+        rapidTimers.push(setTimeout(() => {
+          setNaive(true, false);
+          setCraft(true, false);
+          announce('连点测试完成：右侧无需清理任何定时器，半途直接丝滑折返');
+        }, 240 + mid + Math.max(90, Math.round(exitDur * 0.55))));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && (naiveOpen || craftOpen)) {
+          clearRapid();
+          setNaive(false, false);
+          setCraft(false, true);
+          announce('已通过 Esc 关闭浮层并归还焦点');
+        }
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.group;
+          const idx = Number(btn.dataset.idx);
+          const val = btn.dataset.val;
+          if (group === 'view') {
+            stage.dataset.view = val;
+            viewThumb.style.transform = `translateX(${idx * 100}%)`;
+          } else if (group === 'carrier') {
+            carrier = val;
+            naiveViewport.dataset.carrier = val;
+            craftViewport.dataset.carrier = val;
+            carrierThumb.style.transform = `translateX(${idx * 100}%)`;
+            naiveScrim.classList.toggle('is-open', naiveOpen && carrier === 'dialog');
+            craftScrim.classList.toggle('is-open', craftOpen && carrier === 'dialog');
+            announce(`已切换浮层载体：${btn.textContent}`);
+          }
+          document.querySelectorAll(`.seg-btn[data-group="${group}"]`).forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      syncToggle.addEventListener('change', () => { syncBoth = syncToggle.checked; });
+      xrayToggle.addEventListener('change', () => { stage.dataset.xray = String(xrayToggle.checked); });
+
+      autoToggle.addEventListener('change', () => {
+        clearRapid();
+        if (autoToggle.checked) {
+          if (prefersReduced) {
+            autoToggle.checked = false;
+            announce('已检测到系统开启减弱动效，自动循环演示已跳过');
+            return;
+          }
+          const step = () => {
+            const next = !craftOpen;
+            setNaive(next, false);
+            setCraft(next, false);
+          };
+          step();
+          autoTimer = setInterval(step, 1750);
+          announce('循环演示已开启：每 1.75s 自动切换双侧显隐');
+        } else {
+          stopAuto();
+          announce('循环演示已暂停');
+        }
+      });
+
+      durRange.addEventListener('input', () => {
+        enterDur = Number(durRange.value);
+        exitDur = Math.round(enterDur * 0.72);
+        durVal.textContent = `${enterDur}ms`;
+        craftMetric.textContent = `${enterDur}ms 入 · ${exitDur}ms 出`;
+        document.documentElement.style.setProperty('--enter-dur', `${enterDur}ms`);
+        document.documentElement.style.setProperty('--exit-dur', `${exitDur}ms`);
+        updateSliderFill(durRange);
+        updateCssReadout();
+      });
+
+      offsetRange.addEventListener('input', () => {
+        enterY = Number(offsetRange.value);
+        offsetVal.textContent = `${enterY}px`;
+        document.documentElement.style.setProperty('--enter-y', `${enterY}px`);
+        updateSliderFill(offsetRange);
+        updateCssReadout();
+      });
+
+      scaleRange.addEventListener('input', () => {
+        enterScale = Number(scaleRange.value) / 100;
+        scaleVal.textContent = enterScale.toFixed(2);
+        document.documentElement.style.setProperty('--enter-scale', enterScale.toFixed(2));
+        updateSliderFill(scaleRange);
+        updateCssReadout();
+      });
+
+      [durRange, offsetRange, scaleRange].forEach(updateSliderFill);
+      updateCssReadout();
+    })();
+  </script>
+</body>
+</html>
