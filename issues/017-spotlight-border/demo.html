@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>017 · 聚光微光边框 Spotlight Border · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #5c5f6a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --accent-ring: rgba(79, 70, 229, 0.24);
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #dc2626;
+      --naive-bg: #fef2f2;
+
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #059669;
+      --craft-bg: #ecfdf5;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      /* Spotlight Tokens (Light) */
+      --grid-well: #f1f3f7;
+      --card-surface: #ffffff;
+      --card-base-border: #dcdfe6;
+      --icon-well: #f3f4f8;
+      --glow-radius: 220px;
+      --glow-intensity: 0.85;
+      --rim-width: 1px;
+      --sheen-alpha: 0.06;
+
+      /* Preset: Indigo (Default) */
+      --glow-rgb: 79, 70, 229;
+      --glow-rgb-2: 139, 92, 246;
+      --sheen-rgb: 79, 70, 229;
+      --reticle-color: #4f46e5;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a2b3;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-ink: #c7d2fe;
+      --accent-ring: rgba(129, 140, 248, 0.3);
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --naive-bg: rgba(239, 68, 68, 0.12);
+
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --craft-bg: rgba(16, 185, 129, 0.12);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.32);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+
+      /* Spotlight Tokens (Dark) */
+      --grid-well: #0c0f16;
+      --card-surface: #151923;
+      --card-base-border: rgba(255, 255, 255, 0.09);
+      --icon-well: rgba(255, 255, 255, 0.06);
+      --sheen-alpha: 0.09;
+
+      --glow-rgb: 129, 140, 248;
+      --glow-rgb-2: 192, 132, 252;
+      --sheen-rgb: 129, 140, 248;
+      --reticle-color: #a5b4fc;
+    }
+
+    /* Palette Presets */
+    .stage[data-preset="sketch"] {
+      --glow-rgb: 236, 72, 153;
+      --glow-rgb-2: 245, 158, 11;
+      --sheen-rgb: 245, 158, 11;
+      --reticle-color: #db2777;
+    }
+    [data-theme="dark"] .stage[data-preset="sketch"] {
+      --glow-rgb: 251, 113, 133;
+      --glow-rgb-2: 251, 191, 36;
+      --sheen-rgb: 251, 191, 36;
+      --reticle-color: #fda4af;
+    }
+
+    .stage[data-preset="silver"] {
+      --glow-rgb: 30, 41, 59;
+      --glow-rgb-2: 100, 116, 139;
+      --sheen-rgb: 71, 85, 105;
+      --reticle-color: #334155;
+    }
+    [data-theme="dark"] .stage[data-preset="silver"] {
+      --glow-rgb: 226, 232, 240;
+      --glow-rgb-2: 148, 163, 184;
+      --sheen-rgb: 226, 232, 240;
+      --reticle-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--craft-stroke);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 130ms ease, opacity 130ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.96); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .ghost-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .ghost-btn:hover { border-color: var(--keycap-line); background: var(--surface-hover); }
+    .ghost-btn:active { transform: scale(0.96); }
+    .ghost-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stage[data-view="naive"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="naive"] .pane-craft { display: none; }
+    .stage[data-view="craft"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="craft"] .pane-naive { display: none; }
+    .stage[data-xray="false"] .xray-panel,
+    .stage[data-xray="false"] .beam-reticle { display: none; }
+    .stage[data-sheen="false"] .spot-inner::after { opacity: 0 !important; }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .mode-badge.naive { background: var(--naive-badge-bg); color: var(--naive-badge-ink); }
+    .mode-badge.craft { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+
+    .pane-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pane-metric.bad { color: var(--naive-badge-ink); background: var(--naive-bg); border-color: rgba(220, 38, 38, 0.24); }
+    .pane-metric.good { color: var(--craft-badge-ink); background: var(--craft-bg); border-color: rgba(5, 150, 105, 0.26); }
+
+    /* Bento Showcase Well */
+    .well {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: var(--grid-well);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .mini-bento {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* NAIVE CARD */
+    .naive-card {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--card-base-border);
+      background: var(--card-surface);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 120ms linear;
+      min-width: 0;
+    }
+    /* Deliberate naive anti-pattern: border-width jumps 1px -> 2px causing 1px content shift + flat solid edge */
+    .naive-card:hover,
+    .naive-card.is-lit,
+    .naive-card:focus-visible {
+      border: 2px solid rgba(var(--glow-rgb), 0.85);
+      box-shadow: none;
+    }
+
+    /* CRAFTED SPOTLIGHT SHELL (1px gap technique) */
+    .spot-shell {
+      position: relative;
+      padding: var(--rim-width);
+      border-radius: calc(12px + var(--rim-width));
+      background: var(--card-base-border);
+      overflow: hidden;
+      cursor: pointer;
+      outline: none;
+      min-width: 0;
+      --mx: 50%;
+      --my: 50%;
+      --spot-op: 1;
+    }
+
+    /* Outer radial glow layer visible ONLY through the 1px rim padding */
+    .spot-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--spot-op);
+      background: radial-gradient(
+        var(--glow-radius) circle at var(--mx) var(--my),
+        rgba(var(--glow-rgb), var(--glow-intensity)) 0%,
+        rgba(var(--glow-rgb-2), calc(var(--glow-intensity) * 0.52)) 36%,
+        transparent 74%
+      );
+      transition: opacity 220ms ease;
+    }
+
+    .spot-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      border-radius: 12px;
+      background: var(--card-surface);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    [data-theme="dark"] .spot-inner {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Subtle surface specular sheen inside the card */
+    .spot-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--spot-op);
+      background: radial-gradient(
+        calc(var(--glow-radius) * 1.15) circle at var(--mx) var(--my),
+        rgba(var(--sheen-rgb), var(--sheen-alpha)) 0%,
+        transparent 68%
+      );
+      transition: opacity 220ms ease;
+    }
+
+    /* Keyboard focus accessibility fallback */
+    .spot-shell:focus-visible {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px rgba(var(--glow-rgb), 0.75);
+    }
+    .spot-shell:focus-visible::before {
+      opacity: 1;
+      background: radial-gradient(
+        var(--glow-radius) circle at 50% 0%,
+        rgba(var(--glow-rgb), 0.95) 0%,
+        rgba(var(--glow-rgb-2), 0.45) 45%,
+        transparent 78%
+      );
+    }
+
+    /* Card Content */
+    .c-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .c-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--icon-well);
+      border: 1px solid var(--hairline-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .c-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      position: relative;
+      z-index: 2;
+    }
+
+    .c-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* X-Ray Virtual Light Source Reticle */
+    .beam-reticle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 6;
+      transform: translate3d(var(--rx, 50%), var(--ry, 50%), 0);
+    }
+    .reticle-ring {
+      position: absolute;
+      width: var(--glow-radius);
+      height: var(--glow-radius);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed var(--reticle-color);
+      opacity: 0.42;
+    }
+    .reticle-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--reticle-color);
+      box-shadow: 0 0 0 3px var(--surface), 0 0 12px rgba(var(--glow-rgb), 0.55);
+    }
+    .reticle-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    /* X-Ray Panel */
+    .xray-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      align-items: center;
+    }
+
+    .xray-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .xray-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 84px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .metric-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .metric-fill.naive-fill { background: var(--naive-stroke); }
+    .metric-fill.craft-fill { background: var(--craft-stroke); }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .css-readout {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline-soft);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .segmented.cols-3 .seg-thumb { width: calc((100% - 6px) / 3); }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note,
+    body.thumb .beam-reticle { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 14px 16px;
+      justify-content: center;
+    }
+    body.thumb .pane { padding: 11px; gap: 8px; }
+    body.thumb .well { padding: 10px; }
+    body.thumb .spot-inner,
+    body.thumb .naive-card { padding: 11px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-panel { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spot-shell::before,
+      .spot-inner::after,
+      .naive-card,
+      .seg-thumb,
+      .switch-knob,
+      .metric-fill {
+        transition: none !important;
+      }
+      .beam-reticle { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#017 · 2026-12-27</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span>视觉质感</span>
+        </div>
+        <h1>聚光微光边框（Spotlight Border）</h1>
+        <p class="sub">对比「悬停硬切 <code>border-color / border-width</code> 致内容抖动」与「<code>1px</code> 壳层差 + 指针径向高光 <code>radial-gradient</code> 跨卡缝连光」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-view="both" data-preset="indigo" data-sheen="true" data-xray="true" aria-label="普通边框悬停与聚光微光边框对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="statusText">在卡片上移动指针或点击「自动巡航」，感受跨卡缝的 1px 流动微光</span>
+          </span>
+          <div class="toolbar-actions">
+            <button type="button" class="play-btn" id="orbitBtn">✨ 自动巡航光束</button>
+            <button type="button" class="ghost-btn" id="seamBtn">🎯 定格十字卡缝</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- NAIVE PANE -->
+          <div class="pane pane-naive">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge naive">普通做法</span>
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--ink);">实色硬切 · 改边宽微抖</span>
+              </div>
+              <span class="pane-metric bad" id="naiveMetric">孤立硬切 · 抖动 1px ✗</span>
+            </div>
+
+            <div class="well">
+              <div class="mini-bento" id="naiveGrid" role="group" aria-label="普通实色边框悬停卡片组"></div>
+            </div>
+
+            <div class="flaw-note">
+              痛点：悬停直接改 <code>border: 2px solid</code> 会挤偏卡片内部排版 <strong>1px</strong>；且每张卡孤立全圈亮起，边缘生硬呆板，卡缝间毫无光影呼应。
+            </div>
+          </div>
+
+          <!-- CRAFTED PANE -->
+          <div class="pane pane-craft">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge craft">优化做法</span>
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--ink);">1px 壳层差 · 跨卡连光</span>
+              </div>
+              <span class="pane-metric good" id="craftMetric">4 边连光 · 0px 抖动 ✓</span>
+            </div>
+
+            <div class="well" id="craftWell">
+              <div class="mini-bento" id="craftGrid" role="group" aria-label="聚光微光边框卡片组"></div>
+              <div class="beam-reticle" id="beamReticle" aria-hidden="true">
+                <div class="reticle-ring"></div>
+                <div class="reticle-dot"></div>
+                <span class="reticle-tag" id="reticleTag">x: 196 · y: 108</span>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              优化：外层设 <code>padding: 1px</code> 铺 <code>radial-gradient</code>，内层实底遮罩自然露出 <strong>1px 锐利光缝</strong>；父网格单监听同步全部子卡坐标，实现跨缝连光与零布局抖动。
+            </div>
+          </div>
+        </div>
+
+        <!-- X-Ray Telemetry -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>光学边缘与性能透视（X-Ray）</span>
+              <span class="mono-id" id="coordReadout">--mx: 196px · --my: 108px</span>
+            </div>
+            <div class="metric-row">
+              <span>普通硬切</span>
+              <div class="metric-bar"><div class="metric-fill naive-fill" style="width: 28%;"></div></div>
+              <span class="metric-val" id="naiveStatVal">1 卡孤立</span>
+            </div>
+            <div class="metric-row">
+              <span>微光连缝</span>
+              <div class="metric-bar"><div class="metric-fill craft-fill" id="craftStatFill" style="width: 100%;"></div></div>
+              <span class="metric-val" id="craftStatVal">4 卡共光</span>
+            </div>
+          </div>
+          <pre class="css-readout" id="cssReadout"></pre>
+        </div>
+
+        <div class="sr-only" aria-live="polite" id="liveRegion"></div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls" aria-label="聚光微光边框参数控制栏">
+        <div class="controls-top">
+          <div class="seg-wrap">
+            <span class="ctrl-label">视图</span>
+            <div class="segmented cols-3" role="tablist" aria-label="对比视图切换">
+              <div class="seg-thumb" id="viewThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="view" data-val="both" data-idx="0">并排对比</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-val="naive" data-idx="1">仅普通</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-val="craft" data-idx="2">仅优化</button>
+            </div>
+
+            <span class="ctrl-label" style="margin-left: 4px;">光色</span>
+            <div class="segmented cols-3" role="tablist" aria-label="光色预设切换">
+              <div class="seg-thumb" id="presetThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="preset" data-val="indigo" data-idx="0">极光靛蓝</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="preset" data-val="sketch" data-idx="1">Sketch 暖晕</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="preset" data-val="silver" data-idx="2">冷银金属</button>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="sheenToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>漫反射面光</span>
+            </label>
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="xrayToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>透视光斑</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="radiusRange">光晕半径（影响跨卡连光范围）</label>
+              <span class="slider-val" id="radiusVal">220px</span>
+            </div>
+            <input type="range" class="studio-range" id="radiusRange" min="120" max="340" step="10" value="220" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="intensityRange">边光强度（高光不透明度）</label>
+              <span class="slider-val" id="intensityVal">85%</span>
+            </div>
+            <input type="range" class="studio-range" id="intensityRange" min="35" max="100" step="5" value="85" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="rimRange">光缝厚度（padding 壳层差）</label>
+              <span class="slider-val" id="rimVal">1.0px</span>
+            </div>
+            <input type="range" class="studio-range" id="rimRange" min="1" max="2.5" step="0.5" value="1" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CARDS = [
+        {
+          id: 'tokens',
+          badge: '01',
+          title: '设计令牌同步',
+          desc: '浅暗双色语义变量实时下发，一处修改全局生效。',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>'
+        },
+        {
+          id: 'compositor',
+          badge: '02',
+          title: '单监听零重排',
+          desc: '父网格统一写 CSS 变量，不触发回流稳守 60fps。',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+        },
+        {
+          id: 'concentric',
+          badge: '03',
+          title: '同心光缝边缘',
+          desc: '外圆角严格等于内圆角加 1px，四角折射均称锐利。',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>'
+        },
+        {
+          id: 'a11y',
+          badge: '04',
+          title: '键盘焦点兜底',
+          desc: 'Tab 聚焦自动点亮静态轮廓，减弱动效自动停追踪。',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+        }
+      ];
+
+      const stage = document.getElementById('stage');
+      const statusText = document.getElementById('statusText');
+      const liveRegion = document.getElementById('liveRegion');
+      const naiveGrid = document.getElementById('naiveGrid');
+      const craftGrid = document.getElementById('craftGrid');
+      const craftWell = document.getElementById('craftWell');
+      const beamReticle = document.getElementById('beamReticle');
+      const reticleTag = document.getElementById('reticleTag');
+      const coordReadout = document.getElementById('coordReadout');
+      const naiveMetric = document.getElementById('naiveMetric');
+      const craftMetric = document.getElementById('craftMetric');
+      const naiveStatVal = document.getElementById('naiveStatVal');
+      const craftStatVal = document.getElementById('craftStatVal');
+      const craftStatFill = document.getElementById('craftStatFill');
+      const cssReadout = document.getElementById('cssReadout');
+
+      const orbitBtn = document.getElementById('orbitBtn');
+      const seamBtn = document.getElementById('seamBtn');
+      const sheenToggle = document.getElementById('sheenToggle');
+      const xrayToggle = document.getElementById('xrayToggle');
+      const radiusRange = document.getElementById('radiusRange');
+      const intensityRange = document.getElementById('intensityRange');
+      const rimRange = document.getElementById('rimRange');
+      const radiusVal = document.getElementById('radiusVal');
+      const intensityVal = document.getElementById('intensityVal');
+      const rimVal = document.getElementById('rimVal');
+      const viewThumb = document.getElementById('viewThumb');
+      const presetThumb = document.getElementById('presetThumb');
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let glowRadius = 220;
+      let glowIntensity = 85;
+      let rimWidth = 1;
+      let orbiting = false;
+      let orbitRaf = 0;
+      let orbitAngle = 0;
+      let moveRaf = 0;
+      let lastClient = null;
+      let lastNorm = { nx: 0.5, ny: 0.5 };
+
+      function renderCards() {
+        naiveGrid.innerHTML = CARDS.map((c, idx) => `
+          <article class="naive-card${idx === 0 ? ' is-lit' : ''}" tabindex="0" data-idx="${idx}">
+            <div class="c-head">
+              <span class="c-icon">${c.icon}</span>
+              <span class="c-badge">${c.badge}</span>
+            </div>
+            <h3 class="c-title">${c.title}</h3>
+            <p class="c-desc">${c.desc}</p>
+          </article>
+        `).join('');
+
+        craftGrid.innerHTML = CARDS.map((c, idx) => `
+          <article class="spot-shell" tabindex="0" data-idx="${idx}">
+            <div class="spot-inner">
+              <div class="c-head">
+                <span class="c-icon">${c.icon}</span>
+                <span class="c-badge">${c.badge}</span>
+              </div>
+              <h3 class="c-title">${c.title}</h3>
+              <p class="c-desc">${c.desc}</p>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function announce(msg) {
+        statusText.textContent = msg;
+        liveRegion.textContent = '';
+        requestAnimationFrame(() => { liveRegion.textContent = msg; });
+      }
+
+      function updateSliderFill(el) {
+        const pct = ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100;
+        el.style.setProperty('--pct', pct + '%');
+      }
+
+      function updateCssReadout() {
+        const op = (glowIntensity / 100).toFixed(2);
+        const sheen = sheenToggle.checked ? 'rgba(var(--glow), 0.06)' : 'transparent';
+        cssReadout.textContent =
+`.card-shell {
+  padding: ${rimWidth}px; border-radius: ${12 + rimWidth}px;
+  background: radial-gradient(${glowRadius}px circle at var(--mx) var(--my),
+    rgba(var(--glow), ${op}), transparent 74%);
+}
+.card-inner {
+  border-radius: 12px; background: var(--surface);
+  /* 面光漫反射 */ --sheen: ${sheen};
+}`;
+      }
+
+      function applySpotlightAtWellPoint(wellX, wellY) {
+        const wellRect = craftWell.getBoundingClientRect();
+        if (!wellRect.width || !wellRect.height) return;
+
+        const clientX = wellRect.left + wellX;
+        const clientY = wellRect.top + wellY;
+        const shells = craftGrid.querySelectorAll('.spot-shell');
+        let litCount = 0;
+
+        shells.forEach((shell) => {
+          const r = shell.getBoundingClientRect();
+          const mx = clientX - r.left;
+          const my = clientY - r.top;
+          shell.style.setProperty('--mx', Math.round(mx) + 'px');
+          shell.style.setProperty('--my', Math.round(my) + 'px');
+          shell.style.setProperty('--spot-op', '1');
+
+          const closestX = Math.max(0, Math.min(r.width, mx));
+          const closestY = Math.max(0, Math.min(r.height, my));
+          const dist = Math.hypot(mx - closestX, my - closestY);
+          if (dist < glowRadius * 0.72) litCount++;
+        });
+
+        beamReticle.style.setProperty('--rx', Math.round(wellX) + 'px');
+        beamReticle.style.setProperty('--ry', Math.round(wellY) + 'px');
+        reticleTag.textContent = `x: ${Math.round(wellX)} · y: ${Math.round(wellY)}`;
+        coordReadout.textContent = `--mx: ${Math.round(wellX)}px · --my: ${Math.round(wellY)}px`;
+
+        const ratio = Math.round((litCount / CARDS.length) * 100);
+        craftMetric.textContent = `${litCount} 边连光 · 0px 抖动 ✓`;
+        craftStatVal.textContent = `${litCount} 卡共光`;
+        craftStatFill.style.width = Math.max(25, ratio) + '%';
+
+        // Sync virtual hit card on naive grid for direct A/B comparison
+        const nx = wellX / wellRect.width;
+        const ny = wellY / wellRect.height;
+        lastNorm = { nx, ny };
+        const hitIdx = (ny >= 0.5 ? 2 : 0) + (nx >= 0.5 ? 1 : 0);
+        naiveGrid.querySelectorAll('.naive-card').forEach((card, i) => {
+          card.classList.toggle('is-lit', i === hitIdx);
+        });
+        naiveMetric.textContent = `孤立硬切 #0${hitIdx + 1} · 抖 1px ✗`;
+        naiveStatVal.textContent = '1 卡孤立';
+      }
+
+      function aimAtNormalized(nx, ny) {
+        const wellRect = craftWell.getBoundingClientRect();
+        if (!wellRect.width || !wellRect.height) return;
+        applySpotlightAtWellPoint(wellRect.width * nx, wellRect.height * ny);
+      }
+
+      function stopOrbit(silent) {
+        if (!orbiting) return;
+        orbiting = false;
+        cancelAnimationFrame(orbitRaf);
+        orbitBtn.textContent = '✨ 自动巡航光束';
+        if (!silent) announce('已暂停巡航，可直接移动指针或按 Tab 体验');
+      }
+
+      function startOrbit() {
+        if (prefersReduced) {
+          aimAtNormalized(0.5, 0.5);
+          announce('系统已开启减弱动效：已定格于十字卡缝静态展示');
+          return;
+        }
+        orbiting = true;
+        orbitBtn.textContent = '⏸ 暂停巡航光束';
+        announce('光束正沿八字轨迹掠过卡缝，对比左右边光连贯度');
+
+        function tick() {
+          if (!orbiting) return;
+          orbitAngle += 0.022;
+          const nx = 0.5 + 0.34 * Math.sin(orbitAngle);
+          const ny = 0.5 + 0.28 * Math.sin(orbitAngle * 2);
+          aimAtNormalized(nx, ny);
+          orbitRaf = requestAnimationFrame(tick);
+        }
+        orbitRaf = requestAnimationFrame(tick);
+      }
+
+      renderCards();
+
+      // Single pointer listener on craftWell (rAF throttled)
+      craftWell.addEventListener('pointermove', (e) => {
+        if (prefersReduced) return;
+        if (orbiting) stopOrbit(true);
+        lastClient = { x: e.clientX, y: e.clientY };
+        if (!moveRaf) {
+          moveRaf = requestAnimationFrame(() => {
+            moveRaf = 0;
+            if (!lastClient) return;
+            const r = craftWell.getBoundingClientRect();
+            applySpotlightAtWellPoint(lastClient.x - r.left, lastClient.y - r.top);
+          });
+        }
+      });
+
+      // Mirror naive hover to highlight the contrast interactively
+      naiveGrid.addEventListener('pointermove', (e) => {
+        if (prefersReduced) return;
+        if (orbiting) stopOrbit(true);
+        const nr = naiveGrid.getBoundingClientRect();
+        const nx = Math.max(0.05, Math.min(0.95, (e.clientX - nr.left) / nr.width));
+        const ny = Math.max(0.05, Math.min(0.95, (e.clientY - nr.top) / nr.height));
+        aimAtNormalized(nx, ny);
+      });
+
+      // Keyboard focus on crafted cards aims spotlight right onto focused card top-center
+      craftGrid.addEventListener('focusin', (e) => {
+        const shell = e.target.closest('.spot-shell');
+        if (!shell) return;
+        if (orbiting) stopOrbit(true);
+        const wr = craftWell.getBoundingClientRect();
+        const sr = shell.getBoundingClientRect();
+        const wx = sr.left - wr.left + sr.width * 0.5;
+        const wy = sr.top - wr.top + sr.height * 0.24;
+        applySpotlightAtWellPoint(wx, wy);
+        const idx = Number(shell.dataset.idx) + 1;
+        announce(`键盘已聚焦第 0${idx} 卡：自动点亮静态焦点边光`);
+      });
+
+      // Buttons
+      orbitBtn.addEventListener('click', () => {
+        if (orbiting) stopOrbit(false);
+        else startOrbit();
+      });
+
+      seamBtn.addEventListener('click', () => {
+        stopOrbit(true);
+        aimAtNormalized(0.5, 0.5);
+        announce('已定格在十字卡缝中心：4 张卡相邻 1px 棱角同步受光');
+      });
+
+      // Segmented controls
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.group;
+          const val = btn.dataset.val;
+          const idx = Number(btn.dataset.idx);
+          const container = btn.parentElement;
+          container.querySelectorAll('.seg-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          if (group === 'view') {
+            stage.dataset.view = val;
+            viewThumb.style.transform = `translateX(${idx * 100}%)`;
+            requestAnimationFrame(() => aimAtNormalized(lastNorm.nx, lastNorm.ny));
+          } else if (group === 'preset') {
+            stage.dataset.preset = val;
+            presetThumb.style.transform = `translateX(${idx * 100}%)`;
+            const names = { indigo: '极光靛蓝', sketch: 'Sketch 暖晕', silver: '冷银金属' };
+            announce(`已切换光色预设：${names[val]}`);
+          }
+        });
+      });
+
+      // Toggles
+      sheenToggle.addEventListener('change', () => {
+        stage.dataset.sheen = sheenToggle.checked ? 'true' : 'false';
+        updateCssReadout();
+        announce(sheenToggle.checked ? '已开启内层 6% 极轻面光漫反射' : '已关闭面光，仅保留 1px 锐利边光');
+      });
+
+      xrayToggle.addEventListener('change', () => {
+        stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+      });
+
+      // Sliders
+      radiusRange.addEventListener('input', () => {
+        glowRadius = Number(radiusRange.value);
+        radiusVal.textContent = glowRadius + 'px';
+        stage.style.setProperty('--glow-radius', glowRadius + 'px');
+        updateSliderFill(radiusRange);
+        updateCssReadout();
+        aimAtNormalized(lastNorm.nx, lastNorm.ny);
+      });
+
+      intensityRange.addEventListener('input', () => {
+        glowIntensity = Number(intensityRange.value);
+        intensityVal.textContent = glowIntensity + '%';
+        stage.style.setProperty('--glow-intensity', (glowIntensity / 100).toFixed(2));
+        updateSliderFill(intensityRange);
+        updateCssReadout();
+      });
+
+      rimRange.addEventListener('input', () => {
+        rimWidth = Number(rimRange.value);
+        rimVal.textContent = rimWidth.toFixed(1) + 'px';
+        stage.style.setProperty('--rim-width', rimWidth + 'px');
+        updateSliderFill(rimRange);
+        updateCssReadout();
+      });
+
+      // Initial render at the dramatic 4-card center seam
+      [radiusRange, intensityRange, rimRange].forEach(updateSliderFill);
+      updateCssReadout();
+      requestAnimationFrame(() => aimAtNormalized(0.5, 0.5));
+      window.addEventListener('resize', () => aimAtNormalized(lastNorm.nx, lastNorm.ny));
+    })();
+  </script>
+</body>
+</html>

@@ -369,6 +369,29 @@
       "tags": ["Scroll Snap", "Peek Card", "横滑卡轨"],
       "demoPath": "issues/016-scroll-snap-rail/demo.html",
       "docPath": "issues/016-scroll-snap-rail/README.md"
+    },
+    {
+      "id": "017",
+      "date": "2026-12-27",
+      "title": "聚光微光边框",
+      "term": "Spotlight Border",
+      "category": "视觉质感",
+      "summary": "用指针坐标驱动径向高光，在 1px 描边间投射跨卡连贯的微光质感。",
+      "principle": "微光描边 = `1px` 壳层差 + 径向指针光斑 + 极轻面光；切忌悬停改边框宽致抖动，或过曝刺眼。",
+      "notes": {
+        "ui": "精微边光勾勒卡片硬件质感；外壳亮底配 `1px` 内缩露出锐利光缝；内层叠 `6%` 极轻面光，亮暗双主题通透",
+        "ux": "跨卡连光赋予网格空间连续性；指针掠过卡缝时相邻边缘同步点亮，引导视线流转；告别生硬整圈变色与改边宽引发的布局微抖",
+        "dx": "单监听驱动全网卡片零重排；父容器单监听更新 `--mx/--my` 变量；靠 `radial-gradient` 绘光",
+        "ax": "键盘聚焦兜底并防动态眩晕；`:focus-within` 补静态焦点光；减弱动效停追踪，守 `4.5:1` 轮廓"
+      },
+      "usage": {
+        "good": "Bento 特性网格、定价方案对比卡、快捷工具入口墙、暗色仪表盘卡片",
+        "avoid": "密集表单输入框、长文阅读卡片、低端移动端长表、高频刷新数据行"
+      },
+      "promptRecipe": "请为该 Bento 网格实现聚光微光边框（禁改 border-width 致抖动）：① 外壳设 1px padding，铺 radial-gradient(220px circle at var(--mx) var(--my), var(--glow), transparent 74%)，内层实底遮出 1px 同心边光；② 父网格单绑 pointermove（rAF 节流）写相对坐标实现跨卡连光；③ 叠 <=6% 极轻面光保 WCAG AA；④ :focus-within 补聚焦光，减弱动效停追踪。",
+      "tags": ["radial-gradient", "Pointer Glow", "1px 边光"],
+      "demoPath": "issues/017-spotlight-border/demo.html",
+      "docPath": "issues/017-spotlight-border/README.md"
     }
   ]
 }
