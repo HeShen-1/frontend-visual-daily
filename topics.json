@@ -392,6 +392,29 @@
       "tags": ["radial-gradient", "Pointer Glow", "1px 边光"],
       "demoPath": "issues/017-spotlight-border/demo.html",
       "docPath": "issues/017-spotlight-border/README.md"
+    },
+    {
+      "id": "018",
+      "date": "2026-12-28",
+      "title": "数字滚轮过渡",
+      "term": "Number Ticker",
+      "category": "微交互与动效",
+      "summary": "用等宽数位轮盘与边缘羽化纵滚，让价格与指标切换丝滑连贯、零宽度抖动。",
+      "principle": "丝滑数滚 = 独立数位轮盘 + `mask` 边缘羽化 + `tabular-nums`；切忌直接替换文本致宽度抖动，或让读屏连念十位数。",
+      "notes": {
+        "ui": "机械表盘感兼具数字稳定度；上下叠 `mask-image` 羽化滚入；设 `tabular-nums` 锁宽防跳位",
+        "ux": "直观传达数值增减的量级感；价目切换与收益跳动自带节奏与期待感；右到左错峰滚位，低位快转高位稳落",
+        "dx": "纯合成层纵滚零重排稳帧；拆 `0-9` 轨，改 `translateY`；锁 `1em` 轨高，免像素缩放错位",
+        "ax": "视觉轮盘与读屏文本彻底分离；轨道标 `aria-hidden` 防乱念；另用 `aria-live` 报终值，减弱直显"
+      },
+      "usage": {
+        "good": "月付年付定价切换、核心指标数据看板、账户余额与收益卡、实时倒计时与计数",
+        "avoid": "高频毫秒跳动日志、百行表格批量数字、长串订单编号文本、静态版本号与日期"
+      },
+      "promptRecipe": "请为该价格/KPI 数字实现滚轮过渡（Number Ticker，禁直接替换致抖宽）：① 容器设 tabular-nums 与 line-height:1，按位拆 0-9 竖轨，外槽高 1em、overflow:clip 并叠上下 mask-image 羽化；② 更新仅动画 translate3d(0,-N*1em,0)，460ms cubic-bezier(0.22,1,0.36,1) 右到左错峰 28ms；③ 轨道标 aria-hidden，另用 sr-only + aria-live 报终值，减弱动效直显。",
+      "tags": ["Digit Odometer", "tabular-nums", "数位轮盘"],
+      "demoPath": "issues/018-number-ticker/demo.html",
+      "docPath": "issues/018-number-ticker/README.md"
     }
   ]
 }
