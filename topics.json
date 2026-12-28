@@ -415,6 +415,29 @@
       "tags": ["Digit Odometer", "tabular-nums", "数位轮盘"],
       "demoPath": "issues/018-number-ticker/demo.html",
       "docPath": "issues/018-number-ticker/README.md"
+    },
+    {
+      "id": "019",
+      "date": "2026-12-29",
+      "title": "分面筛选胶囊条",
+      "term": "Faceted Filter",
+      "category": "B端实战",
+      "summary": "用紧凑分面筛选配已选胶囊条与一键清空，告别占屏查询表单与零结果死胡同。",
+      "principle": "高效筛选 = 紧凑分面入口 + 已选胶囊条 + 一键清空恢复；切忌堆满常驻表单挤占列表，或空态无解。",
+      "notes": {
+        "ui": "筛选区轻量收口把首屏还给数据；条件聚成 `Key: Value` 胶囊；结果数用 `tabular-nums` 防抖",
+        "ux": "所见即所筛，零结果可一键自救；即时生效，点 `×` 逐项减噪免重置；零命中直出「重置筛选」告别空白死胡同",
+        "dx": "单一状态源同步胶囊与网址参数；条件写入 `URLSearchParams`；支持链接直达、刷新保留与快捷回退",
+        "ax": "全键盘速筛与实时结果数量播报；按 `/` 聚焦、`Backspace` 删胶囊；用 `aria-live` 礼貌播报命中条数"
+      },
+      "usage": {
+        "good": "工单审批列表、订单管理台账、日志检索工作台、成员权限花名册",
+        "avoid": "十条以内简表、强依赖提交查询、单维度状态切换、静态展示报表"
+      },
+      "promptRecipe": "请将该 B 端列表筛选栏升级为分面筛选胶囊条（Faceted Filter）：① 折叠多列常驻表单为单行搜索+紧凑分面下拉，勾选即时生效无需点查询；② 独立行展示「字段: 值 ×」已选胶囊，配一键清空与 tabular-nums 命中计数；③ 同步条件至 URLSearchParams 支持刷新保留；④ 零结果态展示命中归零原因与「重置筛选」按钮；⑤ 补 / 聚焦、Backspace 删尾胶囊、× 按钮具名 aria-label 及 aria-live=\"polite\" 播报，减弱动效关过渡。",
+      "tags": ["Filter Chips", "URL Sync", "零结果恢复"],
+      "demoPath": "issues/019-faceted-filter-chips/demo.html",
+      "docPath": "issues/019-faceted-filter-chips/README.md"
     }
   ]
 }
