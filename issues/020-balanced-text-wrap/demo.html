@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>020 · 标题平衡折行 text-wrap: balance · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f7f8fb;
+      --surface-hover: #f2f4f8;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e4e6ec;
+      --hairline-soft: #eef0f5;
+      --keycap-line: #cfd2da;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #5c5f6a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --accent-border: rgba(79, 70, 229, 0.24);
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #dc2626;
+      --naive-bg: rgba(239, 68, 68, 0.09);
+      --naive-line-bg: rgba(239, 68, 68, 0.11);
+      --naive-line-border: rgba(220, 38, 38, 0.34);
+      --naive-orphan-bg: rgba(239, 68, 68, 0.2);
+      --naive-orphan-border: rgba(220, 38, 38, 0.72);
+
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #059669;
+      --craft-bg: rgba(16, 185, 129, 0.09);
+      --craft-line-bg: rgba(16, 185, 129, 0.13);
+      --craft-line-border: rgba(5, 150, 105, 0.42);
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #92400e;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --box-w: 332px;
+      --head-fs: 21px;
+      --body-ch: 28ch;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a2b3;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-ink: #c7d2fe;
+      --accent-border: rgba(129, 140, 248, 0.34);
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --naive-bg: rgba(239, 68, 68, 0.14);
+      --naive-line-bg: rgba(248, 113, 113, 0.13);
+      --naive-line-border: rgba(248, 113, 113, 0.36);
+      --naive-orphan-bg: rgba(248, 113, 113, 0.24);
+      --naive-orphan-border: rgba(248, 113, 113, 0.78);
+
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --craft-bg: rgba(16, 185, 129, 0.13);
+      --craft-line-bg: rgba(52, 211, 153, 0.15);
+      --craft-line-border: rgba(52, 211, 153, 0.44);
+
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.34);
+      --warn-ink: #fcd34d;
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.32);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--craft-stroke);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 130ms ease, opacity 130ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.96); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .ghost-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .ghost-btn:hover { border-color: var(--keycap-line); background: var(--surface-hover); }
+    .ghost-btn:active { transform: scale(0.96); }
+    .ghost-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ghost-btn.is-running {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stage[data-view="naive"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="naive"] .pane-craft { display: none; }
+    .stage[data-view="craft"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="craft"] .pane-naive { display: none; }
+    .stage[data-xray="false"] .xray-panel,
+    .stage[data-xray="false"] .line-overlay,
+    .stage[data-xray="false"] .measure-bar { display: none !important; }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .mode-badge.naive {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .mode-badge.craft {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .pane-subtitle {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pane-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      color: var(--ink-soft);
+    }
+    .pane-metric.bad {
+      background: var(--naive-badge-bg);
+      border-color: var(--naive-line-border);
+      color: var(--naive-badge-ink);
+    }
+    .pane-metric.good {
+      background: var(--craft-badge-bg);
+      border-color: var(--craft-line-border);
+      color: var(--craft-badge-ink);
+    }
+
+    /* Specimen Canvas */
+    .specimen-canvas {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-height: 238px;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .width-ruler {
+      width: min(100%, var(--box-w));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      transition: width 140ms ease;
+    }
+    .width-ruler::before,
+    .width-ruler::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      border-top: 1px dashed var(--keycap-line);
+    }
+    .ruler-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .specimen-box {
+      position: relative;
+      width: min(100%, var(--box-w));
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 24px -16px rgba(15, 23, 42, 0.16);
+      transition: width 140ms ease;
+    }
+
+    .pane-naive .specimen-box {
+      border-color: var(--hairline);
+    }
+    .pane-craft .specimen-box {
+      border-color: color-mix(in srgb, var(--craft-stroke) 26%, var(--hairline));
+    }
+
+    /* Preset Layouts */
+    .scene-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 9px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .specimen-heading {
+      position: relative;
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--head-fs);
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .pane-naive .specimen-heading {
+      text-wrap: wrap;
+    }
+    .pane-craft .specimen-heading {
+      text-wrap: balance;
+    }
+
+    .specimen-body {
+      position: relative;
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: min(100%, var(--body-ch));
+    }
+    .pane-naive .specimen-body {
+      text-wrap: wrap;
+    }
+    .pane-craft .specimen-body {
+      text-wrap: pretty;
+    }
+    .stage[data-pretty="false"] .pane-craft .specimen-body {
+      text-wrap: wrap;
+    }
+
+    .hero-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .mock-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .mock-cta.ghost {
+      background: var(--surface-sub);
+      color: var(--ink-soft);
+      border: 1px solid var(--hairline);
+    }
+
+    /* Preset: Cards */
+    .scene-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .mini-card {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .mini-card-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mini-card .specimen-heading {
+      font-size: calc(var(--head-fs) * 0.72);
+      line-height: 1.35;
+    }
+    .mini-card .specimen-body {
+      font-size: 11.5px;
+      line-height: 1.5;
+      max-width: 100%;
+    }
+
+    /* Preset: Dialog */
+    .scene-dialog {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 9px;
+    }
+    .dialog-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .dialog-footer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .dialog-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink-soft);
+    }
+    .dialog-btn.confirm {
+      background: var(--primary);
+      border-color: transparent;
+      color: var(--on-primary);
+    }
+
+    /* Preset: Tooltip */
+    .scene-tooltip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .tooltip-bubble {
+      position: relative;
+      width: 100%;
+      border-radius: 11px;
+      padding: 11px 14px;
+      background: var(--primary);
+      color: var(--on-primary);
+      text-align: center;
+      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.35);
+    }
+    .tooltip-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .tooltip-bubble .specimen-heading {
+      color: var(--on-primary);
+      font-size: calc(var(--head-fs) * 0.68);
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+    .tooltip-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* X-Ray Line Box Overlay */
+    .line-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .line-box {
+      position: absolute;
+      border-radius: 4px;
+      border: 1px dashed transparent;
+      transition: all 140ms ease;
+    }
+    .pane-naive .line-box {
+      background: var(--naive-line-bg);
+      border-color: var(--naive-line-border);
+    }
+    .pane-naive .line-box.is-orphan {
+      background: var(--naive-orphan-bg);
+      border: 1.5px solid var(--naive-orphan-border);
+    }
+    .pane-craft .line-box {
+      background: var(--craft-line-bg);
+      border-color: var(--craft-line-border);
+    }
+
+    .line-tag {
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      transform: translate(100%, -50%);
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .pane-naive .line-tag {
+      background: var(--surface);
+      border: 1px solid var(--naive-line-border);
+      color: var(--naive-badge-ink);
+    }
+    .pane-naive .line-box.is-orphan .line-tag {
+      background: var(--naive-stroke);
+      border-color: var(--naive-stroke);
+      color: #ffffff;
+    }
+    .pane-craft .line-tag {
+      background: var(--surface);
+      border: 1px solid var(--craft-line-border);
+      color: var(--craft-badge-ink);
+    }
+    .line-box.hide-tag .line-tag {
+      display: none;
+    }
+
+    /* Inline Line-Length Measure Strip */
+    .measure-bar {
+      width: min(100%, var(--box-w));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-soft);
+      transition: width 140ms ease;
+    }
+    .measure-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .measure-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .measure-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .measure-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+    }
+    .measure-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .measure-fill.naive { background: #94a3b8; }
+    .measure-fill.orphan { background: var(--naive-stroke); }
+    .measure-fill.craft { background: var(--craft-stroke); }
+    .measure-pct {
+      text-align: right;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .measure-pct.orphan { color: var(--naive-badge-ink); }
+    .measure-pct.craft { color: var(--craft-badge-ink); }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    /* X-Ray Panel */
+    .xray-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      align-items: center;
+    }
+
+    .xray-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .xray-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      gap: 8px;
+    }
+
+    .support-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+      font-weight: 600;
+    }
+    .support-pill.fallback {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 78px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .metric-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .metric-fill.naive-fill { background: var(--naive-stroke); }
+    .metric-fill.craft-fill { background: var(--craft-stroke); }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .css-readout {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline-soft);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .segmented.cols-3 .seg-thumb { width: calc((100% - 6px) / 3); }
+    .segmented.cols-4 .seg-thumb { width: calc((100% - 6px) / 4); }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-switches {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 62px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+      --head-fs: 17px;
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note,
+    body.thumb .width-ruler { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 14px 16px;
+      justify-content: center;
+    }
+    body.thumb .pane { padding: 11px; gap: 8px; }
+    body.thumb .specimen-canvas { min-height: 224px; padding: 10px 10px 12px; gap: 8px; }
+    body.thumb .specimen-box { padding: 14px 14px 12px; }
+    body.thumb .measure-bar { padding: 6px 8px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-panel { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+      .line-tag { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#020 · 2026-12-30</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span>布局与结构</span>
+        </div>
+        <h1>标题平衡折行（text-wrap: balance）</h1>
+        <p class="sub">对比「默认贪婪折行导致末行悬尾孤词与手动 <code>&lt;br&gt;</code> 错位破版」与「标题 <code>text-wrap: balance</code> + 正文 <code>pretty</code> + <code>ch</code> 限宽」的光学均衡排布</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-view="both" data-xray="true" data-pretty="true" aria-label="默认贪婪折行与 text-wrap: balance 平衡折行对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="statusText">拖动「容器宽度」或点击「锁定孤词痛点」，实时对比行宽均衡度</span>
+          </span>
+          <div class="toolbar-actions">
+            <button type="button" class="play-btn" id="orphanBtn">🎯 锁定孤词痛点宽</button>
+            <button type="button" class="ghost-btn" id="sweepBtn">↔ 扫描宽幅变化</button>
+            <button type="button" class="ghost-btn" id="resetBtn">↺ 恢复默认</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- NAIVE PANE -->
+          <div class="pane pane-naive">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge naive">普通做法</span>
+                <span class="pane-subtitle" id="naiveSub">text-wrap: wrap · 孤词悬尾</span>
+              </div>
+              <span class="pane-metric bad" id="naiveMetric">末行孤词 ✗</span>
+            </div>
+
+            <div class="specimen-canvas">
+              <div class="width-ruler">
+                <span class="ruler-pill" id="naiveRuler">width: 332px · wrap</span>
+              </div>
+              <div class="specimen-box" id="naiveBox"></div>
+              <div class="measure-bar" aria-label="普通做法各行实测宽度比例">
+                <div class="measure-head">
+                  <span>实测行宽分布（Range API）</span>
+                  <span id="naiveRatioLabel">均衡度 --</span>
+                </div>
+                <div class="measure-rows" id="naiveMeasureRows"></div>
+              </div>
+            </div>
+
+            <div class="flaw-note" id="naiveFlaw">
+              痛点：浏览器默认按贪婪算法把首行塞满，常把最后 1~2 个字甩到末行形成<strong>孤词（Orphan）</strong>；若靠手动插 <code>&lt;br&gt;</code> 修补，一旦容器变窄或多语言翻译即刻错位断行。
+            </div>
+          </div>
+
+          <!-- CRAFTED PANE -->
+          <div class="pane pane-craft">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge craft">优化做法</span>
+                <span class="pane-subtitle">text-wrap: balance + pretty</span>
+              </div>
+              <span class="pane-metric good" id="craftMetric">均衡度 94% ✓</span>
+            </div>
+
+            <div class="specimen-canvas">
+              <div class="width-ruler">
+                <span class="ruler-pill" id="craftRuler">width: 332px · balance</span>
+              </div>
+              <div class="specimen-box" id="craftBox"></div>
+              <div class="measure-bar" aria-label="优化做法各行实测宽度比例">
+                <div class="measure-head">
+                  <span>实测行宽分布（Range API）</span>
+                  <span id="craftRatioLabel">均衡度 --</span>
+                </div>
+                <div class="measure-rows" id="craftMeasureRows"></div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              工艺：对 1~4 行标题施以 <code>text-wrap: balance</code> 自动均摊各行字宽，长描述段配 <code>text-wrap: pretty</code> 与 <code>ch</code> 最佳行宽；零脚本、零 <code>&lt;br&gt;</code>，任何视口都保持稳固重心。
+            </div>
+          </div>
+        </div>
+
+        <!-- X-Ray Telemetry & CSS Readout -->
+        <div class="xray-panel">
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>光学行宽均衡度（末行 / 最长行）</span>
+              <span class="support-pill" id="supportBadge">@supports balance ✓</span>
+            </div>
+            <div class="metric-row">
+              <span>普通 wrap</span>
+              <div class="metric-bar"><div class="metric-fill naive-fill" id="naiveBarFill" style="width: 24%;"></div></div>
+              <span class="metric-val" id="naiveBarVal">24%</span>
+            </div>
+            <div class="metric-row">
+              <span>平衡 balance</span>
+              <div class="metric-bar"><div class="metric-fill craft-fill" id="craftBarFill" style="width: 92%;"></div></div>
+              <span class="metric-val" id="craftBarVal">92%</span>
+            </div>
+          </div>
+          <pre class="css-readout" id="cssReadout"></pre>
+        </div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls" aria-label="标题平衡折行参数控制面板">
+        <div class="controls-top">
+          <div class="seg-wrap">
+            <span class="ctrl-label">视图</span>
+            <div class="segmented cols-3" role="tablist" aria-label="对比视图切换">
+              <div class="seg-thumb" id="viewThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="view" data-idx="0" data-val="both">双栏对比</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-idx="1" data-val="naive">仅普通</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-idx="2" data-val="craft">仅优化</button>
+            </div>
+          </div>
+
+          <div class="seg-wrap">
+            <span class="ctrl-label">典型场景</span>
+            <div class="segmented cols-4" role="tablist" aria-label="排版场景切换">
+              <div class="seg-thumb" id="presetThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="preset" data-idx="0" data-val="hero">Hero 标题</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="preset" data-idx="1" data-val="cards">卡片头</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="preset" data-idx="2" data-val="dialog">确认弹窗</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="preset" data-idx="3" data-val="tooltip">气泡提示</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-switches">
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="xrayToggle" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span>X-Ray 行宽透视</span>
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="prettyToggle" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span>正文启用 pretty</span>
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="brToggle" />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span>左侧模拟手动 &lt;br&gt; 破版</span>
+          </label>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="widthRange">容器宽度（拖拽看折行变化）</label>
+              <span class="slider-val" id="widthVal">332px</span>
+            </div>
+            <input type="range" class="studio-range" id="widthRange" min="230" max="430" step="2" value="332" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="fontRange">标题字号</label>
+              <span class="slider-val" id="fontVal">21px</span>
+            </div>
+            <input type="range" class="studio-range" id="fontRange" min="16" max="26" step="1" value="21" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="measureRange">正文行宽上限 (ch)</label>
+              <span class="slider-val" id="measureVal">28ch</span>
+            </div>
+            <input type="range" class="studio-range" id="measureRange" min="18" max="40" step="1" value="28" />
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const naiveBox = document.getElementById('naiveBox');
+      const craftBox = document.getElementById('craftBox');
+      const naiveMetric = document.getElementById('naiveMetric');
+      const craftMetric = document.getElementById('craftMetric');
+      const naiveSub = document.getElementById('naiveSub');
+      const naiveFlaw = document.getElementById('naiveFlaw');
+      const naiveRuler = document.getElementById('naiveRuler');
+      const craftRuler = document.getElementById('craftRuler');
+      const naiveMeasureRows = document.getElementById('naiveMeasureRows');
+      const craftMeasureRows = document.getElementById('craftMeasureRows');
+      const naiveRatioLabel = document.getElementById('naiveRatioLabel');
+      const craftRatioLabel = document.getElementById('craftRatioLabel');
+      const naiveBarFill = document.getElementById('naiveBarFill');
+      const naiveBarVal = document.getElementById('naiveBarVal');
+      const craftBarFill = document.getElementById('craftBarFill');
+      const craftBarVal = document.getElementById('craftBarVal');
+      const supportBadge = document.getElementById('supportBadge');
+      const cssReadout = document.getElementById('cssReadout');
+      const statusText = document.getElementById('statusText');
+      const liveRegion = document.getElementById('liveRegion');
+
+      const orphanBtn = document.getElementById('orphanBtn');
+      const sweepBtn = document.getElementById('sweepBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const viewThumb = document.getElementById('viewThumb');
+      const presetThumb = document.getElementById('presetThumb');
+      const xrayToggle = document.getElementById('xrayToggle');
+      const prettyToggle = document.getElementById('prettyToggle');
+      const brToggle = document.getElementById('brToggle');
+      const widthRange = document.getElementById('widthRange');
+      const fontRange = document.getElementById('fontRange');
+      const measureRange = document.getElementById('measureRange');
+      const widthVal = document.getElementById('widthVal');
+      const fontVal = document.getElementById('fontVal');
+      const measureVal = document.getElementById('measureVal');
+
+      const PRESETS = {
+        hero: {
+          defaultWidth: 332,
+          defaultFont: 21,
+          orphanWidth: 332,
+          eyebrow: 'DESIGN SYSTEM · V2',
+          heading: '为产品团队打造的下一代协作界面系统',
+          headingWithBr: '为产品团队打造的下一代<br>协作界面系统',
+          body: '无需手动插入换行符，标题与副标题在桌面端与移动窄屏之间都能自动维持优雅视觉重心。',
+          render(isNaive, useBr) {
+            const h = isNaive && useBr ? this.headingWithBr : this.heading;
+            return `
+              <div class="scene-hero">
+                <span class="hero-eyebrow">${this.eyebrow}</span>
+                <h2 class="specimen-heading" data-measure="primary">${h}</h2>
+                <p class="specimen-body">${this.body}</p>
+                <div class="hero-actions">
+                  <span class="mock-cta">立即体验</span>
+                  <span class="mock-cta ghost">查看规范</span>
+                </div>
+              </div>
+            `;
+          }
+        },
+        cards: {
+          defaultWidth: 372,
+          defaultFont: 21,
+          orphanWidth: 368,
+          cards: [
+            {
+              icon: 'A',
+              title: '自动同步全端主题令牌',
+              titleBr: '自动同步全端<br>主题令牌',
+              desc: '改一次色板即可联动深浅色与子组件。'
+            },
+            {
+              icon: 'B',
+              title: '实时拦截线上回归风险',
+              titleBr: '实时拦截线上<br>回归风险',
+              desc: '每次提交自动生成像素级对比报告。'
+            }
+          ],
+          render(isNaive, useBr) {
+            return `
+              <div class="scene-cards">
+                ${this.cards.map((c, idx) => `
+                  <article class="mini-card">
+                    <span class="mini-card-icon" aria-hidden="true">${c.icon}</span>
+                    <h3 class="specimen-heading" ${idx === 0 ? 'data-measure="primary"' : ''}>${isNaive && useBr ? c.titleBr : c.title}</h3>
+                    <p class="specimen-body">${c.desc}</p>
+                  </article>
+                `).join('')}
+              </div>
+            `;
+          }
+        },
+        dialog: {
+          defaultWidth: 326,
+          defaultFont: 20,
+          orphanWidth: 326,
+          heading: '确认将本次版本变更发布至生产环境节点',
+          headingWithBr: '确认将本次版本变更<br>发布至生产环境节点',
+          body: '发布后将在三十秒内完成全球边缘缓存刷新，若发现指标异常可随时一键回滚至上一稳定版本。',
+          render(isNaive, useBr) {
+            const h = isNaive && useBr ? this.headingWithBr : this.heading;
+            return `
+              <div class="scene-dialog">
+                <span class="dialog-badge" aria-hidden="true">!</span>
+                <h2 class="specimen-heading" data-measure="primary">${h}</h2>
+                <p class="specimen-body">${this.body}</p>
+                <div class="dialog-footer">
+                  <span class="dialog-btn">取消</span>
+                  <span class="dialog-btn confirm">确认发布</span>
+                </div>
+              </div>
+            `;
+          }
+        },
+        tooltip: {
+          defaultWidth: 266,
+          defaultFont: 20,
+          orphanWidth: 266,
+          heading: '开启后将在每次保存自动执行无障碍对比度体检',
+          headingWithBr: '开启后将在每次保存自动<br>执行无障碍对比度体检',
+          render(isNaive, useBr) {
+            const h = isNaive && useBr ? this.headingWithBr : this.heading;
+            return `
+              <div class="scene-tooltip">
+                <div class="tooltip-bubble">
+                  <p class="specimen-heading" data-measure="primary">${h}</p>
+                </div>
+                <span class="tooltip-trigger">✦ 自动体检开关</span>
+              </div>
+            `;
+          }
+        }
+      };
+
+      let currentPreset = 'hero';
+      let boxWidth = 332;
+      let headFont = document.body.classList.contains('thumb') ? 17 : 21;
+      let bodyMeasure = 28;
+      let usePretty = true;
+      let simulateBr = false;
+      let sweepRaf = 0;
+      let sweepDir = 1;
+
+      const supportsBalance = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('text-wrap', 'balance');
+      if (supportsBalance) {
+        supportBadge.textContent = '@supports balance ✓';
+        supportBadge.className = 'support-pill';
+      } else {
+        supportBadge.textContent = '旧核自动降级 wrap';
+        supportBadge.className = 'support-pill fallback';
+      }
+
+      function updateSliderFill(el) {
+        const min = Number(el.min);
+        const max = Number(el.max);
+        const val = Number(el.value);
+        el.style.setProperty('--pct', ((val - min) / (max - min)) * 100 + '%');
+      }
+
+      function announce(msg) {
+        statusText.textContent = msg;
+        liveRegion.textContent = msg;
+      }
+
+      function measureElementLines(el) {
+        if (!el) return { lines: [], boxWidth: 1, balancePct: 100, hasOrphan: false };
+        const elRect = el.getBoundingClientRect();
+        const availW = Math.max(1, elRect.width);
+        const range = document.createRange();
+        const rawRects = [];
+
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          range.selectNodeContents(node);
+          const rects = Array.from(range.getClientRects());
+          for (const r of rects) {
+            if (r.width > 1 && r.height > 1) rawRects.push(r);
+          }
+        }
+
+        // Group rects into visual lines by vertical center tolerance
+        const lines = [];
+        for (const r of rawRects) {
+          const cy = r.top + r.height / 2;
+          let line = lines.find((l) => Math.abs(l.cy - cy) < r.height * 0.48);
+          if (!line) {
+            line = {
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+              cy
+            };
+            lines.push(line);
+          } else {
+            line.left = Math.min(line.left, r.left);
+            line.right = Math.max(line.right, r.right);
+            line.top = Math.min(line.top, r.top);
+            line.bottom = Math.max(line.bottom, r.bottom);
+          }
+        }
+
+        lines.sort((a, b) => a.top - b.top);
+        const formatted = lines.map((l) => {
+          const w = Math.max(1, l.right - l.left);
+          return {
+            x: l.left - elRect.left,
+            y: l.top - elRect.top,
+            w,
+            h: l.bottom - l.top,
+            pctOfBox: Math.min(100, Math.round((w / availW) * 100))
+          };
+        });
+
+        const widths = formatted.map((l) => l.w);
+        const maxW = widths.length ? Math.max(...widths) : 1;
+        const minW = widths.length ? Math.min(...widths) : 1;
+        const lastW = widths.length ? widths[widths.length - 1] : 1;
+        const balancePct = formatted.length <= 1 ? 100 : Math.round((minW / maxW) * 100);
+        const lastRatio = formatted.length <= 1 ? 100 : Math.round((lastW / maxW) * 100);
+        const hasOrphan = formatted.length >= 2 && lastRatio < 42;
+
+        return {
+          lines: formatted,
+          boxWidth: availW,
+          balancePct,
+          lastRatio,
+          hasOrphan
+        };
+      }
+
+      function renderOverlayAndBars(container, rowsEl, ratioLabelEl, isNaive) {
+        const heading = container.querySelector('[data-measure="primary"]');
+        if (!heading) return { balancePct: 100, lastRatio: 100, hasOrphan: false, lineCount: 1 };
+
+        const existingOverlay = heading.querySelector('.line-overlay');
+        if (existingOverlay) existingOverlay.remove();
+
+        const stats = measureElementLines(heading);
+
+        // Draw X-Ray line boxes on top of primary heading
+        const overlay = document.createElement('div');
+        overlay.className = 'line-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+
+        stats.lines.forEach((ln, idx) => {
+          const isLast = idx === stats.lines.length - 1;
+          const isOrphanLine = isNaive && isLast && stats.hasOrphan;
+          const box = document.createElement('span');
+          const showInlineTag = isOrphanLine && ln.pctOfBox < 62;
+          box.className = 'line-box' + (isOrphanLine ? ' is-orphan' : '') + (showInlineTag ? '' : ' hide-tag');
+          box.style.left = (ln.x - 3) + 'px';
+          box.style.top = (ln.y - 1) + 'px';
+          box.style.width = (ln.w + 6) + 'px';
+          box.style.height = (ln.h + 2) + 'px';
+
+          const tag = document.createElement('span');
+          tag.className = 'line-tag';
+          tag.textContent = `孤词 ${ln.pctOfBox}%`;
+          box.appendChild(tag);
+          overlay.appendChild(box);
+        });
+        heading.appendChild(overlay);
+
+        // Render mini line-width bars
+        rowsEl.innerHTML = stats.lines.map((ln, idx) => {
+          const isLast = idx === stats.lines.length - 1;
+          const isOrphanLine = isNaive && isLast && stats.hasOrphan;
+          const fillCls = isNaive ? (isOrphanLine ? 'orphan' : 'naive') : 'craft';
+          const pctCls = isOrphanLine ? 'orphan' : (isNaive ? '' : 'craft');
+          const label = isOrphanLine ? `${ln.pctOfBox}%!` : `${ln.pctOfBox}%`;
+          return `
+            <div class="measure-row">
+              <span>L${idx + 1}</span>
+              <div class="measure-track"><div class="measure-fill ${fillCls}" style="width: ${ln.pctOfBox}%;"></div></div>
+              <span class="measure-pct ${pctCls}">${label}</span>
+            </div>
+          `;
+        }).join('');
+
+        ratioLabelEl.textContent = stats.lines.length <= 1
+          ? '单行未折行'
+          : `均衡度 ${stats.balancePct}%（${stats.lines.length} 行）`;
+
+        return {
+          balancePct: stats.balancePct,
+          lastRatio: stats.lastRatio,
+          hasOrphan: stats.hasOrphan,
+          lineCount: stats.lines.length
+        };
+      }
+
+      function renderScenes() {
+        const preset = PRESETS[currentPreset];
+        naiveBox.innerHTML = preset.render(true, simulateBr);
+        craftBox.innerHTML = preset.render(false, false);
+
+        naiveSub.textContent = simulateBr
+          ? '硬插 <br> · 窄屏错位断行'
+          : 'text-wrap: wrap · 孤词悬尾';
+        naiveFlaw.innerHTML = simulateBr
+          ? '痛点：已开启 <code>&lt;br&gt;</code> 硬断行模拟！一旦容器收窄，手动换行与自动折行双重叠加，立刻撕裂出参差不齐的三行残缺断句。'
+          : '痛点：浏览器默认按贪婪算法把首行塞满，常把最后 1~2 个字甩到末行形成<strong>孤词（Orphan）</strong>；若靠手动插 <code>&lt;br&gt;</code> 修补，容器变窄即刻破版。';
+
+        requestAnimationFrame(measureAll);
+      }
+
+      function measureAll() {
+        const n = renderOverlayAndBars(naiveBox, naiveMeasureRows, naiveRatioLabel, true);
+        const c = renderOverlayAndBars(craftBox, craftMeasureRows, craftRatioLabel, false);
+
+        naiveRuler.textContent = `width: ${boxWidth}px · ${simulateBr ? '<br>' : 'wrap'}`;
+        craftRuler.textContent = `width: ${boxWidth}px · balance`;
+
+        if (simulateBr && n.lineCount >= 3) {
+          naiveMetric.textContent = `硬断撕裂 ${n.lineCount} 行 ✗`;
+          naiveMetric.className = 'pane-metric bad';
+        } else if (n.hasOrphan) {
+          naiveMetric.textContent = `末行孤词 ${n.lastRatio}% ✗`;
+          naiveMetric.className = 'pane-metric bad';
+        } else if (n.balancePct < 70) {
+          naiveMetric.textContent = `落差明显 ${n.balancePct}% ✗`;
+          naiveMetric.className = 'pane-metric bad';
+        } else {
+          naiveMetric.textContent = `偶发齐平 ${n.balancePct}%`;
+          naiveMetric.className = 'pane-metric';
+        }
+
+        if (c.balancePct >= 75) {
+          craftMetric.textContent = `行宽均衡 ${c.balancePct}% ✓`;
+          craftMetric.className = 'pane-metric good';
+        } else {
+          craftMetric.textContent = `自动平衡 ${c.balancePct}% ✓`;
+          craftMetric.className = 'pane-metric good';
+        }
+
+        naiveBarFill.style.width = Math.max(8, n.balancePct) + '%';
+        naiveBarVal.textContent = `${n.balancePct}%`;
+        craftBarFill.style.width = Math.max(8, c.balancePct) + '%';
+        craftBarVal.textContent = `${c.balancePct}%`;
+      }
+
+      function updateCssReadout() {
+        const bodyRule = usePretty
+          ? `  text-wrap: pretty;          /* 正文防尾行孤词 */`
+          : `  text-wrap: wrap;            /* 未开 pretty */`;
+        cssReadout.textContent =
+`h1, .card-title, .dialog-title {
+  text-wrap: balance;         /* <= 6 行标题均衡折行 */
+  font-size: ${headFont}px;
+}
+.lead-copy {
+${bodyRule}
+  max-width: ${bodyMeasure}ch;            /* 黄金阅读行宽 */
+}`;
+      }
+
+      function applyVars() {
+        document.documentElement.style.setProperty('--box-w', boxWidth + 'px');
+        document.documentElement.style.setProperty('--head-fs', headFont + 'px');
+        document.documentElement.style.setProperty('--body-ch', bodyMeasure + 'ch');
+        widthVal.textContent = boxWidth + 'px';
+        fontVal.textContent = headFont + 'px';
+        measureVal.textContent = bodyMeasure + 'ch';
+        widthRange.value = String(boxWidth);
+        fontRange.value = String(headFont);
+        measureRange.value = String(bodyMeasure);
+        [widthRange, fontRange, measureRange].forEach(updateSliderFill);
+        updateCssReadout();
+        requestAnimationFrame(measureAll);
+      }
+
+      function stopSweep() {
+        if (sweepRaf) {
+          cancelAnimationFrame(sweepRaf);
+          sweepRaf = 0;
+        }
+        sweepBtn.classList.remove('is-running');
+        sweepBtn.textContent = '↔ 扫描宽幅变化';
+      }
+
+      // Smart orphan finder: scans a small width range to guarantee a dramatic naive-vs-balance contrast
+      function findBestOrphanWidth() {
+        const preset = PRESETS[currentPreset];
+        let bestW = preset.orphanWidth;
+        let bestScore = -999;
+        const startW = Math.max(236, preset.orphanWidth - 36);
+        const endW = Math.min(410, preset.orphanWidth + 36);
+        const prevW = boxWidth;
+
+        for (let w = startW; w <= endW; w += 6) {
+          document.documentElement.style.setProperty('--box-w', w + 'px');
+          const n = measureElementLines(naiveBox.querySelector('[data-measure="primary"]'));
+          const c = measureElementLines(craftBox.querySelector('[data-measure="primary"]'));
+          if (n.lines.length >= 2 && c.lines.length >= 2) {
+            const gap = c.balancePct - n.balancePct;
+            const bonus = n.hasOrphan ? 35 : 0;
+            const score = gap + bonus;
+            if (score > bestScore) {
+              bestScore = score;
+              bestW = w;
+            }
+          }
+        }
+        document.documentElement.style.setProperty('--box-w', prevW + 'px');
+        return bestW;
+      }
+
+      // Toolbar actions
+      orphanBtn.addEventListener('click', () => {
+        stopSweep();
+        simulateBr = false;
+        brToggle.checked = false;
+        renderScenes();
+        requestAnimationFrame(() => {
+          boxWidth = findBestOrphanWidth();
+          applyVars();
+          announce(`已锁定 ${boxWidth}px 痛点宽：左侧末行出现明显孤词，右侧 balance 保持对称均衡`);
+        });
+      });
+
+      sweepBtn.addEventListener('click', () => {
+        if (sweepRaf) {
+          stopSweep();
+          announce('已暂停宽幅扫描，可手动拖动滑块细察任意宽度');
+          return;
+        }
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          boxWidth = boxWidth > 320 ? 256 : 386;
+          applyVars();
+          announce(`减弱动效模式：已直接切换至 ${boxWidth}px 对比宽窄屏折行`);
+          return;
+        }
+        sweepBtn.classList.add('is-running');
+        sweepBtn.textContent = '⏸ 停止扫描';
+        announce('正在自动扫描 240px ↔ 416px 宽幅变化，观察左侧孤词反复出现与右侧持续均衡');
+        let lastTime = 0;
+        function step(ts) {
+          if (!lastTime) lastTime = ts;
+          const dt = Math.min(40, ts - lastTime);
+          lastTime = ts;
+          boxWidth += sweepDir * dt * 0.055;
+          if (boxWidth >= 416) { boxWidth = 416; sweepDir = -1; }
+          if (boxWidth <= 240) { boxWidth = 240; sweepDir = 1; }
+          const rounded = Math.round(boxWidth / 2) * 2;
+          document.documentElement.style.setProperty('--box-w', rounded + 'px');
+          widthVal.textContent = rounded + 'px';
+          widthRange.value = String(rounded);
+          updateSliderFill(widthRange);
+          measureAll();
+          sweepRaf = requestAnimationFrame(step);
+        }
+        sweepRaf = requestAnimationFrame(step);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        stopSweep();
+        const preset = PRESETS[currentPreset];
+        boxWidth = preset.defaultWidth;
+        headFont = preset.defaultFont;
+        bodyMeasure = 28;
+        usePretty = true;
+        simulateBr = false;
+        prettyToggle.checked = true;
+        brToggle.checked = false;
+        stage.dataset.pretty = 'true';
+        renderScenes();
+        requestAnimationFrame(() => {
+          boxWidth = findBestOrphanWidth();
+          applyVars();
+          announce('已恢复默认演示参数并定位典型孤词对比宽度');
+        });
+      });
+
+      // Segmented controls
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.group;
+          const idx = Number(btn.dataset.idx);
+          const val = btn.dataset.val;
+          if (group === 'view') {
+            stage.dataset.view = val;
+            viewThumb.style.transform = `translateX(${idx * 100}%)`;
+            requestAnimationFrame(measureAll);
+          } else if (group === 'preset') {
+            stopSweep();
+            currentPreset = val;
+            presetThumb.style.transform = `translateX(${idx * 100}%)`;
+            const preset = PRESETS[val];
+            boxWidth = preset.defaultWidth;
+            headFont = preset.defaultFont;
+            renderScenes();
+            requestAnimationFrame(() => {
+              boxWidth = findBestOrphanWidth();
+              applyVars();
+              announce(`已切换至「${btn.textContent}」场景并自动定位孤词对比宽度`);
+            });
+          }
+          document.querySelectorAll(`.seg-btn[data-group="${group}"]`).forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      // Toggles
+      xrayToggle.addEventListener('change', () => {
+        stage.dataset.xray = String(xrayToggle.checked);
+        if (xrayToggle.checked) requestAnimationFrame(measureAll);
+      });
+
+      prettyToggle.addEventListener('change', () => {
+        usePretty = prettyToggle.checked;
+        stage.dataset.pretty = String(usePretty);
+        updateCssReadout();
+        announce(usePretty ? '正文已开启 text-wrap: pretty 防尾行孤词' : '正文已切回普通 wrap');
+      });
+
+      brToggle.addEventListener('change', () => {
+        stopSweep();
+        simulateBr = brToggle.checked;
+        renderScenes();
+        if (simulateBr) {
+          boxWidth = Math.min(boxWidth, 276);
+          applyVars();
+          announce('左侧已插入手动 <br> 并收窄至 276px：立现错位三行撕裂');
+        } else {
+          applyVars();
+          announce('已移除手动 <br>，切回自然文本流对比');
+        }
+      });
+
+      // Sliders
+      widthRange.addEventListener('input', () => {
+        stopSweep();
+        boxWidth = Number(widthRange.value);
+        applyVars();
+      });
+      fontRange.addEventListener('input', () => {
+        headFont = Number(fontRange.value);
+        applyVars();
+      });
+      measureRange.addEventListener('input', () => {
+        bodyMeasure = Number(measureRange.value);
+        applyVars();
+      });
+
+      // Init
+      renderScenes();
+      function initLayout() {
+        boxWidth = findBestOrphanWidth();
+        applyVars();
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => requestAnimationFrame(initLayout));
+      }
+      requestAnimationFrame(() => requestAnimationFrame(initLayout));
+      window.addEventListener('resize', () => requestAnimationFrame(measureAll));
+    })();
+  </script>
+</body>
+</html>

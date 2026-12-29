@@ -438,6 +438,29 @@
       "tags": ["Filter Chips", "URL Sync", "零结果恢复"],
       "demoPath": "issues/019-faceted-filter-chips/demo.html",
       "docPath": "issues/019-faceted-filter-chips/README.md"
+    },
+    {
+      "id": "020",
+      "date": "2026-12-30",
+      "title": "标题平衡折行",
+      "term": "text-wrap: balance",
+      "category": "布局与结构",
+      "summary": "用原生平衡折行消除标题孤词悬尾，告别手动插换行符的响应式破版。",
+      "principle": "均衡折行 = 标题 `balance` + 正文 `pretty` + `ch` 限宽；切忌插 `<br>` 硬断行，或给长文套 `balance`。",
+      "notes": {
+        "ui": "多行标题视觉重心齐整匀称；用 `balance` 消除末行孤词悬尾；配合 `ch` 控宽告别头重脚轻",
+        "ux": "响应式窄屏与多语言永不破版；告别手动 `<br>` 在手机端错位断行；正文用 `pretty` 提升扫读连贯性",
+        "dx": "一行声明零脚本自动均衡折行；标题设 `text-wrap: balance`；长文仅用 `pretty` 防六行上限与耗时",
+        "ax": "渐进增强且零破坏读屏语义；不插 `<br>` 防读屏异常停顿；旧核自然回退普通折行，保留缩放自适配"
+      },
+      "usage": {
+        "good": "着陆页主标题、卡片网格标题、居中确认弹窗、紧凑气泡提示",
+        "avoid": "超六行长段落、高频动态列表、超窄表格单元、需严控行数区"
+      },
+      "promptRecipe": "请将页面标题与卡片文案升级为原生智能平衡折行（禁手动 <br> 硬断行）：① 1~4 行主标题、卡片头、弹窗标题与 Tooltip 设 text-wrap: balance 并配 max-width: 24ch~32ch 稳住重心；② 正文与描述段改用 text-wrap: pretty 与 max-width: 60ch，避开超 6 行长文或千行列表滥用 balance 防重排耗时；③ 禁混用 white-space: nowrap，保障 200% 缩放、多语言切换与读屏完整断句，旧核自然降级。",
+      "tags": ["text-wrap: pretty", "Orphan Control", "排版行宽"],
+      "demoPath": "issues/020-balanced-text-wrap/demo.html",
+      "docPath": "issues/020-balanced-text-wrap/README.md"
     }
   ]
 }
