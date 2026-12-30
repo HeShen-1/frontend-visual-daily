@@ -461,6 +461,29 @@
       "tags": ["text-wrap: pretty", "Orphan Control", "排版行宽"],
       "demoPath": "issues/020-balanced-text-wrap/demo.html",
       "docPath": "issues/020-balanced-text-wrap/README.md"
+    },
+    {
+      "id": "021",
+      "date": "2026-12-31",
+      "title": "防误删撤销条",
+      "term": "Undo Toast",
+      "category": "B端实战",
+      "summary": "用可撤销倒计时浮条替代高频确认弹窗，悬停停表防误删，彻底告别弹窗疲劳。",
+      "principle": "无痛防误删 = 延迟提交缓冲 + 倒计时撤销条 + 悬停聚焦停表；切忌每删必弹确认框，或撤销条秒闪不给机会。",
+      "notes": {
+        "ui": "深色浮条配进度轨直观传达缓冲窗；倒计时配 `tabular-nums` 锁宽不跳；底边倒数进度条暗示剩余可撤销时间",
+        "ux": "用可逆撤销终结弹窗疲劳误删；常规删除免弹窗，原位恢复保留列表位置；悬停或聚焦自动停表，高危才加输入确认",
+        "dx": "延迟提交配原位快照精准复原；先记原索引隐行，满时再发 `DELETE`；离页用 `keepalive` 补发防漏提交",
+        "ax": "撤销条须礼貌播报且键盘可达；用 `role=\"status\"` 播报操作结果；支 `⌘Z` 撤销与聚焦停表，减弱关滑入"
+      },
+      "usage": {
+        "good": "工单归档移除、邮件删除归类、权限成员解绑、批量移入回收站",
+        "avoid": "资金扣款转账、清空生产库、注销企业账号、不可逆合规签署"
+      },
+      "promptRecipe": "请将该 B 端删除/归档改为防误删撤销条（Undo Toast，替代高频确认弹窗）：① 常规删除 0ms 隐行并存原索引快照，缓冲 5s 后发 DELETE；② 底部浮起深色 Toast，配 tabular-nums 倒计时、scaleX 进度条与「撤销 ⌘Z」按钮，支 Cmd/Ctrl+Z 原位恢复；③ 悬停或聚焦停表，离页用 fetch keepalive 兜底；④ 不可逆高危项走输入名称解锁；⑤ 配 role=\"status\" 与 aria-live=\"polite\"，减弱动效关滑入。",
+      "tags": ["Deferred Commit", "Hover-to-Pause", "防误删"],
+      "demoPath": "issues/021-undo-toast/demo.html",
+      "docPath": "issues/021-undo-toast/README.md"
     }
   ]
 }

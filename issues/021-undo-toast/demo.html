@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>021 · 防误删撤销条 Undo Toast · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f7f8fb;
+      --surface-hover: #f2f4f8;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e4e6ec;
+      --hairline-soft: #eef0f5;
+      --keycap-line: #cfd2da;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #5c5f6a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --accent-border: rgba(79, 70, 229, 0.24);
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #dc2626;
+      --naive-bg: #fef2f2;
+      --naive-border: #fecaca;
+
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #059669;
+      --craft-bg: #ecfdf5;
+      --craft-border: #a7f3d0;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #92400e;
+
+      --toast-bg: #181a20;
+      --toast-border: rgba(255, 255, 255, 0.12);
+      --toast-ink: #f8fafc;
+      --toast-muted: #a1a8b8;
+      --toast-track: rgba(255, 255, 255, 0.14);
+      --toast-bar: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --toast-bar-paused: #fbbf24;
+      --toast-btn-bg: #ffffff;
+      --toast-btn-ink: #141518;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      --pane-h: 344px;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a2b3;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-ink: #c7d2fe;
+      --accent-border: rgba(129, 140, 248, 0.34);
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --naive-bg: rgba(239, 68, 68, 0.13);
+      --naive-border: rgba(248, 113, 113, 0.32);
+
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --craft-bg: rgba(16, 185, 129, 0.14);
+      --craft-border: rgba(52, 211, 153, 0.32);
+
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.34);
+      --warn-ink: #fcd34d;
+
+      --toast-bg: #232836;
+      --toast-border: rgba(255, 255, 255, 0.14);
+      --toast-ink: #f8fafc;
+      --toast-muted: #b0b8c9;
+      --toast-track: rgba(255, 255, 255, 0.12);
+      --toast-btn-bg: #f8fafc;
+      --toast-btn-ink: #111318;
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.32);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--craft-stroke);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 140ms ease, background 140ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.97); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .play-btn.secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .play-btn.secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--keycap-line);
+      opacity: 1;
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .stage[data-view="naive"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="naive"] .pane-craft { display: none; }
+    .stage[data-view="craft"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="craft"] .pane-naive { display: none; }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .pane-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pane-naive .pane-badge {
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+    }
+    .pane-craft .pane-badge {
+      background: var(--craft-badge-bg);
+      color: var(--craft-badge-ink);
+    }
+
+    .pane-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pane-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .pane-naive .pane-metric.bad {
+      background: var(--naive-bg);
+      border-color: var(--naive-border);
+      color: var(--naive-badge-ink);
+    }
+    .pane-craft .pane-metric.good {
+      background: var(--craft-bg);
+      border-color: var(--craft-border);
+      color: var(--craft-badge-ink);
+    }
+
+    /* Workbench Viewport */
+    .workbench {
+      position: relative;
+      height: var(--pane-h);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      background: var(--surface-sub);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wb-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .wb-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wb-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .wb-alert-strip {
+      background: var(--naive-bg);
+      border-bottom: 1px solid var(--naive-border);
+      color: var(--naive-badge-ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 11px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .wb-alert-strip.show { display: flex; }
+
+    .list-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 64px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-soft);
+      transition: background 150ms ease, border-color 150ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    .item-row:hover {
+      border-color: var(--hairline);
+      background: var(--surface-hover);
+    }
+    .item-row.restored-flash {
+      border-color: var(--craft-stroke);
+      background: var(--craft-bg);
+      animation: restorePulse 720ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes restorePulse {
+      0% { transform: translateY(-4px) scale(0.985); opacity: 0.4; }
+      45% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .row-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .row-id.danger {
+      color: var(--naive-badge-ink);
+    }
+
+    .row-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .risk-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .row-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .row-btn {
+      appearance: none;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .row-btn:hover {
+      background: var(--naive-bg);
+      border-color: var(--naive-border);
+      color: var(--naive-badge-ink);
+    }
+    .row-btn:active { transform: scale(0.96); }
+    .row-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .row-btn.danger-btn {
+      background: var(--naive-bg);
+      border-color: var(--naive-border);
+      color: var(--naive-badge-ink);
+    }
+    .row-btn.danger-btn:hover {
+      background: var(--naive-stroke);
+      border-color: var(--naive-stroke);
+      color: #ffffff;
+    }
+
+    .empty-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    /* Blocking Confirm Modal (Naive & High-Risk Type-to-Confirm) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 312px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 15px 16px;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: modalIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .modal-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--naive-badge-bg);
+      color: var(--naive-badge-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .friction-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .friction-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .friction-input:focus {
+      border-color: var(--naive-stroke);
+      box-shadow: 0 0 0 3px var(--naive-badge-bg);
+      background: var(--surface);
+    }
+
+    .quick-fill {
+      align-self: flex-start;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-fill:hover { text-decoration: underline; }
+    .quick-fill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .m-btn {
+      appearance: none;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 140ms ease, background 140ms ease;
+    }
+    .m-btn:hover { background: var(--surface-hover); color: var(--ink); }
+    .m-btn.danger {
+      background: var(--naive-stroke);
+      border-color: var(--naive-stroke);
+      color: #ffffff;
+    }
+    .m-btn.danger:hover { opacity: 0.92; background: var(--naive-stroke); color: #ffffff; }
+    .m-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .m-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Floating Undo Toast (Craft) */
+    .toast-dock {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .undo-toast {
+      pointer-events: auto;
+      position: relative;
+      width: 100%;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      border: 1px solid var(--toast-border);
+      border-radius: 12px;
+      padding: 9px 11px 12px;
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      transform: translateY(18px) scale(0.97);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, visibility 200ms ease;
+    }
+    .undo-toast.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .toast-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toast-msg {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--toast-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: var(--toast-muted);
+    }
+
+    .toast-timer {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #a7f3d0;
+    }
+    .undo-toast.paused .toast-timer {
+      color: var(--toast-bar-paused);
+    }
+
+    .pause-pill {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 16px;
+    }
+    .undo-toast.paused .pause-pill { display: inline-flex; }
+
+    .toast-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .undo-btn {
+      appearance: none;
+      border: 0;
+      background: var(--toast-btn-bg);
+      color: var(--toast-btn-ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 120ms ease, opacity 140ms ease;
+    }
+    .undo-btn:hover { opacity: 0.92; }
+    .undo-btn:active { transform: scale(0.96); }
+    .undo-btn:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+
+    .undo-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.1);
+      color: #334155;
+      line-height: 15px;
+    }
+
+    .toast-close {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--toast-muted);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .toast-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .toast-close:focus-visible { outline: 2px solid #818cf8; outline-offset: 1px; }
+
+    .toast-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--toast-track);
+    }
+
+    .toast-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--toast-bar);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+    .undo-toast.paused .toast-progress-fill {
+      background: var(--toast-bar-paused);
+    }
+
+    .flaw-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 9px;
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
+
+    /* X-Ray Diagnostic Panel */
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .xray-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .xray-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat-pill {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 8px;
+      padding: 6px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .stat-pill.bad .stat-num { color: var(--naive-badge-ink); }
+    .stat-pill.good .stat-num { color: var(--craft-badge-ink); }
+
+    .state-chain {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .state-node {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-sub);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .state-node.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+    }
+    .state-node.active.good {
+      background: var(--craft-bg);
+      border-color: var(--craft-border);
+      color: var(--craft-badge-ink);
+    }
+    .state-node.active.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+    .state-arrow {
+      color: var(--ink-muted);
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline);
+      isolation: isolate;
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 62px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 14px 16px;
+      justify-content: center;
+    }
+    body.thumb .pane { padding: 11px; gap: 8px; }
+    body.thumb .workbench { height: 320px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-panel { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#021 · 2026-12-31</span>
+          <span class="cat-pill"><span class="cat-dot"></span>B端实战</span>
+        </div>
+        <h1>防误删撤销条（Undo Toast）</h1>
+        <p class="sub">对比「高频阻断确认弹窗 + 立即硬删」与「延迟提交撤销浮条 + 悬停停表 + 高危分级防呆」在容错率与操作心流上的差异。</p>
+      </div>
+      <a class="back" href="../../" aria-label="返回画廊主页">← 返回画廊</a>
+    </header>
+
+    <main class="bento-shell">
+      <section class="stage" id="stage" data-view="both" data-xray="true" aria-label="防误删撤销条交互对比舞台">
+        <div class="stage-toolbar">
+          <div class="status-chip" id="stageStatus">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="stageStatusText">提示：右侧归档无弹窗阻断，悬停浮条自动停表，随时按 ⌘Z / Ctrl+Z 原位恢复</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="play-btn" id="simFlowBtn">▶ 演示：误删 → 悬停停表 → ⌘Z 撤销</button>
+            <button type="button" class="play-btn secondary" id="simDangerBtn">测试高危分级</button>
+            <button type="button" class="play-btn secondary" id="resetBtn">重置示例</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- NAIVE PANE -->
+          <article class="pane pane-naive" aria-label="普通做法：高频弹窗确认与立即硬删">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="pane-badge">普通做法</span>
+                <span class="pane-name">每删必弹确认框 + 立即硬删</span>
+              </div>
+              <span class="pane-metric bad" id="naiveMetric">弹窗阻断 1 次 · 不可恢复</span>
+            </div>
+
+            <div class="workbench" id="naiveWorkbench">
+              <div class="wb-header">
+                <span class="wb-title">审批与运维台账</span>
+                <span class="wb-count" id="naiveCount">剩余 6 项</span>
+              </div>
+              <div class="wb-alert-strip" id="naiveAlertStrip">
+                <span id="naiveAlertText">已硬删 0 项，数据无法找回</span>
+                <span class="mono-id">DELETE 立即落库</span>
+              </div>
+              <div class="list-scroll" id="naiveList"></div>
+
+              <!-- Nagging Modal Overlay -->
+              <div class="modal-backdrop" id="naiveModal" role="dialog" aria-modal="true" aria-labelledby="naiveModalTitle">
+                <div class="modal-card">
+                  <div class="modal-title" id="naiveModalTitle">
+                    <span class="modal-icon" aria-hidden="true">!</span>
+                    <span>确定要删除该记录吗？</span>
+                  </div>
+                  <p class="modal-desc" id="naiveModalDesc">删除后将立即生效且无法撤销。</p>
+                  <div class="modal-actions">
+                    <button type="button" class="m-btn" id="naiveCancelBtn">取消</button>
+                    <button type="button" class="m-btn danger" id="naiveConfirmBtn">确认删除</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              痛点：无论轻重一律弹相同确认框，高频操作极易产生<strong>弹窗疲劳（Alert Fatigue）</strong>闭眼误点；一旦点下确认立刻硬删，毫无反悔窗口。
+            </div>
+          </article>
+
+          <!-- CRAFT PANE -->
+          <article class="pane pane-craft" aria-label="优化做法：延迟撤销缓冲条与高危分级防呆">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="pane-badge">优化做法</span>
+                <span class="pane-name">Undo Toast 延迟提交 + 风险分级</span>
+              </div>
+              <span class="pane-metric good" id="craftMetric">缓冲中 1 项 · 0 次弹窗</span>
+            </div>
+
+            <div class="workbench" id="craftWorkbench">
+              <div class="wb-header">
+                <span class="wb-title">审批与运维台账</span>
+                <span class="wb-count" id="craftCount">可见 5 项</span>
+              </div>
+              <div class="list-scroll" id="craftList"></div>
+
+              <!-- Floating Undo Toast -->
+              <div class="toast-dock">
+                <div
+                  class="undo-toast"
+                  id="undoToast"
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  tabindex="0"
+                >
+                  <div class="toast-left">
+                    <div class="toast-msg" id="toastMsg">已归档「华东渠道返利对账单」</div>
+                    <div class="toast-meta">
+                      <span class="toast-timer" id="toastTimer">3.4s 后提交</span>
+                      <span class="pause-pill" id="pausePill">⏸ 已停表</span>
+                    </div>
+                  </div>
+                  <div class="toast-right">
+                    <button type="button" class="undo-btn" id="undoBtn">
+                      <span>撤销</span>
+                      <span class="undo-kbd" aria-hidden="true">⌘Z</span>
+                    </button>
+                    <button type="button" class="toast-close" id="toastCommitNow" aria-label="立即提交归档并关闭提示">×</button>
+                  </div>
+                  <div class="toast-progress-track" aria-hidden="true">
+                    <div class="toast-progress-fill" id="toastBar"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- High-Risk Type-to-Confirm Modal (Only for Irreversible Danger) -->
+              <div class="modal-backdrop" id="dangerModal" role="dialog" aria-modal="true" aria-labelledby="dangerModalTitle">
+                <div class="modal-card">
+                  <div class="modal-title" id="dangerModalTitle">
+                    <span class="modal-icon" aria-hidden="true">⚠</span>
+                    <span>高危不可逆操作确认</span>
+                  </div>
+                  <p class="modal-desc">
+                    清空 <code>ENV-999</code> 预发租户全量账套无法撤销。请输入环境编号 <code>ENV-999</code> 以解锁执行：
+                  </p>
+                  <div class="friction-box">
+                    <input
+                      type="text"
+                      class="friction-input"
+                      id="frictionInput"
+                      placeholder="输入 ENV-999 解锁按钮"
+                      autocomplete="off"
+                      aria-label="输入 ENV-999 确认高危操作"
+                    />
+                    <button type="button" class="quick-fill" id="quickFillBtn">点击自动填入 ENV-999（体验解锁）</button>
+                  </div>
+                  <div class="modal-actions">
+                    <button type="button" class="m-btn" id="dangerCancelBtn">取消</button>
+                    <button type="button" class="m-btn danger" id="dangerConfirmBtn" disabled>永久清空</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              优势：常规归档 <code>0ms</code> 隐行并在本地缓冲倒计时，悬停或聚焦自动停表、点「撤销」零请求原位恢复；仅不可逆高危项启用 <code>Type-to-Confirm</code> 输入防呆。
+            </div>
+          </article>
+        </div>
+
+        <!-- X-Ray Diagnostic Panel -->
+        <div class="xray-panel" aria-label="延迟提交生命周期与容错指标诊断">
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>操作容错与请求对比</span>
+              <span class="mono-id" id="xrayWindowTag">缓冲窗 5.0s</span>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-pill bad">
+                <span>左侧阻断弹窗</span>
+                <span class="stat-num" id="statNaiveModals">1 次</span>
+              </div>
+              <div class="stat-pill bad">
+                <span>左侧不可逆硬删</span>
+                <span class="stat-num" id="statNaiveHard">0 项</span>
+              </div>
+              <div class="stat-pill good">
+                <span>右侧已拦截撤销</span>
+                <span class="stat-num" id="statCraftUndone">0 次</span>
+              </div>
+              <div class="stat-pill good">
+                <span>右侧延迟落库</span>
+                <span class="stat-num" id="statCraftCommitted">0 项</span>
+              </div>
+            </div>
+          </div>
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>延迟提交状态机（Deferred Commit）</span>
+              <span class="mono-id" id="stateLabel">BUFFERED · 预览停表</span>
+            </div>
+            <div class="state-chain" id="stateChain">
+              <span class="state-node" data-step="idle">① 待命</span>
+              <span class="state-arrow" aria-hidden="true">→</span>
+              <span class="state-node" data-step="buffered">② 0ms 隐行缓冲</span>
+              <span class="state-arrow" aria-hidden="true">→</span>
+              <span class="state-node" data-step="paused">⏸ 悬停停表</span>
+              <span class="state-arrow" aria-hidden="true">→</span>
+              <span class="state-node" data-step="undone">↩ 零请求复原</span>
+              <span class="state-arrow" aria-hidden="true">/</span>
+              <span class="state-node" data-step="committed">✓ 满时 DELETE</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Studio Controls -->
+      <section class="controls" aria-label="演示参数控制区">
+        <div class="controls-top">
+          <div class="seg-wrap">
+            <span class="ctrl-label">对比视角</span>
+            <div class="segmented" role="tablist" aria-label="展示模式切换">
+              <div class="seg-thumb" id="segThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-view="both" data-idx="0">双栏对比</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="naive" data-idx="1">仅普通做法</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="craft" data-idx="2">仅优化做法</button>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="hoverPauseToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>悬停 / 聚焦自动停表</span>
+            </label>
+            <label class="switch-label">
+              <input class="switch-input" type="checkbox" id="xrayToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>显示延迟提交诊断</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>撤销缓冲窗口（Deferred Commit 时长）</span>
+              <span class="slider-val" id="windowVal">5.0s</span>
+            </div>
+            <input class="studio-range" id="windowRange" type="range" min="3000" max="8000" step="500" value="5000" aria-label="调整撤销缓冲窗口时长" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>列表视口高度（模拟不同屏幕密度）</span>
+              <span class="slider-val" id="heightVal">344px</span>
+            </div>
+            <input class="studio-range" id="heightRange" type="range" min="292" max="420" step="4" value="344" aria-label="调整列表视口高度" />
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get('embed') === '1';
+      const isThumb = params.get('thumb') === '1';
+
+      if (isEmbed || isThumb) document.body.classList.add('embed');
+      if (isThumb) document.body.classList.add('thumb');
+
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+      }
+
+      const urlTheme = params.get('theme');
+      let initialTheme = 'light';
+      if (urlTheme === 'dark' || urlTheme === 'light') {
+        initialTheme = urlTheme;
+      } else {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          if (saved === 'dark' || saved === 'light') {
+            initialTheme = saved;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            initialTheme = 'dark';
+          }
+        } catch (_) {}
+      }
+      applyTheme(initialTheme);
+
+      window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (data && data.type === 'fvd-theme' && (data.theme === 'dark' || data.theme === 'light')) {
+          applyTheme(data.theme);
+        }
+      });
+
+      const SEED_ITEMS = [
+        { id: 'DOC-401', title: 'Q4 研发云算力预算归档', dept: '研发部', meta: '¥128,000', danger: false },
+        { id: 'DOC-402', title: '华东渠道返利对账单', dept: '财务部', meta: '¥64,500', danger: false },
+        { id: 'DOC-403', title: '核心网关证书续期任务', dept: '运维组', meta: '例行归档', danger: false },
+        { id: 'DOC-404', title: '外部设计外包合同草稿', dept: '设计部', meta: '¥32,000', danger: false },
+        { id: 'DOC-405', title: '客户成功周报导出队列', dept: '运营部', meta: '定时队列', danger: false },
+        { id: 'ENV-999', title: '清空预发租户全量账套', dept: '平台底座', meta: '不可逆高危', danger: true }
+      ];
+
+      // State
+      let naiveItems = [];
+      let naivePendingId = null;
+      let naiveModalCount = 0;
+      let naiveHardDeleted = 0;
+
+      let craftItems = [];
+      let pendingQueue = []; // [{ item, originalIndex }]
+      let craftUndoneCount = 0;
+      let craftCommittedCount = 0;
+      let bufferDurationMs = 5000;
+      let remainingMs = 0;
+      let lastTickTs = 0;
+      let rafId = 0;
+      let isHoverPaused = false;
+      let isFocusPaused = false;
+      let isPreviewFreeze = false;
+      let hoverPauseEnabled = true;
+      let lastRestoredIds = new Set();
+      let simTimers = [];
+
+      // Elements
+      const stage = document.getElementById('stage');
+      const stageStatusText = document.getElementById('stageStatusText');
+      const liveRegion = document.getElementById('liveRegion');
+
+      const naiveList = document.getElementById('naiveList');
+      const naiveCount = document.getElementById('naiveCount');
+      const naiveMetric = document.getElementById('naiveMetric');
+      const naiveAlertStrip = document.getElementById('naiveAlertStrip');
+      const naiveAlertText = document.getElementById('naiveAlertText');
+      const naiveModal = document.getElementById('naiveModal');
+      const naiveModalDesc = document.getElementById('naiveModalDesc');
+      const naiveCancelBtn = document.getElementById('naiveCancelBtn');
+      const naiveConfirmBtn = document.getElementById('naiveConfirmBtn');
+
+      const craftList = document.getElementById('craftList');
+      const craftCount = document.getElementById('craftCount');
+      const craftMetric = document.getElementById('craftMetric');
+      const undoToast = document.getElementById('undoToast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastTimer = document.getElementById('toastTimer');
+      const pausePill = document.getElementById('pausePill');
+      const toastBar = document.getElementById('toastBar');
+      const undoBtn = document.getElementById('undoBtn');
+      const toastCommitNow = document.getElementById('toastCommitNow');
+
+      const dangerModal = document.getElementById('dangerModal');
+      const frictionInput = document.getElementById('frictionInput');
+      const quickFillBtn = document.getElementById('quickFillBtn');
+      const dangerCancelBtn = document.getElementById('dangerCancelBtn');
+      const dangerConfirmBtn = document.getElementById('dangerConfirmBtn');
+
+      const statNaiveModals = document.getElementById('statNaiveModals');
+      const statNaiveHard = document.getElementById('statNaiveHard');
+      const statCraftUndone = document.getElementById('statCraftUndone');
+      const statCraftCommitted = document.getElementById('statCraftCommitted');
+      const stateLabel = document.getElementById('stateLabel');
+      const xrayWindowTag = document.getElementById('xrayWindowTag');
+
+      const segThumb = document.getElementById('segThumb');
+      const hoverPauseToggle = document.getElementById('hoverPauseToggle');
+      const xrayToggle = document.getElementById('xrayToggle');
+      const windowRange = document.getElementById('windowRange');
+      const windowVal = document.getElementById('windowVal');
+      const heightRange = document.getElementById('heightRange');
+      const heightVal = document.getElementById('heightVal');
+
+      function announce(msg) {
+        liveRegion.textContent = '';
+        requestAnimationFrame(() => {
+          liveRegion.textContent = msg;
+        });
+        stageStatusText.textContent = msg;
+      }
+
+      function clearSimTimers() {
+        simTimers.forEach((t) => clearTimeout(t));
+        simTimers = [];
+      }
+
+      function updateSliderFill(el) {
+        const min = Number(el.min);
+        const max = Number(el.max);
+        const val = Number(el.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        el.style.setProperty('--pct', pct + '%');
+      }
+
+      function setLifecycleStep(step, text, tone) {
+        stateLabel.textContent = text;
+        document.querySelectorAll('#stateChain .state-node').forEach((node) => {
+          const active = node.dataset.step === step;
+          node.classList.toggle('active', active);
+          node.classList.remove('good', 'warn');
+          if (active && tone) node.classList.add(tone);
+        });
+      }
+
+      function updateDiagnostics() {
+        statNaiveModals.textContent = naiveModalCount + ' 次';
+        statNaiveHard.textContent = naiveHardDeleted + ' 项';
+        statCraftUndone.textContent = craftUndoneCount + ' 次';
+        statCraftCommitted.textContent = craftCommittedCount + ' 项';
+
+        naiveMetric.textContent = `弹窗阻断 ${naiveModalCount} 次 · 硬删 ${naiveHardDeleted} 项`;
+        if (pendingQueue.length > 0) {
+          craftMetric.textContent = `缓冲中 ${pendingQueue.length} 项 · 0 次弹窗`;
+        } else {
+          craftMetric.textContent = `已挽回 ${craftUndoneCount} 次 · 0 次误删`;
+        }
+      }
+
+      function renderNaive() {
+        naiveCount.textContent = `剩余 ${naiveItems.length} 项`;
+        if (naiveHardDeleted > 0) {
+          naiveAlertStrip.classList.add('show');
+          naiveAlertText.textContent = `已永久硬删 ${naiveHardDeleted} 项（无撤销窗口）`;
+        } else {
+          naiveAlertStrip.classList.remove('show');
+        }
+
+        if (naiveItems.length === 0) {
+          naiveList.innerHTML = `<div class="empty-list">所有记录已被永久删除，无法撤销恢复。</div>`;
+        } else {
+          naiveList.innerHTML = naiveItems
+            .map(
+              (item) => `
+              <div class="item-row">
+                <span class="row-id ${item.danger ? 'danger' : ''}">${item.id}</span>
+                <div class="row-main">
+                  <div class="row-title-line">
+                    <span class="row-title">${item.title}</span>
+                    ${item.danger ? '<span class="risk-tag">高危</span>' : ''}
+                  </div>
+                  <div class="row-sub">
+                    <span>${item.dept}</span>
+                    <span>·</span>
+                    <span>${item.meta}</span>
+                  </div>
+                </div>
+                <button type="button" class="row-btn ${item.danger ? 'danger-btn' : ''}" data-naive-del="${item.id}">
+                  ${item.danger ? '清空' : '归档'}
+                </button>
+              </div>
+            `
+            )
+            .join('');
+        }
+        updateDiagnostics();
+      }
+
+      function renderCraft() {
+        craftCount.textContent = `可见 ${craftItems.length} 项`;
+        if (craftItems.length === 0) {
+          craftList.innerHTML = `<div class="empty-list">台账已清空，点击底部撤销条或右上角「重置示例」恢复。</div>`;
+        } else {
+          craftList.innerHTML = craftItems
+            .map((item) => {
+              const flash = lastRestoredIds.has(item.id) ? ' restored-flash' : '';
+              return `
+                <div class="item-row${flash}">
+                  <span class="row-id ${item.danger ? 'danger' : ''}">${item.id}</span>
+                  <div class="row-main">
+                    <div class="row-title-line">
+                      <span class="row-title">${item.title}</span>
+                      ${item.danger ? '<span class="risk-tag">高危</span>' : ''}
+                    </div>
+                    <div class="row-sub">
+                      <span>${item.dept}</span>
+                      <span>·</span>
+                      <span>${item.meta}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="row-btn ${item.danger ? 'danger-btn' : ''}" data-craft-del="${item.id}">
+                    ${item.danger ? '清空' : '归档'}
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+        }
+        updateDiagnostics();
+      }
+
+      function isToastPaused() {
+        if (isPreviewFreeze) return true;
+        if (!hoverPauseEnabled) return false;
+        return isHoverPaused || isFocusPaused;
+      }
+
+      function syncToastVisual() {
+        if (pendingQueue.length === 0) {
+          undoToast.classList.remove('open', 'paused');
+          return;
+        }
+        const latest = pendingQueue[pendingQueue.length - 1].item;
+        if (pendingQueue.length === 1) {
+          toastMsg.textContent = `已归档「${latest.title}」`;
+        } else {
+          toastMsg.textContent = `已归档 ${pendingQueue.length} 项（含「${latest.title}」）`;
+        }
+
+        const sec = Math.max(0, remainingMs / 1000).toFixed(1);
+        const ratio = Math.max(0, Math.min(1, remainingMs / bufferDurationMs));
+        toastBar.style.transform = `scaleX(${ratio})`;
+
+        const paused = isToastPaused();
+        undoToast.classList.add('open');
+        undoToast.classList.toggle('paused', paused);
+
+        if (isPreviewFreeze) {
+          toastTimer.textContent = `${sec}s 后延迟提交`;
+          pausePill.textContent = '⏸ 预览停表';
+          setLifecycleStep('paused', 'PAUSED · 预览停表（点撤销体验复原）', 'warn');
+        } else if (paused) {
+          toastTimer.textContent = `剩余 ${sec}s`;
+          pausePill.textContent = isFocusPaused ? '⏸ 聚焦停表' : '⏸ 悬停停表';
+          setLifecycleStep('paused', 'PAUSED · 悬停/聚焦自动停表', 'warn');
+        } else {
+          toastTimer.textContent = `${sec}s 后延迟提交`;
+          setLifecycleStep('buffered', `BUFFERED · 倒计时 ${sec}s`, '');
+        }
+      }
+
+      function stopTicker() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      function tick(now) {
+        if (pendingQueue.length === 0) {
+          stopTicker();
+          return;
+        }
+        if (!lastTickTs) lastTickTs = now;
+        const delta = now - lastTickTs;
+        lastTickTs = now;
+
+        if (!isToastPaused()) {
+          remainingMs = Math.max(0, remainingMs - delta);
+          if (remainingMs <= 0) {
+            commitPendingQueue();
+            return;
+          }
+        }
+        syncToastVisual();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startTicker() {
+        stopTicker();
+        lastTickTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function archiveCraftItem(id, opts) {
+        const idx = craftItems.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const [removed] = craftItems.splice(idx, 1);
+        pendingQueue.push({ item: removed, originalIndex: idx });
+        lastRestoredIds.clear();
+
+        const freeze = Boolean(opts && opts.freeze);
+        isPreviewFreeze = freeze;
+        remainingMs = freeze ? Math.round(bufferDurationMs * 0.68) : bufferDurationMs;
+
+        renderCraft();
+        syncToastVisual();
+
+        if (!freeze) {
+          startTicker();
+          announce(`已将「${removed.title}」移入 ${(bufferDurationMs / 1000).toFixed(1)} 秒撤销缓冲，按 ⌘Z 可原位恢复`);
+        }
+      }
+
+      function undoPendingQueue() {
+        if (pendingQueue.length === 0) return;
+        stopTicker();
+        const restored = [];
+        // Restore in reverse order so original indices stay exact
+        for (let i = pendingQueue.length - 1; i >= 0; i--) {
+          const entry = pendingQueue[i];
+          const insertAt = Math.min(entry.originalIndex, craftItems.length);
+          craftItems.splice(insertAt, 0, entry.item);
+          restored.push(entry.item);
+        }
+        pendingQueue = [];
+        isPreviewFreeze = false;
+        isHoverPaused = false;
+        isFocusPaused = false;
+        craftUndoneCount += 1;
+
+        lastRestoredIds = new Set(restored.map((x) => x.id));
+        renderCraft();
+        syncToastVisual();
+        setLifecycleStep('undone', 'CANCELLED · 零请求原位复原', 'good');
+        announce(`已撤销归档，「${restored[0].title}」等 ${restored.length} 项原位恢复，未发出任何 DELETE 请求`);
+
+        setTimeout(() => {
+          lastRestoredIds.clear();
+          renderCraft();
+        }, 760);
+      }
+
+      function commitPendingQueue(manual) {
+        if (pendingQueue.length === 0) return;
+        stopTicker();
+        const count = pendingQueue.length;
+        const firstTitle = pendingQueue[0].item.title;
+        pendingQueue = [];
+        isPreviewFreeze = false;
+        isHoverPaused = false;
+        isFocusPaused = false;
+        craftCommittedCount += count;
+
+        syncToastVisual();
+        updateDiagnostics();
+        setLifecycleStep('committed', `COMMITTED · 已延迟提交 DELETE (${count} 项)`, 'good');
+        announce(
+          manual
+            ? `已手动确认并提交「${firstTitle}」等 ${count} 项归档请求`
+            : `缓冲窗口结束，后台已静默发送 DELETE 提交「${firstTitle}」等 ${count} 项`
+        );
+      }
+
+      // Naive Modal Control
+      function openNaiveModal(id) {
+        const target = naiveItems.find((x) => x.id === id);
+        if (!target) return;
+        naivePendingId = id;
+        naiveModalCount += 1;
+        naiveModalDesc.textContent = `确定要删除「${target.title}」（${target.id}）吗？确认后将立即硬删且无法恢复。`;
+        naiveModal.classList.add('open');
+        updateDiagnostics();
+      }
+
+      function closeNaiveModal() {
+        naivePendingId = null;
+        naiveModal.classList.remove('open');
+      }
+
+      // High-Risk Type-to-Confirm Modal
+      function openDangerModal() {
+        frictionInput.value = '';
+        dangerConfirmBtn.disabled = true;
+        dangerModal.classList.add('open');
+        setTimeout(() => frictionInput.focus(), 40);
+        announce('高危不可逆操作：需输入 ENV-999 解锁，避免误点确认');
+      }
+
+      function closeDangerModal() {
+        dangerModal.classList.remove('open');
+      }
+
+      // Event Listeners: Naive Pane
+      naiveList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-naive-del]');
+        if (!btn) return;
+        openNaiveModal(btn.dataset.naiveDel);
+        announce('左侧弹出阻断确认框（常规操作也被强行打断）');
+      });
+
+      naiveCancelBtn.addEventListener('click', () => {
+        closeNaiveModal();
+        announce('已取消左侧确认弹窗');
+      });
+
+      naiveConfirmBtn.addEventListener('click', () => {
+        if (!naivePendingId) return;
+        const idx = naiveItems.findIndex((x) => x.id === naivePendingId);
+        if (idx !== -1) {
+          const [deleted] = naiveItems.splice(idx, 1);
+          naiveHardDeleted += 1;
+          closeNaiveModal();
+          renderNaive();
+          announce(`左侧已立即硬删「${deleted.title}」，无撤销机会`);
+        }
+      });
+
+      // Event Listeners: Craft Pane
+      craftList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-craft-del]');
+        if (!btn) return;
+        const id = btn.dataset.craftDel;
+        const target = craftItems.find((x) => x.id === id);
+        if (!target) return;
+        if (target.danger) {
+          openDangerModal();
+        } else {
+          archiveCraftItem(id, { freeze: false });
+        }
+      });
+
+      undoBtn.addEventListener('click', undoPendingQueue);
+      toastCommitNow.addEventListener('click', () => commitPendingQueue(true));
+
+      undoToast.addEventListener('mouseenter', () => {
+        if (pendingQueue.length === 0) return;
+        if (isPreviewFreeze) isPreviewFreeze = false;
+        isHoverPaused = true;
+        if (!rafId) startTicker();
+        syncToastVisual();
+      });
+
+      undoToast.addEventListener('mouseleave', () => {
+        isHoverPaused = false;
+        if (pendingQueue.length > 0 && !isPreviewFreeze && !rafId) startTicker();
+        syncToastVisual();
+      });
+
+      undoToast.addEventListener('focusin', () => {
+        if (pendingQueue.length === 0) return;
+        if (isPreviewFreeze) isPreviewFreeze = false;
+        isFocusPaused = true;
+        if (!rafId) startTicker();
+        syncToastVisual();
+      });
+
+      undoToast.addEventListener('focusout', (e) => {
+        if (!undoToast.contains(e.relatedTarget)) {
+          isFocusPaused = false;
+          syncToastVisual();
+        }
+      });
+
+      // High-Risk Friction Modal
+      frictionInput.addEventListener('input', () => {
+        dangerConfirmBtn.disabled = frictionInput.value.trim().toUpperCase() !== 'ENV-999';
+      });
+
+      quickFillBtn.addEventListener('click', () => {
+        frictionInput.value = 'ENV-999';
+        dangerConfirmBtn.disabled = false;
+        dangerConfirmBtn.focus();
+      });
+
+      dangerCancelBtn.addEventListener('click', closeDangerModal);
+
+      dangerConfirmBtn.addEventListener('click', () => {
+        if (frictionInput.value.trim().toUpperCase() !== 'ENV-999') return;
+        craftItems = craftItems.filter((x) => x.id !== 'ENV-999');
+        craftCommittedCount += 1;
+        closeDangerModal();
+        renderCraft();
+        setLifecycleStep('committed', 'CONFIRMED · 高危操作已通过输入校验执行', 'warn');
+        announce('已完成高危项 ENV-999 的输入防呆校验并执行清空');
+      });
+
+      // Global Shortcuts: Cmd/Ctrl+Z to undo, Esc to close modal
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          if (pendingQueue.length > 0) {
+            e.preventDefault();
+            undoPendingQueue();
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeNaiveModal();
+          closeDangerModal();
+        }
+      });
+
+      // Reset & Initial State
+      function resetDemo(withPreviewSnapshot) {
+        clearSimTimers();
+        stopTicker();
+        closeNaiveModal();
+        closeDangerModal();
+
+        naiveItems = SEED_ITEMS.map((x) => ({ ...x }));
+        craftItems = SEED_ITEMS.map((x) => ({ ...x }));
+        naivePendingId = null;
+        naiveModalCount = 0;
+        naiveHardDeleted = 0;
+        pendingQueue = [];
+        craftUndoneCount = 0;
+        craftCommittedCount = 0;
+        isHoverPaused = false;
+        isFocusPaused = false;
+        isPreviewFreeze = false;
+        lastRestoredIds.clear();
+
+        renderNaive();
+        renderCraft();
+        syncToastVisual();
+        setLifecycleStep('idle', 'IDLE · 等待操作', '');
+
+        if (withPreviewSnapshot) {
+          // Immediately illustrate contrast on load (and for ?thumb=1)
+          openNaiveModal('DOC-402');
+          archiveCraftItem('DOC-402', { freeze: true });
+        }
+      }
+
+      // Guided Simulation
+      document.getElementById('simFlowBtn').addEventListener('click', () => {
+        resetDemo(false);
+        announce('演示开始：模拟高频整理台账时误点归档「华东渠道返利对账单」…');
+
+        simTimers.push(setTimeout(() => {
+          openNaiveModal('DOC-402');
+          archiveCraftItem('DOC-402', { freeze: false });
+          announce('第 1 步：左侧弹窗强行打断；右侧 0ms 平滑隐行并浮起倒计时撤销条');
+        }, 420));
+
+        simTimers.push(setTimeout(() => {
+          // Naive user reflexively hits Confirm out of alert fatigue
+          naiveConfirmBtn.click();
+          // Craft user hovers over toast -> pauses countdown
+          isHoverPaused = true;
+          syncToastVisual();
+          announce('第 2 步：左侧因弹窗疲劳误点确认已永久硬删；右侧悬停撤销条自动停表争取思考时间');
+        }, 1750));
+
+        simTimers.push(setTimeout(() => {
+          isHoverPaused = false;
+          undoPendingQueue();
+          announce('第 3 步：右侧触发 ⌘Z 撤销，零 DELETE 请求原位恢复；左侧数据已无法挽回');
+        }, 3350));
+      });
+
+      document.getElementById('simDangerBtn').addEventListener('click', () => {
+        clearSimTimers();
+        if (!craftItems.some((x) => x.id === 'ENV-999')) {
+          resetDemo(false);
+        }
+        openDangerModal();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        resetDemo(true);
+        announce('已重置为初始对比态：左侧阻断确认框 vs 右侧 Undo Toast 停表预览');
+      });
+
+      // Controls
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          stage.dataset.view = btn.dataset.view;
+          segThumb.style.transform = `translateX(${idx * 100}%)`;
+          document.querySelectorAll('.seg-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      hoverPauseToggle.addEventListener('change', () => {
+        hoverPauseEnabled = hoverPauseToggle.checked;
+        if (!hoverPauseEnabled && isPreviewFreeze) {
+          isPreviewFreeze = false;
+          startTicker();
+        }
+        syncToastVisual();
+        announce(hoverPauseEnabled ? '已开启悬停 / 聚焦自动停表（Hover-to-Pause）' : '已关闭悬停停表，倒计时将持续走完');
+      });
+
+      xrayToggle.addEventListener('change', () => {
+        stage.dataset.xray = String(xrayToggle.checked);
+      });
+
+      windowRange.addEventListener('input', () => {
+        bufferDurationMs = Number(windowRange.value);
+        const secStr = (bufferDurationMs / 1000).toFixed(1) + 's';
+        windowVal.textContent = secStr;
+        xrayWindowTag.textContent = `缓冲窗 ${secStr}`;
+        if (pendingQueue.length > 0) {
+          remainingMs = Math.min(remainingMs, bufferDurationMs);
+          syncToastVisual();
+        }
+        updateSliderFill(windowRange);
+      });
+
+      heightRange.addEventListener('input', () => {
+        const v = heightRange.value;
+        heightVal.textContent = v + 'px';
+        document.documentElement.style.setProperty('--pane-h', v + 'px');
+        updateSliderFill(heightRange);
+      });
+
+      updateSliderFill(windowRange);
+      updateSliderFill(heightRange);
+      resetDemo(true);
+    })();
+  </script>
+</body>
+</html>
