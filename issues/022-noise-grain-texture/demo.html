@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>022 · 微噪点薄膜质感 feTurbulence · Frontend Visual Daily</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f5f5;
+      --canvas-soft: #f8f8fa;
+      --stage-bg: #eef0f4;
+      --stage-dot: rgba(21, 21, 23, 0.065);
+      --surface: #ffffff;
+      --surface-sub: #f8f9fb;
+      --surface-hover: #f3f5f9;
+      --tray-bg: #eceef2;
+      --tray-thumb: #ffffff;
+      --hairline: #e5e6eb;
+      --hairline-soft: #eef0f4;
+      --keycap-line: #cfd1d8;
+      --primary: #151515;
+      --on-primary: #ffffff;
+      --ink: #212123;
+      --ink-soft: #4a4a52;
+      --ink-muted: #5c5f6a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-ink: #3730a3;
+      --value-pill: #eeeef2;
+
+      --naive-badge-bg: rgba(239, 68, 68, 0.11);
+      --naive-badge-ink: #b91c1c;
+      --naive-stroke: #dc2626;
+      --naive-bg: #fef2f2;
+
+      --craft-badge-bg: rgba(16, 185, 129, 0.13);
+      --craft-badge-ink: #047857;
+      --craft-stroke: #059669;
+      --craft-bg: #ecfdf5;
+
+      --warn-badge-bg: rgba(245, 158, 11, 0.15);
+      --warn-badge-ink: #b45309;
+      --warn-stroke: #d97706;
+      --warn-bg: #fffbeb;
+
+      --slider-track: #e1e2e8;
+      --slider-fill: linear-gradient(90deg, #2b2b30 0%, #151515 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #151515;
+      --slider-halo: rgba(21, 21, 21, 0.12);
+      --switch-off: #d6d7de;
+      --switch-on: #151515;
+
+      /* Live grain variables */
+      --grain-opacity: 0.05;
+      --grain-blend: overlay;
+      --grain-tile-size: 200px;
+      --grain-z: 1;
+
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #0e1014;
+      --canvas-soft: #151820;
+      --stage-bg: #10131a;
+      --stage-dot: rgba(255, 255, 255, 0.055);
+      --surface: #171b24;
+      --surface-sub: #131720;
+      --surface-hover: #1e2330;
+      --tray-bg: #0c0f15;
+      --tray-thumb: #262c3a;
+      --hairline: #2a303e;
+      --hairline-soft: #222735;
+      --keycap-line: #454c5e;
+      --primary: #f4f4f6;
+      --on-primary: #141518;
+      --ink: #f3f4f6;
+      --ink-soft: #c7cdd8;
+      --ink-muted: #98a2b3;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-ink: #c7d2fe;
+      --value-pill: #232834;
+
+      --naive-badge-bg: rgba(248, 113, 113, 0.16);
+      --naive-badge-ink: #fca5a5;
+      --naive-stroke: #f87171;
+      --naive-bg: rgba(239, 68, 68, 0.12);
+
+      --craft-badge-bg: rgba(52, 211, 153, 0.16);
+      --craft-badge-ink: #6ee7b7;
+      --craft-stroke: #34d399;
+      --craft-bg: rgba(16, 185, 129, 0.12);
+
+      --warn-badge-bg: rgba(251, 191, 36, 0.16);
+      --warn-badge-ink: #fcd34d;
+      --warn-stroke: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+
+      --slider-track: #2b303e;
+      --slider-fill: linear-gradient(90deg, #818cf8 0%, #34d399 100%);
+      --slider-thumb-bg: #ffffff;
+      --slider-thumb-border: #ffffff;
+      --slider-halo: rgba(129, 140, 248, 0.32);
+      --switch-off: #343a4a;
+      --switch-on: #f4f4f6;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 36px 24px 72px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      margin: 0 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .back:hover {
+      background: var(--canvas-soft);
+      border-color: var(--keycap-line);
+      transform: translateY(-1px);
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .bento-shell {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--craft-stroke);
+      box-shadow: 0 0 0 3px var(--craft-badge-bg);
+      flex-shrink: 0;
+    }
+    .pulse-dot.warn {
+      background: var(--warn-stroke);
+      box-shadow: 0 0 0 3px var(--warn-badge-bg);
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 130ms ease, opacity 130ms ease;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .play-btn:active { transform: scale(0.96); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .ghost-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+    }
+    .ghost-btn:hover { border-color: var(--keycap-line); background: var(--surface-hover); }
+    .ghost-btn:active { transform: scale(0.96); }
+    .ghost-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stage[data-view="naive"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="naive"] .pane-craft { display: none; }
+    .stage[data-view="craft"] .compare-grid { grid-template-columns: 1fr; }
+    .stage[data-view="craft"] .pane-naive { display: none; }
+    .stage[data-loupe="false"] .loupe-lens { display: none; }
+    .stage[data-xray="false"] .xray-panel { display: none; }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .mode-badge.naive { background: var(--naive-badge-bg); color: var(--naive-badge-ink); }
+    .mode-badge.craft { background: var(--craft-badge-bg); color: var(--craft-badge-ink); }
+
+    .pane-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pane-metric.bad { color: var(--naive-badge-ink); background: var(--naive-bg); border-color: rgba(220, 38, 38, 0.24); }
+    .pane-metric.good { color: var(--craft-badge-ink); background: var(--craft-bg); border-color: rgba(5, 150, 105, 0.26); }
+    .pane-metric.warn { color: var(--warn-badge-ink); background: var(--warn-bg); border-color: rgba(217, 119, 6, 0.28); }
+
+    /* Showcase Surface Cards */
+    .material-card {
+      position: relative;
+      border-radius: 14px;
+      min-height: 236px;
+      padding: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      isolation: isolate;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 26px -14px rgba(15, 23, 42, 0.34);
+    }
+
+    /* Preset 1: Aurora Indigo */
+    .stage[data-material="aurora"] .material-card {
+      --card-fg: #f8fafc;
+      --card-fg-soft: rgba(241, 245, 249, 0.84);
+      --card-chip-bg: rgba(255, 255, 255, 0.14);
+      --card-chip-bd: rgba(255, 255, 255, 0.22);
+      --card-btn-bg: #ffffff;
+      --card-btn-fg: #111827;
+    }
+    .stage[data-material="aurora"] .material-card.naive-surface {
+      /* Deliberately stepped gradient mimicking 8-bit digital color banding */
+      background:
+        linear-gradient(135deg,
+          #17143a 0%, #17143a 16%,
+          #211d54 16%, #211d54 32%,
+          #2e2873 32%, #2e2873 48%,
+          #3e3694 48%, #3e3694 64%,
+          #4b45b2 64%, #4b45b2 80%,
+          #5852c7 80%, #5852c7 100%);
+    }
+    .stage[data-material="aurora"] .material-card.craft-surface {
+      background:
+        radial-gradient(110% 90% at 14% 12%, #6366f1 0%, rgba(99, 102, 241, 0) 58%),
+        radial-gradient(95% 85% at 88% 85%, #0ea5e9 0%, rgba(14, 165, 233, 0) 60%),
+        linear-gradient(135deg, #161338 0%, #2b266f 52%, #1d2951 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 28px -14px rgba(15, 23, 42, 0.42);
+    }
+
+    /* Preset 2: Anodized Dark Metal */
+    .stage[data-material="metal"] .material-card {
+      --card-fg: #f4f4f5;
+      --card-fg-soft: rgba(228, 228, 231, 0.8);
+      --card-chip-bg: rgba(255, 255, 255, 0.09);
+      --card-chip-bd: rgba(255, 255, 255, 0.16);
+      --card-btn-bg: #f4f4f5;
+      --card-btn-fg: #111113;
+    }
+    .stage[data-material="metal"] .material-card.naive-surface {
+      background:
+        linear-gradient(140deg,
+          #14161c 0%, #14161c 20%,
+          #1b1e27 20%, #1b1e27 40%,
+          #232733 40%, #232733 60%,
+          #2b303f 60%, #2b303f 80%,
+          #33394a 80%, #33394a 100%);
+    }
+    .stage[data-material="metal"] .material-card.craft-surface {
+      background:
+        radial-gradient(95% 80% at 22% 8%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 62%),
+        radial-gradient(85% 75% at 88% 92%, rgba(148, 163, 184, 0.18) 0%, rgba(148, 163, 184, 0) 60%),
+        linear-gradient(140deg, #13151b 0%, #212531 55%, #171a23 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 28px -14px rgba(0, 0, 0, 0.52);
+    }
+
+    /* Preset 3: Warm Editorial Paper */
+    .stage[data-material="paper"] .material-card {
+      --card-fg: #1f1b16;
+      --card-fg-soft: #4e453b;
+      --card-chip-bg: rgba(31, 27, 22, 0.07);
+      --card-chip-bd: rgba(31, 27, 22, 0.14);
+      --card-btn-bg: #1f1b16;
+      --card-btn-fg: #fdfaf5;
+      box-shadow: inset 0 0 0 1px rgba(31, 27, 22, 0.1), 0 10px 24px -16px rgba(31, 27, 22, 0.22);
+    }
+    .stage[data-material="paper"] .material-card.naive-surface {
+      background:
+        linear-gradient(135deg,
+          #f7efe3 0%, #f7efe3 20%,
+          #f2e5d3 20%, #f2e5d3 40%,
+          #eddac2 40%, #eddac2 60%,
+          #e8cfb1 60%, #e8cfb1 80%,
+          #e2c4a1 80%, #e2c4a1 100%);
+    }
+    .stage[data-material="paper"] .material-card.craft-surface {
+      background:
+        radial-gradient(95% 85% at 15% 15%, #fff9f0 0%, rgba(255, 249, 240, 0) 62%),
+        radial-gradient(90% 80% at 88% 88%, #e8c7a3 0%, rgba(232, 199, 163, 0) 62%),
+        linear-gradient(135deg, #f8f0e4 0%, #eedbc4 54%, #e5c9a8 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(31, 27, 22, 0.1), 0 10px 24px -16px rgba(31, 27, 22, 0.24);
+    }
+
+    /* Grain Film Overlay Layer (Crafted Card Only) */
+    .grain-film {
+      position: absolute;
+      inset: 0;
+      z-index: var(--grain-z);
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: var(--grain-opacity);
+      mix-blend-mode: var(--grain-blend);
+      background-repeat: repeat;
+      background-size: var(--grain-tile-size) var(--grain-tile-size);
+      transition: opacity 150ms ease;
+    }
+
+    /* Card Editorial Content (z-index: 2 sits cleanly above default z-index: 1 grain) */
+    .card-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .surface-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card-chip-bg);
+      border: 1px solid var(--card-chip-bd);
+      color: var(--card-fg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .card-copy h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--card-fg);
+    }
+
+    .card-copy p {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--card-fg-soft);
+      max-width: 30ch;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--card-btn-bg);
+      color: var(--card-btn-fg);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    /* 4x Optical Magnifier Loupe */
+    .loupe-lens {
+      position: relative;
+      z-index: 6;
+      width: 96px;
+      height: 62px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      isolation: isolate;
+    }
+    .stage[data-material="paper"] .loupe-lens {
+      border-color: rgba(31, 27, 22, 0.38);
+      box-shadow: 0 6px 14px rgba(31, 27, 22, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .loupe-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .stage[data-material="aurora"] .loupe-bg.naive-bands {
+      background: repeating-linear-gradient(135deg,
+        #211d54 0 11px, #2e2873 11px 22px, #3e3694 22px 33px, #4b45b2 33px 44px);
+    }
+    .stage[data-material="aurora"] .loupe-bg.craft-smooth {
+      background: linear-gradient(135deg, #211d54 0%, #3e3694 55%, #4b45b2 100%);
+    }
+    .stage[data-material="metal"] .loupe-bg.naive-bands {
+      background: repeating-linear-gradient(135deg,
+        #14161c 0 11px, #1e222d 11px 22px, #292e3d 22px 33px, #343a4d 33px 44px);
+    }
+    .stage[data-material="metal"] .loupe-bg.craft-smooth {
+      background: linear-gradient(135deg, #14161c 0%, #262b38 55%, #343a4d 100%);
+    }
+    .stage[data-material="paper"] .loupe-bg.naive-bands {
+      background: repeating-linear-gradient(135deg,
+        #f5eadb 0 11px, #eddac2 11px 22px, #e6cbab 22px 33px, #ddbc94 33px 44px);
+    }
+    .stage[data-material="paper"] .loupe-bg.craft-smooth {
+      background: linear-gradient(135deg, #f5eadb 0%, #ebd6bc 55%, #ddbc94 100%);
+    }
+
+    .loupe-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: min(0.85, calc(var(--grain-opacity) * 3.8));
+      mix-blend-mode: var(--grain-blend);
+      background-repeat: repeat;
+      background-size: 96px 96px;
+    }
+
+    .loupe-tag {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .flaw-note {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    /* X-Ray Panel */
+    .xray-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      align-items: center;
+    }
+
+    .xray-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .xray-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 94px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .metric-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--tray-bg);
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+    .metric-fill.good { background: var(--craft-stroke); }
+    .metric-fill.warn { background: var(--warn-stroke); }
+    .metric-fill.bad { background: var(--naive-stroke); }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .css-readout {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Controls Deck */
+    .controls {
+      background: var(--surface-sub);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--tray-bg);
+      border: 1px solid var(--hairline-soft);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 8px;
+      background: var(--tray-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .segmented.cols-3 .seg-thumb { width: calc((100% - 6px) / 3); }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg-btn.mono-tab {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 180ms ease;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    [data-theme="dark"] .switch-input:checked + .switch-track .switch-knob { background: #141518; }
+    .switch-input:checked + .switch-track { background: var(--switch-on); }
+    .switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--value-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      margin: 6px 0;
+      border-radius: 999px;
+      background: var(--slider-track);
+      background-image: var(--slider-fill);
+      background-size: var(--pct, 50%) 100%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      outline: none;
+    }
+    .studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+    }
+    .studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--slider-halo);
+    }
+    .studio-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), 0 0 0 6px var(--slider-halo);
+    }
+    .studio-range:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px var(--slider-halo);
+    }
+    .studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .studio-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--slider-thumb-bg);
+      border: 2px solid var(--slider-thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Embed & Thumbnail Modes */
+    body.embed {
+      min-height: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+    body.embed .page { max-width: none; gap: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .bento-shell {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      gap: 14px;
+    }
+    body.embed .stage { padding: 14px 16px 16px; }
+    body.embed .controls { padding: 14px 16px; }
+
+    body.thumb {
+      padding: 0;
+      overflow: hidden;
+      background: var(--stage-bg);
+    }
+    body.thumb .controls,
+    body.thumb .stage-toolbar,
+    body.thumb .xray-panel,
+    body.thumb .flaw-note { display: none !important; }
+    body.thumb .stage {
+      border: 0;
+      border-radius: 0;
+      min-height: 392px;
+      padding: 14px 16px;
+      justify-content: center;
+    }
+    body.thumb .pane { padding: 11px; gap: 8px; }
+    body.thumb .material-card { min-height: 224px; padding: 16px; }
+
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .xray-panel { grid-template-columns: 1fr; }
+      .segmented { width: 100%; }
+      .seg-btn { padding: 6px 8px; font-size: 11.5px; }
+      .stage { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .grain-film,
+      .seg-thumb,
+      .switch-knob,
+      .metric-fill,
+      .back,
+      .play-btn,
+      .ghost-btn {
+        transition: none !important;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      .grain-film { opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.body.classList.add('embed');
+      if (p.get('thumb') === '1') document.body.classList.add('embed', 'thumb');
+      let initDark = p.get('theme') === 'dark';
+      if (!p.has('theme')) {
+        try {
+          const saved = localStorage.getItem('fvd-theme');
+          initDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+      }
+      if (initDark) document.documentElement.setAttribute('data-theme', 'dark');
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fvd-theme') {
+          if (e.data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+      });
+    })();
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="meta-row">
+          <span class="mono-id">#022 · 2027-01-01</span>
+          <span class="cat-pill"><span class="cat-dot" aria-hidden="true"></span>视觉质感</span>
+        </div>
+        <h1>微噪点薄膜质感（Noise Grain Texture）</h1>
+        <p class="sub">对比「普通平涂渐变露阶梯色带」与「内联 SVG <code>feTurbulence</code> 微粒薄膜 + <code>overlay</code> 极低透明打散色带」</p>
+      </div>
+      <a class="back" href="../../">← 返回在线画廊</a>
+    </div>
+
+    <div class="bento-shell">
+      <section class="stage" id="stage" data-view="both" data-material="aurora" data-loupe="true" data-xray="true" aria-label="普通平涂渐变与 SVG 微噪点薄膜质感对比舞台">
+        <div class="stage-toolbar">
+          <span class="status-chip">
+            <span class="pulse-dot" id="pulseDot" aria-hidden="true"></span>
+            <span id="statusText">当前处于 3%~6% 细腻甜点区：微粒平滑打散色带，前景文字锐利通透</span>
+          </span>
+          <div class="toolbar-actions">
+            <button type="button" class="play-btn" id="sweetSpotBtn">✨ 甜点配方 (5% · overlay)</button>
+            <button type="button" class="ghost-btn" id="dirtyBtn">⚠️ 过重脏灰反例 (16%)</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- NAIVE PANE -->
+          <div class="pane pane-naive">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge naive">普通做法</span>
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--ink);">数码平涂 · 阶梯色带</span>
+              </div>
+              <span class="pane-metric bad">可见色带 · 塑料感 ✗</span>
+            </div>
+
+            <div class="material-card naive-surface">
+              <div class="card-content">
+                <div class="card-top">
+                  <span class="surface-chip">FLAT · 8-BIT GRADIENT</span>
+                  <span class="surface-chip">0% GRAIN</span>
+                </div>
+                <div class="card-copy">
+                  <h3>设计系统材质卡</h3>
+                  <p>暗色与低饱和渐变在显示器上易出现明显色阶断层，缺乏真实物理表面的呼吸感。</p>
+                </div>
+                <div class="card-foot">
+                  <span class="card-cta">探索材质 →</span>
+                  <div class="loupe-lens" aria-hidden="true">
+                    <div class="loupe-bg naive-bands"></div>
+                    <span class="loupe-tag">4× 色带断层 ✗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note">
+              痛点：纯 CSS 渐变缺少微粒抖动（Dithering），在深色块或大跨度过渡区会呈现生硬的<strong>阶梯色带（Color Banding）</strong>与廉价数码塑料感。
+            </div>
+          </div>
+
+          <!-- CRAFTED PANE -->
+          <div class="pane pane-craft">
+            <div class="pane-head">
+              <div class="pane-title-group">
+                <span class="mode-badge craft">优化做法</span>
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--ink);">SVG 微粒膜 · 细腻触感</span>
+              </div>
+              <span class="pane-metric good" id="craftMetric">甜点 5.0% · 零请求 ✓</span>
+            </div>
+
+            <div class="material-card craft-surface">
+              <div class="grain-film" id="grainFilm" aria-hidden="true"></div>
+              <div class="card-content">
+                <div class="card-top">
+                  <span class="surface-chip" id="surfaceChip">SVG · FRACTALNOISE</span>
+                  <span class="surface-chip" id="grainBadge">5.0% · OVERLAY</span>
+                </div>
+                <div class="card-copy">
+                  <h3>设计系统材质卡</h3>
+                  <p>内联 SVG <code>feTurbulence</code> 叠加极低透明混合，无痕打散色带，模拟纸张与磨砂金属触感。</p>
+                </div>
+                <div class="card-foot">
+                  <span class="card-cta">探索材质 →</span>
+                  <div class="loupe-lens" aria-hidden="true">
+                    <div class="loupe-bg craft-smooth"></div>
+                    <div class="loupe-grain" id="loupeGrain"></div>
+                    <span class="loupe-tag" id="loupeTag">4× 微粒打散 ✓</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flaw-note" id="craftNote">
+              优化：将 <code>feTurbulence</code> 编码为 <code>200px</code> 内联 <code>data URI</code> 平铺，置文字层下方配 <code>overlay</code> 与 <strong>3%~6%</strong> 透明度，零网络请求稳守 60fps。
+            </div>
+          </div>
+        </div>
+
+        <!-- X-Ray Telemetry -->
+        <div class="xray-panel" id="xrayPanel">
+          <div class="xray-col">
+            <div class="xray-title">
+              <span>材质诊断与性能透视（X-Ray）</span>
+              <span class="mono-id" id="diagTag">Tile 200px · 0 HTTP 请求</span>
+            </div>
+            <div class="metric-row">
+              <span>防色带质感</span>
+              <div class="metric-bar"><div class="metric-fill good" id="qualityFill" style="width: 96%;"></div></div>
+              <span class="metric-val" id="qualityVal">甜点细腻</span>
+            </div>
+            <div class="metric-row">
+              <span>文字锐度</span>
+              <div class="metric-bar"><div class="metric-fill good" id="clarityFill" style="width: 100%;"></div></div>
+              <span class="metric-val" id="clarityVal">层隔离 · ≥7:1</span>
+            </div>
+            <div class="metric-row">
+              <span>渲染轻量度</span>
+              <div class="metric-bar"><div class="metric-fill good" id="perfFill" style="width: 92%;"></div></div>
+              <span class="metric-val" id="perfVal">3 阶 · 轻量</span>
+            </div>
+          </div>
+          <pre class="css-readout" id="cssReadout"></pre>
+        </div>
+
+        <div class="sr-only" aria-live="polite" id="liveRegion"></div>
+      </section>
+
+      <!-- Controls Deck -->
+      <section class="controls" aria-label="微噪点薄膜参数控制栏">
+        <div class="controls-top">
+          <div class="seg-wrap">
+            <span class="ctrl-label">视图</span>
+            <div class="segmented cols-3" role="tablist" aria-label="对比视图切换">
+              <div class="seg-thumb" id="viewThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="view" data-val="both" data-idx="0">并排对比</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-val="naive" data-idx="1">仅普通</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="view" data-val="craft" data-idx="2">仅优化</button>
+            </div>
+
+            <span class="ctrl-label" style="margin-left: 2px;">材质</span>
+            <div class="segmented cols-3" role="tablist" aria-label="材质表面预设">
+              <div class="seg-thumb" id="materialThumb"></div>
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-group="material" data-val="aurora" data-idx="0">极光渐变</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="material" data-val="metal" data-idx="1">阳极暗金</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-group="material" data-val="paper" data-idx="2">暖纸画布</button>
+            </div>
+
+            <span class="ctrl-label" style="margin-left: 2px;">混合</span>
+            <div class="segmented cols-3" role="tablist" aria-label="混合模式切换">
+              <div class="seg-thumb" id="blendThumb"></div>
+              <button type="button" class="seg-btn mono-tab active" role="tab" aria-selected="true" data-group="blend" data-val="overlay" data-idx="0">overlay</button>
+              <button type="button" class="seg-btn mono-tab" role="tab" aria-selected="false" data-group="blend" data-val="soft-light" data-idx="1">soft-light</button>
+              <button type="button" class="seg-btn mono-tab" role="tab" aria-selected="false" data-group="blend" data-val="normal" data-idx="2">normal</button>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="loupeToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>4× 显微检视</span>
+            </label>
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="textGuardToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>文字层护锐</span>
+            </label>
+            <label class="switch-label">
+              <input type="checkbox" class="switch-input" id="xrayToggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>透视诊断</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="opacityRange">颗粒透明度（甜点区 3% ~ 6%）</label>
+              <span class="slider-val" id="opacityVal">5.0%</span>
+            </div>
+            <input type="range" class="studio-range" id="opacityRange" min="0" max="20" step="0.5" value="5" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="freqRange">颗粒细腻度（baseFrequency）</label>
+              <span class="slider-val" id="freqVal">0.80</span>
+            </div>
+            <input type="range" class="studio-range" id="freqRange" min="0.4" max="1.2" step="0.05" value="0.8" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="octaveRange">噪点倍频层（numOctaves）</label>
+              <span class="slider-val" id="octaveVal">3 阶</span>
+            </div>
+            <input type="range" class="studio-range" id="octaveRange" min="1" max="4" step="1" value="3" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const pulseDot = document.getElementById('pulseDot');
+      const statusText = document.getElementById('statusText');
+      const liveRegion = document.getElementById('liveRegion');
+      const grainFilm = document.getElementById('grainFilm');
+      const loupeGrain = document.getElementById('loupeGrain');
+      const loupeTag = document.getElementById('loupeTag');
+      const grainBadge = document.getElementById('grainBadge');
+      const craftMetric = document.getElementById('craftMetric');
+      const craftNote = document.getElementById('craftNote');
+      const qualityFill = document.getElementById('qualityFill');
+      const qualityVal = document.getElementById('qualityVal');
+      const clarityFill = document.getElementById('clarityFill');
+      const clarityVal = document.getElementById('clarityVal');
+      const perfFill = document.getElementById('perfFill');
+      const perfVal = document.getElementById('perfVal');
+      const cssReadout = document.getElementById('cssReadout');
+
+      const sweetSpotBtn = document.getElementById('sweetSpotBtn');
+      const dirtyBtn = document.getElementById('dirtyBtn');
+      const loupeToggle = document.getElementById('loupeToggle');
+      const textGuardToggle = document.getElementById('textGuardToggle');
+      const xrayToggle = document.getElementById('xrayToggle');
+
+      const opacityRange = document.getElementById('opacityRange');
+      const freqRange = document.getElementById('freqRange');
+      const octaveRange = document.getElementById('octaveRange');
+      const opacityVal = document.getElementById('opacityVal');
+      const freqVal = document.getElementById('freqVal');
+      const octaveVal = document.getElementById('octaveVal');
+
+      const viewThumb = document.getElementById('viewThumb');
+      const materialThumb = document.getElementById('materialThumb');
+      const blendThumb = document.getElementById('blendThumb');
+
+      const state = {
+        material: 'aurora',
+        blend: 'overlay',
+        opacityPct: 5,
+        freq: 0.8,
+        octaves: 3,
+        textGuard: true
+      };
+
+      function buildNoiseDataUri(freq, octaves) {
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">` +
+          `<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="${freq.toFixed(2)}" numOctaves="${octaves}" stitchTiles="stitch"/></filter>` +
+          `<rect width="100%" height="100%" filter="url(#n)"/>` +
+          `</svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      }
+
+      function updateSliderFill(el) {
+        const pct = ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100;
+        el.style.setProperty('--pct', pct + '%');
+      }
+
+      function setSegActive(group, val) {
+        const btns = document.querySelectorAll(`.seg-btn[data-group="${group}"]`);
+        btns.forEach((b) => {
+          const active = b.dataset.val === val;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+          if (active) {
+            const idx = Number(b.dataset.idx);
+            if (group === 'view') viewThumb.style.transform = `translateX(${idx * 100}%)`;
+            if (group === 'material') materialThumb.style.transform = `translateX(${idx * 100}%)`;
+            if (group === 'blend') blendThumb.style.transform = `translateX(${idx * 100}%)`;
+          }
+        });
+      }
+
+      function announce(msg) {
+        statusText.textContent = msg;
+        liveRegion.textContent = '';
+        requestAnimationFrame(() => { liveRegion.textContent = msg; });
+      }
+
+      function render(silent) {
+        const op = state.opacityPct / 100;
+        const dataUri = buildNoiseDataUri(state.freq, state.octaves);
+
+        stage.style.setProperty('--grain-opacity', op.toFixed(3));
+        stage.style.setProperty('--grain-blend', state.blend);
+        stage.style.setProperty('--grain-z', state.textGuard ? '1' : '5');
+
+        grainFilm.style.backgroundImage = dataUri;
+        loupeGrain.style.backgroundImage = dataUri;
+
+        opacityVal.textContent = state.opacityPct.toFixed(1) + '%';
+        freqVal.textContent = state.freq.toFixed(2);
+        octaveVal.textContent = state.octaves + ' 阶';
+        grainBadge.textContent = `${state.opacityPct.toFixed(1)}% · ${state.blend.toUpperCase()}`;
+
+        const inSweetSpot = state.opacityPct >= 2.5 && state.opacityPct <= 7 && state.blend !== 'normal';
+        const tooLow = state.opacityPct < 2.5;
+        const tooDirty = state.opacityPct > 9 || (state.blend === 'normal' && state.opacityPct > 5);
+
+        // Update craft metric & quality diagnostics
+        craftMetric.classList.remove('good', 'warn', 'bad');
+        qualityFill.classList.remove('good', 'warn', 'bad');
+        pulseDot.classList.remove('warn');
+
+        if (tooDirty) {
+          craftMetric.classList.add('bad');
+          craftMetric.textContent = `过重发脏 ${state.opacityPct.toFixed(1)}% ✗`;
+          qualityFill.classList.add('bad');
+          qualityFill.style.width = '30%';
+          qualityVal.textContent = '过重发脏';
+          loupeTag.textContent = '4× 颗粒过脏 ✗';
+          pulseDot.classList.add('warn');
+          if (!silent) announce('警告：高透明度或 normal 混合会让表面发灰变脏，建议回落至 3%~6% overlay');
+        } else if (tooLow) {
+          craftMetric.classList.add('warn');
+          craftMetric.textContent = `偏弱 ${state.opacityPct.toFixed(1)}% · 略平`;
+          qualityFill.classList.add('warn');
+          qualityFill.style.width = '48%';
+          qualityVal.textContent = '颗粒偏弱';
+          loupeTag.textContent = '4× 颗粒极微';
+          pulseDot.classList.add('warn');
+          if (!silent) announce('颗粒透明度低于 2.5%，材质触感与打散色带效果趋近于零');
+        } else if (inSweetSpot) {
+          craftMetric.classList.add('good');
+          craftMetric.textContent = `甜点 ${state.opacityPct.toFixed(1)}% · 零请求 ✓`;
+          qualityFill.classList.add('good');
+          qualityFill.style.width = '96%';
+          qualityVal.textContent = '甜点细腻';
+          loupeTag.textContent = '4× 微粒打散 ✓';
+          if (!silent) announce(`当前处于细腻甜点区（${state.opacityPct.toFixed(1)}% · ${state.blend}）：无痕打散色带`);
+        } else {
+          craftMetric.classList.add('warn');
+          craftMetric.textContent = `偏强 ${state.opacityPct.toFixed(1)}% · 注意`;
+          qualityFill.classList.add('warn');
+          qualityFill.style.width = '68%';
+          qualityVal.textContent = state.blend === 'normal' ? '略泛灰雾' : '颗粒偏明显';
+          loupeTag.textContent = '4× 颗粒偏粗';
+          pulseDot.classList.add('warn');
+        }
+
+        // Clarity diagnostics
+        clarityFill.classList.remove('good', 'warn', 'bad');
+        if (state.textGuard && !tooDirty) {
+          clarityFill.classList.add('good');
+          clarityFill.style.width = '100%';
+          clarityVal.textContent = '层隔离 · ≥7:1';
+        } else if (!state.textGuard) {
+          clarityFill.classList.add(tooDirty ? 'bad' : 'warn');
+          clarityFill.style.width = tooDirty ? '42%' : '68%';
+          clarityVal.textContent = '噪点盖字风险';
+        } else {
+          clarityFill.classList.add('warn');
+          clarityFill.style.width = '62%';
+          clarityVal.textContent = '底噪降对比';
+        }
+
+        // Perf diagnostics
+        perfFill.classList.remove('good', 'warn');
+        if (state.octaves <= 3) {
+          perfFill.classList.add('good');
+          perfFill.style.width = state.octaves === 1 ? '100%' : state.octaves === 2 ? '96%' : '90%';
+          perfVal.textContent = `${state.octaves} 阶 · 轻量`;
+        } else {
+          perfFill.classList.add('warn');
+          perfFill.style.width = '72%';
+          perfVal.textContent = '4 阶 · 略重';
+        }
+
+        craftNote.innerHTML = state.textGuard
+          ? `优化：将 <code>feTurbulence</code> 编码为 <code>200px</code> 内联 <code>data URI</code> 平铺，置文字层下方配 <code>${state.blend}</code> 与 <strong>${state.opacityPct.toFixed(1)}%</strong> 透明度，零网络请求稳守 60fps。`
+          : `注意：已关闭文字层护锐，噪点层（<code>z-index: 5</code>）现覆盖在标题与按钮上方，高透明时会明显削弱字形边缘锐度。`;
+
+        cssReadout.textContent =
+`.surface::before {
+  content: ""; position: absolute; inset: 0; z-index: ${state.textGuard ? 1 : 5};
+  pointer-events: none;
+  opacity: ${op.toFixed(3)}; mix-blend-mode: ${state.blend};
+  background: url("data:image/svg+xml,…feTurbulence
+    type='fractalNoise' baseFrequency='${state.freq.toFixed(2)}'
+    numOctaves='${state.octaves}' stitchTiles='stitch'…") repeat 0 0 / 200px;
+}`;
+      }
+
+      // Segmented clicks
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.group;
+          const val = btn.dataset.val;
+          setSegActive(group, val);
+          if (group === 'view') {
+            stage.dataset.view = val;
+          } else if (group === 'material') {
+            state.material = val;
+            stage.dataset.material = val;
+            // Recommend soft-light automatically on warm paper, overlay on dark
+            if (val === 'paper' && state.blend === 'overlay') {
+              state.blend = 'soft-light';
+              setSegActive('blend', 'soft-light');
+            } else if (val !== 'paper' && state.blend === 'soft-light') {
+              state.blend = 'overlay';
+              setSegActive('blend', 'overlay');
+            }
+            render(false);
+          } else if (group === 'blend') {
+            state.blend = val;
+            render(false);
+          }
+        });
+      });
+
+      // Quick preset buttons
+      sweetSpotBtn.addEventListener('click', () => {
+        state.opacityPct = 5;
+        state.freq = 0.8;
+        state.octaves = 3;
+        state.blend = state.material === 'paper' ? 'soft-light' : 'overlay';
+        state.textGuard = true;
+        opacityRange.value = '5';
+        freqRange.value = '0.8';
+        octaveRange.value = '3';
+        textGuardToggle.checked = true;
+        setSegActive('blend', state.blend);
+        [opacityRange, freqRange, octaveRange].forEach(updateSliderFill);
+        render(false);
+      });
+
+      dirtyBtn.addEventListener('click', () => {
+        state.opacityPct = 16;
+        state.freq = 0.45;
+        state.octaves = 4;
+        state.blend = 'normal';
+        state.textGuard = false;
+        opacityRange.value = '16';
+        freqRange.value = '0.45';
+        octaveRange.value = '4';
+        textGuardToggle.checked = false;
+        setSegActive('blend', 'normal');
+        [opacityRange, freqRange, octaveRange].forEach(updateSliderFill);
+        render(false);
+      });
+
+      // Toggles
+      loupeToggle.addEventListener('change', () => {
+        stage.dataset.loupe = loupeToggle.checked ? 'true' : 'false';
+      });
+      textGuardToggle.addEventListener('change', () => {
+        state.textGuard = textGuardToggle.checked;
+        render(false);
+      });
+      xrayToggle.addEventListener('change', () => {
+        stage.dataset.xray = xrayToggle.checked ? 'true' : 'false';
+      });
+
+      // Sliders
+      opacityRange.addEventListener('input', () => {
+        state.opacityPct = Number(opacityRange.value);
+        updateSliderFill(opacityRange);
+        render(false);
+      });
+      freqRange.addEventListener('input', () => {
+        state.freq = Number(freqRange.value);
+        updateSliderFill(freqRange);
+        render(false);
+      });
+      octaveRange.addEventListener('input', () => {
+        state.octaves = Number(octaveRange.value);
+        updateSliderFill(octaveRange);
+        render(false);
+      });
+
+      [opacityRange, freqRange, octaveRange].forEach(updateSliderFill);
+      render(true);
+    })();
+  </script>
+</body>
+</html>

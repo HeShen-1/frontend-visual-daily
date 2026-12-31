@@ -484,6 +484,29 @@
       "tags": ["Deferred Commit", "Hover-to-Pause", "防误删"],
       "demoPath": "issues/021-undo-toast/demo.html",
       "docPath": "issues/021-undo-toast/README.md"
+    },
+    {
+      "id": "022",
+      "date": "2027-01-01",
+      "title": "微噪点薄膜质感",
+      "term": "feTurbulence",
+      "category": "视觉质感",
+      "summary": "用内联 SVG 微粒膜打散渐变色带，消除廉价塑料感，赋予表面细腻触感。",
+      "principle": "高级材质 = `SVG` 细噪点 + `overlay` 混合 + `3~5%` 低透明；切忌高透明糊字发脏，或直接引入大图噪点。",
+      "notes": {
+        "ui": "微粒抖动打散渐变色带与塑料感；配 `overlay` 与 `3~5%` 透明；模拟纸张与磨砂金属的温润表面触感",
+        "ux": "提升画面高级感且不干扰阅读视线；噪点置于文字层下方，防止正文边缘发糊；仅点缀头图与重点卡，避免整页视觉噪杂",
+        "dx": "内联 SVG 零请求复用整站材质；用 `fractalNoise` 转内联贴图平铺；配 `200px` 平铺并禁实时滤镜重算",
+        "ax": "轻透颗粒稳守文字对比度与流畅度；正文稳守 `WCAG 4.5:1` 对比度；标 `aria-hidden` 且高对比模式隐藏"
+      },
+      "usage": {
+        "good": "暗色渐变头图、品牌海报卡片、磨砂玻璃叠层、深色仪表盘底",
+        "avoid": "大段正文底纹、高密度数据表、逐帧重绘噪点、高透明脏噪层"
+      },
+      "promptRecipe": "请为该渐变卡片叠加微噪点薄膜（Film Grain，禁大图与逐帧动画）：① 内联 SVG feTurbulence（fractalNoise、baseFrequency=\"0.8\"、numOctaves=\"3\"）转 200px data URI 伪元素平铺；② 设 overlay（浅底 soft-light）配 opacity:0.04，置文字下防糊字；③ 加 pointer-events:none 与 aria-hidden=\"true\"；④ 守 WCAG AA(>=4.5:1)，高对比隐藏。",
+      "tags": ["Film Grain", "Anti-Banding", "mix-blend-mode"],
+      "demoPath": "issues/022-noise-grain-texture/demo.html",
+      "docPath": "issues/022-noise-grain-texture/README.md"
     }
   ]
 }
