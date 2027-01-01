@@ -507,6 +507,29 @@
       "tags": ["Film Grain", "Anti-Banding", "mix-blend-mode"],
       "demoPath": "issues/022-noise-grain-texture/demo.html",
       "docPath": "issues/022-noise-grain-texture/README.md"
+    },
+    {
+      "id": "023",
+      "date": "2027-01-02",
+      "title": "状态变形按钮",
+      "term": "Morphing Button",
+      "category": "微交互与动效",
+      "summary": "用平滑锁宽、纵向微移切态与勾号描边，让按钮异步反馈丝滑不跳版。",
+      "principle": "丝滑状态钮 = 锁宽防跳 + 纵向微移切态 + 勾号描边；切忌直接换文案顶歪邻钮，或设 disabled 丢焦点。",
+      "notes": {
+        "ui": "四态丝滑变形且绝不顶歪邻钮；`scale(0.97)` 给足按压手感；勾号用 `stroke` 描边绘入",
+        "ux": "原地闭环反馈彻底告别误连点；状态在同一视觉重心流转免找弹窗；加载态拦截重复提交并自动复原",
+        "dx": "四态状态机叠合成层零重排切态；用 `grid-area: 1/1` 叠层保宽；仅动 `transform` 与透明度",
+        "ax": "加载锁定同时保住键盘焦点；用 `aria-disabled` 替原生禁用；`aria-live` 报终态，减弱关位移"
+      },
+      "usage": {
+        "good": "表单保存提交、一键复制链接、发布部署按钮、导出生成任务",
+        "avoid": "页面跳转导航、超长耗时批处理、纯静态展示标签、高频连击计数器"
+      },
+      "promptRecipe": "请将该按钮改为状态变形按钮（Morphing Button，禁挤跳邻钮）：① 分 idle/loading/success/error 四态，用 grid-area:1/1 叠层自动锁宽；② :active 设 scale(0.97)，切态用 220ms cubic-bezier(0.22,1,0.36,1) 纵移淡入，成功勾号用 stroke-dashoffset 描边；③ 加载用 aria-disabled 与 aria-busy 拦截连点保焦点，配 aria-live 播报，减弱关位移。",
+      "tags": ["Stateful Button", "grid-area: 1/1", "零位移反馈"],
+      "demoPath": "issues/023-morphing-button/demo.html",
+      "docPath": "issues/023-morphing-button/README.md"
     }
   ]
 }
